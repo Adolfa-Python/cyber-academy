@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none';">
+<title>Cyber Academy — Central Pedagógica do Professor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================================
+     CYBER ACADEMY — DESIGN SYSTEM · ÁREA PROFESSOR
+     --------------------------------------------------------------------------
+     Redesign focado em uma linguagem de "central de comando educacional":
+     superfícies sólidas, contraste controlado, tipografia única (Inter, com
+     JetBrains Mono reservado a números tabulares) e uso de cor deliberadamente
+     contido (regra ~80% neutro / 15% identidade / 5% destaque). O modo Aluno
+     e o Mapa do Campus mantêm suas linguagens visuais próprias — esta área
+     não deve ser confundida com nenhuma das duas.
+     ========================================================================== */
+  :root{
+    /* ---- superfícies ---- */
+    --void:#080b13; --canvas:#0b0f1a; --sidebar:#0a0e18;
+    --surface:#111726; --surface-2:#151d30; --surface-3:#1a2338;
+    --border:#212c44; --border-strong:#2e3a56;
+
+    /* ---- texto ---- */
+    --text:#e9edf6; --text-dim:#a6b1c9; --text-faint:#717f9c;
+
+    /* ---- identidade / marca (uso contido) ---- */
+    --brand:#3b82f6; --brand-dim:#2563eb; --brand-soft:rgba(59,130,246,.12);
+    --accent:#22d3ee; --accent-soft:rgba(34,211,238,.10);
+    --violet:#8b7cf6; --violet-soft:rgba(139,124,246,.12);
+
+    /* ---- estados semânticos ---- */
+    --success:#34d399; --success-soft:rgba(52,211,153,.12);
+    --warning:#fbbf24; --warning-soft:rgba(251,191,36,.12);
+    --danger:#f87171;  --danger-soft:rgba(248,113,113,.12);
+    --neutral:#8b98b4; --neutral-soft:rgba(139,152,180,.12);
+
+    /* ---- espaçamento ---- */
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px; --sp-7:36px;
+
+    /* ---- raios ---- */
+    --r-sm:8px; --r-md:10px; --r-lg:12px; --r-full:999px;
+
+    /* ---- sombra (uso sutil) ---- */
+    --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --shadow-md:0 6px 16px -8px rgba(0,0,0,.5);
+    --shadow-lg:0 16px 32px -12px rgba(0,0,0,.55);
+
+    /* ---- tipografia ---- */
+    --font:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,monospace;
+    --fs-2xl:1.5rem; --fs-xl:1.15rem; --fs-lg:1rem; --fs-md:.9rem; --fs-sm:.82rem; --fs-xs:.74rem; --fs-2xs:.68rem;
+
+    --ease:cubic-bezier(.2,.65,.3,1);
+    --sidebar-w:236px; --sidebar-w-collapsed:72px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    min-height:100vh;color:var(--text);font-family:var(--font);font-size:15px;
+    background:var(--void);
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+  ::selection{background:var(--brand-soft);color:var(--text)}
+  a{color:inherit}
+
+  button,select,input,textarea{font:inherit;color:inherit}
+
+  /* ==========================================================================
+     SHELL — sidebar fixa + coluna de conteúdo
+     ========================================================================== */
+  .shell{display:flex;min-height:100vh}
+
+  .sidebar{
+    width:var(--sidebar-w);flex-shrink:0;background:var(--sidebar);
+    border-right:1px solid var(--border);display:flex;flex-direction:column;
+    padding:var(--sp-4) var(--sp-3);position:sticky;top:0;height:100vh;
+    transition:width .18s var(--ease);z-index:40;
+  }
+  .shell.collapsed .sidebar{width:var(--sidebar-w-collapsed)}
+
+  .side-brand{display:flex;align-items:center;gap:10px;padding:var(--sp-2) var(--sp-2) var(--sp-4);border-bottom:1px solid var(--border);margin-bottom:var(--sp-3)}
+  .side-brand .mark{
+    width:30px;height:30px;flex-shrink:0;border-radius:8px;background:linear-gradient(155deg,var(--brand),var(--violet));
+    display:flex;align-items:center;justify-content:center;font-size:.92rem;box-shadow:var(--shadow-sm);
+  }
+  .side-brand .txt{overflow:hidden;white-space:nowrap}
+  .side-brand .txt b{display:block;font-size:.78rem;font-weight:800;letter-spacing:.03em;color:var(--text)}
+  .side-brand .txt span{display:block;font-size:.68rem;color:var(--text-faint);font-weight:600}
+  .shell.collapsed .side-brand .txt{display:none}
+
+  .side-nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+  .side-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);font-weight:700;padding:var(--sp-4) var(--sp-2) var(--sp-1)}
+  .shell.collapsed .side-label{display:none}
+
+  button.tab-btn{
+    all:unset;box-sizing:border-box;display:flex;align-items:center;gap:11px;width:100%;
+    padding:9px 10px;border-radius:var(--r-sm);color:var(--text-dim);font-size:.85rem;font-weight:600;
+    cursor:pointer;transition:background .14s var(--ease),color .14s var(--ease);white-space:nowrap;overflow:hidden;
+  }
+  button.tab-btn .ic{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;opacity:.85}
+  button.tab-btn .ic svg{width:17px;height:17px}
+  button.tab-btn:hover{background:var(--surface-2);color:var(--text)}
+  button.tab-btn.tab-active{background:var(--brand-soft);color:var(--text)}
+  button.tab-btn.tab-active .ic{opacity:1;color:var(--brand)}
+  .shell.collapsed button.tab-btn{justify-content:center;padding:9px}
+  .shell.collapsed button.tab-btn .label{display:none}
+
+  .side-foot{border-top:1px solid var(--border);padding-top:var(--sp-3);margin-top:var(--sp-3);display:flex;flex-direction:column;gap:2px}
+  .side-user{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm)}
+  .side-user .avatar{width:28px;height:28px;border-radius:var(--r-full);background:var(--surface-3);border:1px solid var(--border-strong);
+    display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+  .side-user .who{overflow:hidden;white-space:nowrap}
+  .side-user .who b{display:block;font-size:.8rem;font-weight:700;color:var(--text)}
+  .side-user .who .dot-line{display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--text-faint)}
+  .side-user .status-dot{width:6px;height:6px;border-radius:50%;background:var(--success);flex-shrink:0;box-shadow:0 0 0 2px var(--success-soft)}
+  .shell.collapsed .side-user .who{display:none}
+
+  .collapse-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;
+    border-radius:var(--r-sm);color:var(--text-faint);font-size:.78rem;font-weight:600;cursor:pointer}
+  .collapse-btn:hover{background:var(--surface-2);color:var(--text-dim)}
+  .collapse-btn svg{width:16px;height:16px;flex-shrink:0;transition:transform .18s var(--ease)}
+  .shell.collapsed .collapse-btn svg{transform:rotate(180deg)}
+  .shell.collapsed .collapse-btn .label{display:none}
+
+  /* ---- mobile drawer ---- */
+  .sidebar-scrim{display:none}
+  .menu-btn{display:none}
+
+  /* ==========================================================================
+     MAIN COLUMN
+     ========================================================================== */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+  .topbar{
+    display:flex;align-items:center;gap:var(--sp-4);padding:14px var(--sp-6);
+    border-bottom:1px solid var(--border);background:var(--canvas);position:sticky;top:0;z-index:20;
+  }
+  .topbar .greeting h1{font-size:var(--fs-lg);font-weight:800;color:var(--text)}
+  .topbar .greeting p{font-size:var(--fs-xs);color:var(--text-faint);margin-top:1px}
+  .topbar-spacer{flex:1}
+  .topbar-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{
+    all:unset;box-sizing:border-box;width:34px;height:34px;border-radius:var(--r-sm);border:1px solid var(--border);
+    background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-dim);
+    transition:border-color .15s var(--ease),color .15s var(--ease);position:relative;
+  }
+  .icon-btn svg{width:16px;height:16px}
+  .icon-btn:hover{border-color:var(--border-strong);color:var(--text)}
+  .topbar-profile{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border:1px solid var(--border);border-radius:var(--r-full);background:var(--surface)}
+  .topbar-profile .avatar{width:24px;height:24px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:.7rem}
+  .topbar-profile span{font-size:.78rem;font-weight:700;color:var(--text-dim)}
+
+  .content{padding:var(--sp-6);max-width:1360px;width:100%;margin:0 auto}
+
+  /* ==========================================================================
+     COMPONENTES BASE
+     ========================================================================== */
+  button{cursor:pointer;border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+    border-radius:var(--r-sm);padding:8px 14px;font-weight:600;font-size:.82rem;
+    transition:border-color .15s var(--ease),background .15s var(--ease),transform .1s var(--ease)}
+  button:hover{border-color:var(--border-strong);background:var(--surface-3)}
+  button:active{transform:scale(.98)}
+  button.ghost{background:transparent}
+  button.ghost:hover{background:var(--surface-2)}
+  button.small{padding:6px 11px;font-size:.75rem;border-radius:8px}
+  button.danger{border-color:rgba(248,113,113,.35);color:#fca5a5;background:transparent}
+  button.danger:hover{border-color:var(--danger);background:var(--danger-soft)}
+  button.primary{background:var(--brand);color:#fff;border-color:var(--brand-dim)}
+  button.primary:hover{background:var(--brand-dim)}
+  button[disabled]{opacity:.4;cursor:not-allowed;transform:none!important}
+
+  .nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  h1,h2,h3{font-family:var(--font)}
+
+  .page-head{margin-bottom:var(--sp-5)}
+  .page-head .eyebrow{font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:.08em;color:var(--brand);font-weight:700;margin-bottom:4px}
+  .page-head h1{font-size:var(--fs-2xl);font-weight:800;color:var(--text);margin-bottom:4px}
+  .page-head p{font-size:var(--fs-sm);color:var(--text-faint);max-width:640px;line-height:1.55}
+
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:fadeIn .22s var(--ease)}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ---- kpi cards ---- */
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:var(--sp-5)}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+    padding:16px 16px 14px;transition:border-color .15s var(--ease);
+  }
+  .card:hover{border-color:var(--border-strong)}
+  .card .label{color:var(--text-faint);font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .card .num{font:800 1.7rem/1.25 var(--font-mono);margin-top:8px;color:var(--text);font-variant-numeric:tabular-nums}
+  .card .ctx{margin-top:6px;font-size:var(--fs-xs);color:var(--text-faint)}
+  .trend{font-weight:700}
+  .trend.up{color:var(--success)}
+  .trend.down{color:var(--danger)}
+  .trend.flat{color:var(--text-faint)}
+
+  /* ---- evolução histórica (sparkline em SVG, sem lib de gráficos) ---- */
+  .trend-chart-wrap{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px}
+  .trend-spark{width:100%;height:120px;display:block}
+  .trend-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+  .trend-legend-item{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--text-dim)}
+  .trend-legend-item i{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+  .grid{display:grid;grid-template-columns:1.5fr .9fr;gap:14px;margin-top:14px}
+  .grid.equal{grid-template-columns:1fr 1fr}
+  .cfg-label{display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:6px}
+  #tab-config input[type="text"],#tab-config input[type="number"]{
+    width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:9px 12px;font-size:.88rem;transition:border-color .15s var(--ease);
+  }
+  #tab-config input[type="text"]:focus,#tab-config input[type="number"]:focus{border-color:var(--brand)}
+  #tab-config .field{margin-bottom:12px}
+  .panel{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;
+  }
+  .panel h2{font-size:var(--fs-md);font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--text)}
+  .panel .sub{color:var(--text-faint);font-size:var(--fs-xs);margin-bottom:14px;line-height:1.5}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+
+  /* ---- toolbar / filtros ---- */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .toolbar input,.toolbar select{
+    background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);
+    padding:8px 11px;min-width:150px;font-size:var(--fs-sm);
+  }
+  .toolbar input:focus,.toolbar select:focus{border-color:var(--brand)}
+  .toolbar input.search{flex:1;min-width:220px}
+  .filters-more{display:none;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+  .filters-more.show{display:flex}
+  .filters-more select{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;font-size:var(--fs-sm)}
+  .filter-count{font-size:var(--fs-xs);color:var(--text-faint);font-family:var(--font-mono)}
+  .filter-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;
+    margin-left:6px;padding:0 5px;border-radius:var(--r-full);background:var(--brand);color:#fff;
+    font-size:10px;font-weight:700;font-family:var(--font-mono);vertical-align:middle}
+  /* chip do filtro rápido vindo do "Resumo da turma" — some quando não há filtro ativo */
+  .quick-filter-chip{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 6px 4px 10px;
+    border-radius:var(--r-full);background:var(--brand-soft);color:var(--brand);font-size:var(--fs-xs);font-weight:600}
+  .quick-filter-chip .chip-clear{width:16px;height:16px;padding:0;border:none;border-radius:50%;
+    background:transparent;color:inherit;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;
+    align-items:center;justify-content:center}
+  .quick-filter-chip .chip-clear:hover{background:rgba(255,255,255,.15)}
+
+  /* ---- tabela de alunos ---- */
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-md)}
+  table{width:100%;border-collapse:collapse;min-width:820px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);font-size:var(--fs-sm);vertical-align:middle}
+  thead th{color:var(--text-faint);font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:.05em;font-weight:700;background:var(--surface-2)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:var(--surface-2)}
+  .student{color:var(--brand);font-weight:700;cursor:pointer;background:none;border:none;padding:0;text-align:left;font-size:inherit;font-family:inherit}
+  .student:hover{text-decoration:underline}
+  .room-tag{display:inline-block;margin-top:2px;font-size:var(--fs-2xs);color:var(--violet);font-family:var(--font-mono)}
+  .status{display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-full);padding:4px 10px;font-size:var(--fs-2xs);font-weight:700;white-space:nowrap}
+  .status.ok{color:var(--success);background:var(--success-soft)}
+  .status.warn{color:var(--warning);background:var(--warning-soft)}
+  .status.bad{color:var(--danger);background:var(--danger-soft)}
+  .near-badge{display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-full);padding:3px 9px;
+    font-size:var(--fs-2xs);font-weight:700;white-space:nowrap;color:var(--violet);background:var(--violet-soft);
+    border:1px solid var(--border);margin-top:4px}
+  .bar{height:6px;background:var(--surface-3);border-radius:var(--r-full);overflow:hidden;min-width:80px;border:1px solid var(--border)}
+  .bar .fill{height:100%;background:var(--brand);border-radius:var(--r-full);transition:width .5s ease}
+  .bar.small{min-width:60px;height:5px}
+  td.num-col,th.num-col{white-space:nowrap;font-family:var(--font-mono);font-size:var(--fs-sm)}
+
+  .module{margin:12px 0}
+  .module-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:var(--fs-sm)}
+  .module-name{font-weight:600}
+  .module-pct{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-dim)}
+  .module-meta{font-size:var(--fs-xs);color:var(--text-faint);margin-top:3px}
+
+  .alerts{display:grid;gap:8px}
+  .alert{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2)}
+  .alert b{display:block;margin-bottom:2px;font-size:var(--fs-sm)}
+  /* indicador clicável dentro do Resumo da turma — mesmo visual do .alert,
+     mas é um <button> real (foco por teclado, papel semântico correto) */
+  button.alert-action{width:100%;font:inherit;text-align:left;cursor:pointer;color:inherit;transition:border-color .15s ease,background .15s ease}
+  button.alert-action:hover{border-color:var(--border-strong);background:var(--surface-3)}
+  button.alert-action:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  button.alert-action .chev{flex-shrink:0;font-size:var(--fs-xs);color:var(--brand);white-space:nowrap}
+  @media (prefers-reduced-motion: reduce){ button.alert-action{transition:none} }
+  .muted{color:var(--text-dim)}
+  .faint{color:var(--text-faint);font-size:var(--fs-xs)}
+  .empty{padding:26px 10px;text-align:center;color:var(--text-faint);font-size:var(--fs-sm)}
+  .footnote{color:var(--text-faint);font-size:var(--fs-xs);margin-top:10px;line-height:1.6}
+
+  /* ---- grupos de atenção ---- */
+  .attn-group{margin-bottom:16px}
+  .attn-group:last-child{margin-bottom:0}
+  .attn-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:var(--fs-sm);margin-bottom:8px}
+  .attn-title .count{font-family:var(--font-mono);font-weight:600;color:var(--text-faint);font-size:var(--fs-xs)}
+  .pill-critico{color:var(--danger)} .pill-atencao{color:var(--warning)} .pill-evolucao{color:var(--success)} .pill-quase{color:var(--brand)}
+  .attn-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:7px}
+  .attn-card .who{font-weight:600;font-size:var(--fs-sm)}
+  .attn-card .why{font-size:var(--fs-xs);color:var(--text-faint);margin-top:2px}
+  .attn-actions{display:flex;gap:6px;flex-shrink:0}
+
+  /* ---- detail view ---- */
+  .detail{display:none}
+  .detail.show{display:block}
+  .back{margin-bottom:14px}
+  .detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .mini{padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm)}
+  .mini span{display:block;color:var(--text-faint);font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:.05em}
+  .mini strong{display:block;font:800 1.3rem/1.3 var(--font-mono);margin-top:5px;color:var(--text)}
+  .history{max-height:300px;overflow-y:auto}
+  .hrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm)}
+  .hrow .ht{color:var(--text-dim);font-size:var(--fs-xs)}
+  .good{color:var(--success);font-weight:700}
+  .badtxt{color:var(--danger);font-weight:700}
+  .sw-list{list-style:none;display:grid;gap:6px}
+  .sw-list li{font-size:var(--fs-sm);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;display:flex;justify-content:space-between}
+  .sw-list li.empty-line{border:none;background:none;padding:2px 0;color:var(--text-faint);font-size:var(--fs-sm)}
+
+  .chart-toggle{display:flex;gap:6px;margin-bottom:10px}
+  .chart-toggle button{padding:5px 10px;font-size:var(--fs-xs)}
+  .evo-svg{width:100%;height:140px;display:block}
+
+  .notes-list{display:grid;gap:8px;margin-bottom:12px;max-height:220px;overflow-y:auto}
+  .note-item{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 11px;font-size:var(--fs-sm)}
+  .note-item .note-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .note-item .note-date{color:var(--text-faint);font-size:var(--fs-2xs);font-family:var(--font-mono)}
+  .note-form{display:flex;gap:8px;align-items:flex-end}
+  .note-form textarea{flex:1;min-height:56px;resize:vertical;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:9px 11px;font-size:var(--fs-sm);font-family:var(--font)}
+  .note-form textarea:focus{border-color:var(--brand)}
+
+  /* ---- comparação ---- */
+  .compare-wrap{overflow-x:auto}
+  table.compare{min-width:480px}
+  table.compare th:first-child,table.compare td:first-child{color:var(--text-faint);font-weight:600}
+
+  /* ---- recomendações ---- */
+  .reco{display:grid;gap:12px}
+  .reco-card{background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--brand);
+    border-radius:var(--r-sm);padding:13px 15px}
+  .reco-card .reco-tag{font-family:var(--font-mono);font-size:var(--fs-2xs);letter-spacing:.05em;color:var(--brand);
+    text-transform:uppercase;margin-bottom:5px;display:block}
+  .reco-card b{display:block;font-size:var(--fs-sm);margin-bottom:3px;color:var(--text)}
+  .reco-card p{font-size:var(--fs-xs);color:var(--text-dim);line-height:1.55}
+
+  /* ---- salas / código da turma ---- */
+  .room-card{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--violet);
+    border-radius:var(--r-md);padding:14px 16px;
+  }
+  .room-code{
+    font-family:var(--font-mono);font-weight:800;font-size:1.15rem;letter-spacing:.1em;
+    color:var(--violet);background:var(--violet-soft);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:8px 14px;cursor:pointer;user-select:all;flex-shrink:0;
+  }
+  .room-code:hover{border-color:var(--violet)}
+  .room-info{flex:1;min-width:160px}
+  .room-info .room-name{font-weight:700;font-size:var(--fs-md);color:var(--text)}
+  .room-info .room-meta{color:var(--text-faint);font-size:var(--fs-xs);margin-top:2px}
+  .room-actions{display:flex;gap:8px;flex-shrink:0}
+
+  /* ---- ranking secundário ---- */
+  .ranking-toggle-row{display:flex;justify-content:space-between;align-items:center}
+  #rankingBody{display:none;margin-top:12px}
+  #rankingBody.show{display:block}
+  .rank-row{display:grid;grid-template-columns:30px 1fr 88px 76px 88px;gap:10px;align-items:center;
+    padding:8px 6px;border-bottom:1px solid var(--border);font-size:var(--fs-sm)}
+  .rank-pos{font-family:var(--font-mono);color:var(--text-faint);font-weight:700}
+
+  /* ---- modal (comparação) ---- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(3,5,10,.68);display:none;align-items:flex-start;justify-content:center;
+    padding:40px 16px;z-index:80;overflow-y:auto}
+  .modal-overlay.show{display:flex}
+  .modal-box{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-lg);
+    padding:22px;max-width:900px;width:100%;box-shadow:var(--shadow-lg)}
+  .modal-box h2{font-size:var(--fs-md);font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+
+  .toast{position:fixed;right:20px;bottom:20px;background:var(--surface-3);border:1px solid var(--brand);
+    padding:12px 16px;border-radius:var(--r-sm);display:none;z-index:90;font-size:var(--fs-sm);box-shadow:var(--shadow-lg)}
+  .toast.show{display:block;animation:toastIn .2s var(--ease)}
+  @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ---- impressão ---- */
+  #printSheet{display:none}
+  @media print{
+    body.print-mode > .shell *{display:none!important}
+    body.print-mode > .shell #printSheet{display:block!important}
+    body.print-mode{background:#fff!important;color:#000!important}
+  }
+  #printSheet{background:#fff;color:#000;padding:24px;font-family:Georgia,serif}
+  #printSheet h1{font-size:1.4rem;margin-bottom:4px}
+  #printSheet h2{font-size:1.05rem;margin:16px 0 6px}
+  #printSheet table{width:100%;border-collapse:collapse;margin:8px 0}
+  #printSheet th,#printSheet td{border:1px solid #ccc;padding:6px 8px;font-size:.82rem;text-align:left}
+  #printSheet .print-meta{color:#555;font-size:.85rem;margin-bottom:10px}
+
+  /* ==========================================================================
+     RESPONSIVO
+     ========================================================================== */
+  @media(max-width:1080px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+    .grid{grid-template-columns:1fr}
+    .detail-grid{grid-template-columns:repeat(2,1fr)}
+    .content{padding:var(--sp-5)}
+  }
+  @media(max-width:860px){
+    .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);box-shadow:var(--shadow-lg)}
+    .shell.mobile-open .sidebar{transform:translateX(0)}
+    .shell.collapsed .sidebar{width:var(--sidebar-w)}
+    .shell.collapsed .side-brand .txt,.shell.collapsed .side-user .who,.shell.collapsed button.tab-btn .label,.shell.collapsed .collapse-btn .label{display:block}
+    .shell.collapsed button.tab-btn{justify-content:flex-start;padding:9px 10px}
+    .collapse-btn{display:none}
+    .menu-btn{display:flex}
+    .sidebar-scrim{display:none;position:fixed;inset:0;background:rgba(3,5,10,.6);z-index:39}
+    .shell.mobile-open .sidebar-scrim{display:block}
+    .topbar{padding:12px var(--sp-4)}
+    .topbar .greeting p{display:none}
+  }
+  @media(max-width:640px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .content{padding:var(--sp-4)}
+    .rank-row{grid-template-columns:24px 1fr 66px}
+    .rank-row>span:nth-child(4),.rank-row>span:nth-child(5){display:none}
+    table{min-width:720px}
+  }
+</style>
+<style id="stage6-progress-css">.ca5-progress-card{margin-top:16px;padding-top:16px;border-top:1px solid #26365a}.ca5-progress-card .ca5-grid{grid-template-columns:repeat(4,1fr)}@media(max-width:700px){.ca5-progress-card .ca5-grid{grid-template-columns:1fr 1fr}}</style>
+</head>
+<body>
+<div class="shell" id="shell">
+
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <div class="mark" aria-hidden="true">🛡️</div>
+      <div class="txt"><b>CYBER ACADEMY</b><span>Central do Professor</span></div>
+    </div>
+
+    <nav class="side-nav" id="tabbar" role="tablist" aria-label="Seções do painel do professor">
+      <div class="side-label">Painel</div>
+      <button type="button" class="tab-btn tab-active" data-tab="visao" role="tab" aria-selected="true">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="8"/><rect x="10" y="7" width="4" height="13"/><rect x="17" y="3" width="4" height="17"/></svg></span>
+        <span class="label">Visão geral</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="salas" role="tab" aria-selected="false">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-7h6v7"/><path d="M9 12h.01M15 12h.01M12 8h.01"/></svg></span>
+        <span class="label">Minhas salas</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="alunos" role="tab" aria-selected="false">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="label">Alunos</span>
+      </button>
+      <div class="side-label">Organização</div>
+      <button type="button" class="tab-btn" onclick="window.open('/agenda.html','_blank','noopener,noreferrer')" aria-label="Abrir agenda">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h2M12 13h2M16 13h1M8 17h2M12 17h2"/></svg></span>
+        <span class="label">Agenda</span>
+      </button>
+      <div class="side-label">Análise</div>
+      <button type="button" class="tab-btn" data-tab="atividades" role="tab" aria-selected="false">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+        <span class="label">Atividades</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="desempenho" role="tab" aria-selected="false">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-4"/></svg></span>
+        <span class="label">Desempenho</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="recomendacoes" role="tab" aria-selected="false">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.55 1 1.36 1 2.2V17h6v-1.3c0-.84.4-1.65 1-2.2A6 6 0 0 0 12 3Z"/></svg></span>
+        <span class="label">Recomendações</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="relatorios" role="tab" aria-selected="false">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13h6M9 17h6M9 9h1"/></svg></span>
+        <span class="label">Relatórios</span>
+      </button>
+
+      <div class="side-label">Preferências</div>
+      <button type="button" class="tab-btn" data-tab="config" role="tab" aria-selected="false">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="label">Configurações</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <button type="button" class="collapse-btn" id="collapseBtn" aria-label="Recolher menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span class="label">Recolher menu</span>
+      </button>
+      <button type="button" class="collapse-btn" onclick="parent.CA_switchTo('selecao')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="label">Voltar à seleção</span>
+      </button>
+      <div class="side-user">
+        <div class="avatar" aria-hidden="true">👤</div>
+        <div class="who"><b>Professor</b><span class="dot-line"><span class="status-dot"></span>Online</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="greeting">
+        <h1>Bom dia, Professor 👋</h1>
+        <p>Acompanhe o desempenho das suas turmas em tempo quase real.</p>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" aria-label="Notificações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <div class="topbar-profile">
+          <div class="avatar" aria-hidden="true">👤</div>
+          <span>Professor</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <div id="dashboard">
+
+        <!-- ===================== VISÃO GERAL ===================== -->
+        <section class="tab-panel active" id="tab-visao">
+          <div class="page-head">
+            <div class="eyebrow">Central pedagógica</div>
+            <h1>Visão geral</h1>
+            <p>Indicadores da turma calculados a partir dos dados reais registrados no <code>localStorage</code> compartilhado com o modelo Academia — sem números inventados.</p>
+          </div>
+
+          <section class="cards" id="kpiCards" aria-label="Indicadores gerais da turma"></section>
+
+          <div class="grid equal">
+            <section class="panel">
+              <h2>Resumo da turma</h2>
+              <p class="sub">Gerado automaticamente a partir dos dados registrados.</p>
+              <div id="classSummary" class="alerts"></div>
+            </section>
+            <section class="panel">
+              <h2>Ranking</h2>
+              <p class="sub">Recurso secundário — priorize os indicadores pedagógicos ao lado.</p>
+              <div class="ranking-toggle-row">
+                <span class="faint" id="rankingHint">Classificação por XP.</span>
+                <button class="small" onclick="toggleRanking()" id="rankingToggleBtn" aria-expanded="false">Mostrar ranking</button>
+              </div>
+              <div id="rankingBody"></div>
+            </section>
+          </div>
+
+          <div class="grid equal" style="margin-top:14px">
+            <section class="panel">
+              <h2>Central de atenção</h2>
+              <p class="sub">Classificação automática por desempenho, evolução recente, último acesso e proximidade de conclusão da trilha.</p>
+              <div id="attentionCenter"></div>
+            </section>
+            <section class="panel">
+              <h2>Como testar este painel</h2>
+              <p class="muted">Abra a view do aluno (modelo Academia) em outra aba, responda algumas atividades e volte para este painel — os dados são compartilhados pelo <b>localStorage</b> deste navegador.</p>
+              <p class="footnote">Para simular várias turmas, cada aluno pode entrar com um código diferente na tela de login. Use os botões abaixo para gerar dados de demonstração ou exportar um relatório.</p>
+              <div class="nav-actions" style="margin-top:14px">
+                <button class="primary" onclick="seedDemo()">Criar dados demo</button>
+                <button onclick="exportCSV()">Exportar CSV</button>
+                <button class="danger" onclick="clearAll()">Limpar dados</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===================== SALAS ===================== -->
+        <section class="tab-panel" id="tab-salas">
+          <div class="page-head">
+            <div class="eyebrow">Gestão de turmas</div>
+            <h1>Minhas salas</h1>
+            <p>Crie códigos de turma e acompanhe quantos alunos estão vinculados a cada sala.</p>
+          </div>
+
+          <div class="grid equal">
+            <section class="panel">
+              <h2>Criar nova sala</h2>
+              <p class="sub">Gere um código de turma e compartilhe com os alunos — na tela de login, eles informam esse código para entrar diretamente na sua sala.</p>
+              <div class="field" style="max-width:360px;margin-bottom:12px">
+                <label for="newRoomName" style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:6px">Nome da turma / sala <span class="faint">(opcional)</span></label>
+                <input id="newRoomName" type="text" maxlength="60" placeholder="Ex: 2º DS — Turma A" style="width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 12px;font-size:.88rem">
+              </div>
+              <div class="nav-actions">
+                <button class="primary" onclick="createRoom()">Gerar código da sala</button>
+              </div>
+              <p class="footnote" style="margin-top:10px">O aluno deve informar esse código no campo <b>"Código da turma"</b> da tela de entrada. O código é obrigatório e é o que vincula o aluno a esta sala.</p>
+            </section>
+            <section class="panel">
+              <h2>Como funciona</h2>
+              <p class="muted">Cada sala tem um código único de 6 caracteres. Alunos que entrarem com o mesmo código ficam agrupados na mesma turma, permitindo comparar o desempenho entre salas na aba <b>Desempenho</b> e filtrar por turma na aba <b>Alunos</b>.</p>
+              <p class="footnote">Excluir uma sala remove apenas o código da lista — o histórico dos alunos que já entraram com esse código continua salvo e não é apagado.</p>
+            </section>
+          </div>
+
+          <section class="panel" style="margin-top:14px">
+            <div class="panel-head">
+              <h2>Salas criadas</h2>
+              <span class="filter-count" id="roomsCount"></span>
+            </div>
+            <div id="roomsList" class="alerts"></div>
+          </section>
+        </section>
+
+        <!-- ===================== ALUNOS ===================== -->
+        <section class="tab-panel" id="tab-alunos">
+          <div class="page-head">
+            <div class="eyebrow">Acompanhamento</div>
+            <h1>Alunos</h1>
+            <p>Busque, filtre e compare o progresso individual de cada aluno da turma.</p>
+          </div>
+
+          <section class="panel" id="studentsPanel">
+            <div class="panel-head">
+              <h2>Lista de alunos</h2>
+              <div>
+                <span class="filter-count" id="filterCount"></span>
+                <span class="quick-filter-chip" id="quickFilterChip" hidden></span>
+              </div>
+            </div>
+            <div class="toolbar">
+              <input id="search" class="search" placeholder="Buscar por nome, código, turma ou curso" oninput="render()" aria-label="Buscar aluno">
+              <select id="filterStatus" onchange="render()" aria-label="Filtrar por status">
+                <option value="all">Todos os status</option>
+                <option value="good">🟢 Bom desempenho</option>
+                <option value="warn">🟡 Atenção</option>
+                <option value="bad">🔴 Reforço</option>
+              </select>
+              <select id="filterRoom" onchange="render()" aria-label="Filtrar por turma">
+                <option value="all">Todas as turmas</option>
+              </select>
+              <button class="small ghost" type="button" onclick="clearBasicFilters()" aria-label="Limpar busca, status e turma">Limpar</button>
+              <button class="small" type="button" onclick="toggleMoreFilters()" id="moreFiltersBtn" aria-expanded="false">Filtros avançados<span class="filter-badge" id="moreFiltersBadge" hidden>0</span></button>
+            </div>
+            <div class="filters-more" id="moreFilters">
+              <select id="filterCourse" onchange="render()" aria-label="Filtrar por curso"><option value="all">Todos os cursos</option></select>
+              <select id="filterModule" onchange="render()" aria-label="Filtrar por módulo com dificuldade">
+                <option value="all">Qualquer módulo</option>
+              </select>
+              <select id="filterProgress" onchange="render()" aria-label="Filtrar por progresso mínimo">
+                <option value="0">Progresso: qualquer</option>
+                <option value="25">Progresso ≥ 25%</option>
+                <option value="50">Progresso ≥ 50%</option>
+                <option value="75">Progresso ≥ 75%</option>
+                <option value="85">Quase concluindo (≥ 85%)</option>
+              </select>
+              <select id="filterAccess" onchange="render()" aria-label="Filtrar por último acesso">
+                <option value="0">Último acesso: qualquer</option>
+                <option value="7">Ativo nos últimos 7 dias</option>
+                <option value="14">Ativo nos últimos 14 dias</option>
+                <option value="30">Ativo nos últimos 30 dias</option>
+                <option value="inactive14">Sem acesso há 14+ dias</option>
+              </select>
+              <button class="small ghost" type="button" onclick="clearAdvancedFilters()">Limpar filtros</button>
+            </div>
+
+            <div class="toolbar" style="margin-top:-2px">
+              <span class="faint" id="compareHint">Selecione 2 ou mais alunos na tabela para comparar.</span>
+              <button class="small primary" id="compareBtn" onclick="openCompare()" disabled>Comparar selecionados (0)</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th style="width:28px">Sel.</th>
+                  <th>Aluno</th><th>Turma / Curso</th><th class="num-col">Precisão</th>
+                  <th class="num-col">Progresso</th><th class="num-col">Atividades</th><th class="num-col">XP</th>
+                  <th class="num-col">Reputação</th>
+                  <th>Status</th><th>Último acesso</th>
+                </tr></thead>
+                <tbody id="studentsBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="detail" class="panel detail" aria-live="polite">
+            <button class="back ghost" onclick="closeDetail()">← Voltar para a turma</button>
+            <h2 id="dName" style="font-size:var(--fs-xl);font-weight:800">Aluno</h2>
+            <p class="muted" id="dMeta" style="margin-bottom:16px"></p>
+            <div class="nav-actions" style="margin-bottom:16px">
+              <button class="small" onclick="printStudentReport(currentDetailId)">Relatório individual</button>
+            </div>
+            <div class="detail-grid">
+              <div class="mini"><span>Precisão</span><strong id="dAcc">—</strong></div>
+              <div class="mini"><span>Progresso</span><strong id="dProg">—</strong></div>
+              <div class="mini"><span>XP</span><strong id="dXp">0</strong></div>
+              <div class="mini"><span>Nível</span><strong id="dLevel">1</strong></div>
+              <div class="mini"><span>Reputação</span><strong id="dRep">—</strong></div>
+            </div>
+
+            <div class="grid equal">
+              <section class="panel"><h2>Desempenho por módulo</h2><div id="dModules"></div></section>
+              <section class="panel">
+                <h2>Evolução da precisão</h2>
+                <div class="chart-toggle">
+                  <button class="small" data-period="7" onclick="setEvoPeriod(7)">7 dias</button>
+                  <button class="small primary" data-period="30" onclick="setEvoPeriod(30)">30 dias</button>
+                  <button class="small" data-period="0" onclick="setEvoPeriod(0)">Período completo</button>
+                </div>
+                <div id="dEvoChart"></div>
+              </section>
+            </div>
+
+            <div class="grid equal" style="margin-top:14px">
+              <section class="panel">
+                <h2>Pontos fortes</h2>
+                <ul class="sw-list" id="dStrengths"></ul>
+              </section>
+              <section class="panel">
+                <h2>Pontos de atenção</h2>
+                <ul class="sw-list" id="dWeak"></ul>
+              </section>
+            </div>
+
+            <section class="panel" style="margin-top:14px">
+              <h2>Histórico de rodadas</h2>
+              <div id="dHistory" class="history"></div>
+            </section>
+
+            <section class="panel" style="margin-top:14px">
+              <h2>Engajamento</h2>
+              <p class="sub">Reputação Acadêmica combina precisão, domínio dos módulos, missões concluídas e casos de investigação — é o mesmo indicador que o aluno vê no próprio perfil.</p>
+              <div class="detail-grid" id="dEngagement"></div>
+            </section>
+
+            <section class="panel" style="margin-top:14px">
+              <h2>Observações do professor</h2>
+              <p class="sub">Registros pedagógicos ficam salvos neste navegador, junto dos demais dados da turma.</p>
+              <div class="notes-list" id="dNotes"></div>
+              <div class="note-form">
+                <textarea id="noteInput" placeholder="Ex.: aluno apresentou dificuldade em conceitos de autenticação." aria-label="Nova observação"></textarea>
+                <button class="primary" onclick="addNoteToCurrent()">Adicionar</button>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <!-- ===================== ATIVIDADES ===================== -->
+        <section class="tab-panel" id="tab-atividades">
+          <div class="page-head">
+            <div class="eyebrow">Análise</div>
+            <h1>Atividades</h1>
+            <p>Saúde de cada atividade do Cyber Academy: quantos alunos chegam a começar, quantos abandonam depois de desbloquear e quantos ficam travados tentando sem evoluir.</p>
+          </div>
+
+          <section class="cards" id="atividadesKPIs" style="grid-template-columns:repeat(4,1fr)" aria-label="Indicadores gerais de atividades"></section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Funil por atividade</h2>
+            </div>
+            <p class="sub">Desbloqueada → iniciada → dominada (≥70% de acerto). A barra mostra a taxa de conclusão sobre quem desbloqueou; ordenado pela maior taxa de abandono primeiro.</p>
+            <div id="atividadesFunnel"></div>
+          </section>
+
+          <section class="panel" style="margin-top:14px">
+            <h2>Atividades mais abandonadas</h2>
+            <p class="sub">Alunos que desbloquearam a atividade mas nunca chegaram a tentar nenhuma rodada.</p>
+            <div id="atividadesAbandono" class="alerts"></div>
+          </section>
+
+          <section class="panel" style="margin-top:14px">
+            <h2>Alunos travados (muitas tentativas, pouca evolução)</h2>
+            <p class="sub">3 ou mais tentativas registradas na atividade, ainda com menos de 50% de acerto no melhor resultado — pode indicar a necessidade de uma explicação presencial.</p>
+            <div id="atividadesTravados" class="alerts"></div>
+          </section>
+        </section>
+
+        <!-- ===================== DESEMPENHO ===================== -->
+        <section class="tab-panel" id="tab-desempenho">
+          <div class="page-head">
+            <div class="eyebrow">Análise</div>
+            <h1>Desempenho</h1>
+            <p>Compare módulos, identifique lacunas de aprendizagem e acompanhe turmas lado a lado.</p>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Desempenho da turma por módulo</h2>
+            </div>
+            <div class="toolbar">
+              <span class="faint">Ordenar por:</span>
+              <button class="small primary" data-sort="desc" onclick="setModuleSort('desc')">Maior desempenho</button>
+              <button class="small" data-sort="asc" onclick="setModuleSort('asc')">Menor desempenho</button>
+              <button class="small" data-sort="dif" onclick="setModuleSort('dif')">Maior dificuldade</button>
+              <button class="small" data-sort="count" onclick="setModuleSort('count')">Qtd. de alunos</button>
+            </div>
+            <div id="classModules"></div>
+          </section>
+
+          <section class="panel" style="margin-top:14px">
+            <h2>Módulos que precisam de reforço</h2>
+            <p class="sub">Módulos com desempenho médio abaixo de 70%, calculados apenas com respostas reais registradas.</p>
+            <div id="weakModules" class="alerts"></div>
+          </section>
+
+          <section class="panel" style="margin-top:14px">
+            <h2>Comparação entre turmas</h2>
+            <p class="sub">Compara a média das turmas cadastradas via código de turma no login.</p>
+            <div id="roomComparison"></div>
+          </section>
+
+          <section class="panel" style="margin-top:14px">
+            <h2>Evolução histórica</h2>
+            <p class="sub">Precisão e progresso médios da turma, um ponto por dia em que o painel foi acessado (até 21 dias).</p>
+            <div id="historicalTrend"></div>
+          </section>
+        </section>
+
+        <!-- ===================== RECOMENDAÇÕES ===================== -->
+        <section class="tab-panel" id="tab-recomendacoes">
+          <div class="page-head">
+            <div class="eyebrow">Apoio pedagógico</div>
+            <h1>Recomendações</h1>
+            <p>Sugestões geradas a partir dos dados da turma — não são um diagnóstico definitivo, apenas um ponto de partida para sua avaliação.</p>
+          </div>
+          <section class="panel">
+            <h2>Recomendações pedagógicas</h2>
+            <p class="sub">Priorize alunos e módulos com maior recorrência nas listas abaixo.</p>
+            <div id="recommendations" class="reco"></div>
+          </section>
+        </section>
+
+        <!-- ===================== RELATÓRIOS ===================== -->
+        <section class="tab-panel" id="tab-relatorios">
+          <div class="page-head">
+            <div class="eyebrow">Exportação</div>
+            <h1>Relatórios</h1>
+            <p>Exporte os dados da turma ou gere relatórios prontos para impressão / salvar como PDF.</p>
+          </div>
+          <section class="panel">
+            <h2>Gerar relatório</h2>
+            <p class="sub">Escolha entre exportar os dados brutos em CSV ou um relatório formatado para impressão.</p>
+            <div class="nav-actions">
+              <button class="primary" onclick="exportCSV()">Exportar CSV da turma</button>
+              <button onclick="printClassReport()">Relatório da turma (impressão)</button>
+            </div>
+            <p class="footnote">Para o relatório individual de um aluno específico, abra o perfil dele na aba <b>Alunos</b> e use o botão <b>Relatório individual</b>.</p>
+          </section>
+        </section>
+
+        <!-- ===================== CONFIGURAÇÕES ===================== -->
+        <section class="tab-panel" id="tab-config">
+          <div class="page-head">
+            <div class="eyebrow">Preferências</div>
+            <h1>Configurações</h1>
+            <p>Ajuste o nome exibido no painel e os limiares usados para classificar alunos como crítico, atenção ou evolução.</p>
+          </div>
+
+          <section class="panel">
+            <h2>Perfil</h2>
+            <p class="sub">Como seu nome aparece no rodapé da barra lateral.</p>
+            <div class="field" style="max-width:360px;margin-bottom:12px">
+              <label for="cfgTeacherName" style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:6px">Nome de exibição</label>
+              <input id="cfgTeacherName" type="text" maxlength="60" placeholder="Ex: Prof. Marina">
+            </div>
+            <div class="nav-actions">
+              <button class="primary" onclick="saveTeacherProfile()">Salvar nome</button>
+            </div>
+          </section>
+
+          <section class="panel" style="margin-top:14px">
+            <div class="panel-head">
+              <h2>Limiares de alerta pedagógico</h2>
+            </div>
+            <p class="sub">Usados na Central de Atenção, na aba Recomendações e nas classificações de aluno em toda a plataforma. Os valores abaixo são os padrões da Cyber Academy — ajuste apenas se sua rotina pedagógica pedir critérios diferentes.</p>
+            <div class="grid equal" style="margin-top:10px">
+              <div class="field">
+                <label for="th_criticalAcc" class="cfg-label">Precisão crítica (abaixo disso, aluno vira "crítico")</label>
+                <input id="th_criticalAcc" type="number" min="0" max="100" step="1">
+              </div>
+              <div class="field">
+                <label for="th_attentionAcc" class="cfg-label">Precisão de atenção (abaixo disso, aluno vira "atenção")</label>
+                <input id="th_attentionAcc" type="number" min="0" max="100" step="1">
+              </div>
+              <div class="field">
+                <label for="th_criticalDays" class="cfg-label">Dias sem acesso para virar "crítico"</label>
+                <input id="th_criticalDays" type="number" min="1" max="90" step="1">
+              </div>
+              <div class="field">
+                <label for="th_criticalTrend" class="cfg-label">Queda de tendência (p.p.) para virar "crítico"</label>
+                <input id="th_criticalTrend" type="number" min="-100" max="0" step="1">
+              </div>
+              <div class="field">
+                <label for="th_attentionTrend" class="cfg-label">Queda de tendência (p.p.) para virar "atenção"</label>
+                <input id="th_attentionTrend" type="number" min="-100" max="0" step="1">
+              </div>
+              <div class="field">
+                <label for="th_evolutionTrend" class="cfg-label">Melhora de tendência (p.p.) para virar "evolução"</label>
+                <input id="th_evolutionTrend" type="number" min="0" max="100" step="1">
+              </div>
+              <div class="field">
+                <label for="th_severeAttempts" class="cfg-label">Nº de tentativas para considerar "erro repetido"</label>
+                <input id="th_severeAttempts" type="number" min="1" max="50" step="1">
+              </div>
+              <div class="field">
+                <label for="th_severePct" class="cfg-label">Precisão abaixo da qual esse erro repetido é "grave"</label>
+                <input id="th_severePct" type="number" min="0" max="100" step="1">
+              </div>
+              <div class="field">
+                <label for="th_nearCompletionPct" class="cfg-label">Progresso mínimo (%) para virar "quase concluindo a trilha"</label>
+                <input id="th_nearCompletionPct" type="number" min="1" max="99" step="1">
+              </div>
+            </div>
+            <div class="nav-actions" style="margin-top:14px">
+              <button class="primary" onclick="saveThresholdsFromForm()">Salvar limiares</button>
+              <button onclick="resetThresholds()">Restaurar padrões</button>
+            </div>
+            <p class="footnote" style="margin-top:10px">Essas mudanças afetam apenas este navegador — outros professores que acessarem a Cyber Academy em outro dispositivo continuam com os valores padrão até ajustarem os deles.</p>
+          </section>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: comparação de alunos ============ -->
+<div class="modal-overlay" id="compareModal">
+  <div class="modal-box">
+    <h2>Comparar alunos <button class="small ghost" onclick="closeCompare()">Fechar ✕</button></h2>
+    <div class="compare-wrap"><table class="compare" id="compareTable"></table></div>
+  </div>
+</div>
+
+<!-- ============ Folha de impressão (populada dinamicamente) ============ -->
+<div id="printSheet"></div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+// ---- navegação da sidebar (recolher / drawer mobile) — apenas UI, não interfere nos dados ----
+(function(){
+  var shell = document.getElementById('shell');
+  var collapseBtn = document.getElementById('collapseBtn');
+  var menuBtn = document.getElementById('menuBtn');
+  var scrim = document.getElementById('sidebarScrim');
+
+  collapseBtn.addEventListener('click', function(){
+    shell.classList.toggle('collapsed');
+  });
+  menuBtn.addEventListener('click', function(){
+    shell.classList.toggle('mobile-open');
+  });
+  scrim.addEventListener('click', function(){
+    shell.classList.remove('mobile-open');
+  });
+  // Fecha o drawer mobile ao navegar entre seções
+  document.getElementById('tabbar').addEventListener('click', function(ev){
+    if (ev.target.closest('.tab-btn')) shell.classList.remove('mobile-open');
+  });
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+
+// ==========================================================================
+// CAMADA DE DADOS
+// Espelha exatamente o formato gravado por views/aluno.html (Storage.save
+// e defaultProgress), para que o painel leia dados reais sem transformação.
+// Nada aqui inventa alunos, XP ou histórico: quando não há dado suficiente,
+// a UI mostra "Dados insuficientes" em vez de preencher com números falsos.
+// ==========================================================================
+var REGISTRY_KEY = 'cyberAcademy.students';
+var STUDENT_PREFIX = 'cyberAcademy.student.';
+var ROOMS_KEY = 'cyberAcademy.rooms';
+var NOTES_PREFIX = 'cyberAcademy.teacherNotes.';
+var SNAPSHOT_KEY = 'cyberAcademy.professorSnapshots';
+var PROFILE_KEY = 'cyberAcademy.teacherProfile';
+var FILTERS_KEY = 'cyberAcademy.professorFilters';
+
+// [id, ícone, título] — mesmos 6 módulos do modelo Academia (aluno.html)
+var MODULES = [
+  ['phishing', '📧', 'Phishing por E-mail'],
+  ['smishing', '📱', 'Smishing (SMS)'],
+  ['qrcode',   '🔲', 'QR Code Malicioso'],
+  ['social',   '👥', 'Golpes em Redes Sociais'],
+  ['https',    '🔒', 'Verificação de HTTPS'],
+  ['vishing',  '📞', 'Vishing (Ligação de Voz)']
+];
+var MODULE_TITLE = {};
+MODULES.forEach(function(m){ MODULE_TITLE[m[0]] = m[1] + ' ' + m[2]; });
+
+var LEVELS = [
+  [0, 'Recruta Digital'], [500, 'Analista Júnior'], [1200, 'Analista'],
+  [2500, 'Especialista'], [5000, 'Defensor Cibernético'], [8000, 'Cyber Guardian'],
+  [12000, 'Elite SOC'], [18000, 'Mestre da Defesa']
+];
+
+function registry(){
+  try { return JSON.parse(localStorage.getItem(REGISTRY_KEY) || '[]'); }
+  catch(e){ console.error('[Professor] Falha ao ler cyberAcademy.students:', e); return []; }
+}
+function readStudent(id){
+  try { return JSON.parse(localStorage.getItem(STUDENT_PREFIX + id) || 'null'); }
+  catch(e){ console.error('[Professor] Falha ao ler progresso do aluno ' + id + ':', e); return null; }
+}
+function rooms(){
+  try { return JSON.parse(localStorage.getItem(ROOMS_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+function saveRoomsCache(list){
+  try { localStorage.setItem(ROOMS_KEY, JSON.stringify(list || [])); } catch(e){}
+}
+function roomLabel(code){
+  var r = rooms().find(function(x){ return x.code === code; });
+  return r ? (r.teacherName || r.code) : (code || null);
+}
+
+// ==========================================================================
+// SALAS — códigos centralizados no servidor
+// ==========================================================================
+// O código da turma precisa existir no banco central para que os alunos,
+// inclusive em outros computadores da rede, consigam entrar usando o mesmo código.
+var ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function generateRoomCode(){
+  var existing = {};
+  rooms().forEach(function(r){ existing[r.code] = true; });
+  var code;
+  do {
+    code = '';
+    for (var i = 0; i < 6; i++) code += ROOM_CODE_CHARS[Math.floor(Math.random() * ROOM_CODE_CHARS.length)];
+  } while (existing[code]);
+  return code;
+}
+
+async function loadRoomsFromServer(){
+  try {
+    var r = await fetch('/api/teacher/rooms', { credentials:'same-origin' });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Não foi possível carregar as turmas.');
+
+    var serverRooms = Array.isArray(d.rooms) ? d.rooms.map(function(x){
+      return {
+        code: x.code,
+        teacherName: x.teacherName || x.code,
+        createdAt: x.createdAt,
+        studentCount: Number(x.studentCount || 0)
+      };
+    }) : [];
+
+    // Migra automaticamente códigos antigos que estavam apenas no navegador.
+    // Isso evita perder salas criadas nas versões anteriores e coloca os códigos
+    // no banco central, onde o login do aluno consegue validá-los.
+    var localRooms = rooms();
+    var serverCodes = {};
+    serverRooms.forEach(function(x){ serverCodes[x.code] = true; });
+
+    for (var i = 0; i < localRooms.length; i++) {
+      var old = localRooms[i];
+      if (!old || !old.code || serverCodes[old.code]) continue;
+      try {
+        var mr = await fetch('/api/teacher/rooms', {
+          method:'POST',
+          credentials:'same-origin',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            code: old.code,
+            teacherName: old.teacherName || old.code
+          })
+        });
+        var md = await mr.json().catch(function(){ return {}; });
+        if (mr.ok && md.ok) {
+          serverRooms.unshift({
+            code: md.code,
+            teacherName: md.teacherName || old.teacherName || old.code,
+            createdAt: old.createdAt || new Date().toISOString(),
+            studentCount: 0
+          });
+          serverCodes[md.code] = true;
+        }
+      } catch(e) {
+        console.warn('[Professor] Falha ao migrar sala antiga:', old.code, e);
+      }
+    }
+
+    saveRoomsCache(serverRooms);
+    renderSalas();
+    return serverRooms;
+  } catch(e) {
+    console.warn('[Professor] Servidor indisponível ao carregar salas:', e);
+    renderSalas();
+    return rooms();
+  }
+}
+
+async function createRoom(){
+  var nameEl = document.getElementById('newRoomName');
+  var name = (nameEl.value || '').trim();
+  var btn = document.querySelector('#newRoomName')?.closest('section')?.querySelector('button.primary');
+  if (btn) { btn.disabled = true; btn.dataset.oldText = btn.textContent; btn.textContent = 'Criando…'; }
+
+  try {
+    var r = await fetch('/api/teacher/rooms', {
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        // O servidor gera o código único de 6 caracteres.
+        teacherName: name
+      })
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Não foi possível criar a turma.');
+
+    var list = rooms().filter(function(x){ return x.code !== d.code; });
+    list.unshift({
+      code: d.code,
+      teacherName: d.teacherName || name || d.code,
+      createdAt: new Date().toISOString(),
+      studentCount: 0
+    });
+    saveRoomsCache(list);
+    nameEl.value = '';
+    renderSalas();
+    toast('Sala criada — código: ' + d.code);
+  } catch(e) {
+    toast('Erro ao criar sala: ' + (e.message || 'servidor indisponível.'));
+    console.error('[Professor] createRoom:', e);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.oldText || 'Gerar código da sala'; }
+  }
+}
+
+function copyRoomCode(code){
+  function done(ok){ toast(ok ? 'Código ' + code + ' copiado.' : 'Não foi possível copiar. Código: ' + code); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(function(){ done(true); }, function(){ done(false); });
+  } else {
+    done(false);
+  }
+}
+
+async function deleteRoom(code){
+  if (!confirm('Remover a sala "' + code + '" da lista?\n\nO histórico dos alunos que já entraram com esse código continua salvo — apenas o código deixa de aparecer aqui.')) return;
+
+  try {
+    var r = await fetch('/api/teacher/rooms/' + encodeURIComponent(code), {
+      method:'DELETE',
+      credentials:'same-origin'
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Não foi possível remover a sala.');
+
+    var roomsList = rooms().filter(function(x){ return x.code !== code; });
+    saveRoomsCache(roomsList);
+    renderSalas();
+    toast('Sala removida.');
+  } catch(e) {
+    toast('Erro ao remover sala: ' + (e.message || 'servidor indisponível.'));
+    console.error('[Professor] deleteRoom:', e);
+  }
+}
+
+function renderSalas(){
+  var list = document.getElementById('roomsList');
+  var countEl = document.getElementById('roomsCount');
+  if (!list) return;
+  var roomsList = rooms();
+  var regs = registry();
+  var counts = {};
+  regs.forEach(function(s){ if (s.roomCode) counts[s.roomCode] = (counts[s.roomCode] || 0) + 1; });
+
+  countEl.textContent = roomsList.length ? roomsList.length + ' sala(s)' : '';
+
+  if (!roomsList.length) {
+    list.innerHTML = '<p class="muted">Nenhuma sala criada ainda. Use o formulário acima para gerar o primeiro código.</p>';
+    return;
+  }
+
+  list.innerHTML = roomsList.slice().sort(function(a, b){
+    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+  }).map(function(r){
+    var n = Number(r.studentCount || counts[r.code] || 0);
+    return '<div class="room-card">' +
+      '<span class="room-code" title="Clique para copiar" onclick="copyRoomCode(\'' + esc(r.code) + '\')">' + esc(r.code) + '</span>' +
+      '<div class="room-info">' +
+        '<div class="room-name">' + esc(r.teacherName || r.code) + '</div>' +
+        '<div class="room-meta">' + n + ' aluno(s) vinculado(s) · criada em ' + fmtDate(r.createdAt) + '</div>' +
+      '</div>' +
+      '<div class="room-actions">' +
+        '<button class="small" onclick="copyRoomCode(\'' + esc(r.code) + '\')">📋 Copiar código</button>' +
+        '<button class="small danger" onclick="deleteRoom(\'' + esc(r.code) + '\')">Excluir</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function acc(totalAnswered, totalCorrect){
+  return totalAnswered ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+}
+function progressPct(modulesMeta){
+  // Progresso = módulos com pelo menos 1 tentativa registrada, sobre o total de módulos.
+  var started = MODULES.filter(function(m){ return modulesMeta[m[0]] && (modulesMeta[m[0]].attempts || 0) > 0; }).length;
+  return Math.round((started / MODULES.length) * 100);
+}
+function levelTitle(xp){
+  var r = LEVELS[0];
+  for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i][0]) r = LEVELS[i];
+  return r[1];
+}
+function status(a){ return a >= 85 ? 'good' : a >= 60 ? 'warn' : 'bad'; }
+function statusLabel(a){ return a >= 85 ? '🟢 Ótimo' : a >= 60 ? '🟡 Atenção' : '🔴 Reforço'; }
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>'"]/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[c];
+  });
+}
+function daysSince(iso){
+  if (!iso) return null;
+  var then = new Date(iso).getTime();
+  if (isNaN(then)) return null;
+  return Math.floor((Date.now() - then) / 86400000);
+}
+function fmtDate(iso){
+  if (!iso) return '—';
+  var d = new Date(iso);
+  return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('pt-BR');
+}
+
+// Une o resumo do registry com o progresso completo do aluno (quando existe),
+// devolvendo um único objeto "completo" usado por toda a análise pedagógica.
+function fullStudent(regEntry){
+  var full = readStudent(regEntry.id);
+  var perModule = (full && full.stats && full.stats.perModule) || regEntry.perModule || {};
+  var modulesMeta = (full && full.modules) || regEntry.modules || {};
+  var roundHistory = (full && full.stats && full.stats.roundHistory) || [];
+  var missions = (full && full.missions) || {};
+  var investigation = (full && full.investigation) || {};
+  var xp = (full && full.xp) || regEntry.xp || 0;
+  var totalAnswered = (full && full.stats && full.stats.totalAnswered) || regEntry.totalAnswered || 0;
+  var totalCorrect = (full && full.stats && full.stats.totalCorrect) || regEntry.totalCorrect || 0;
+  var fs = {
+    id: regEntry.id,
+    name: (full && full.studentName) || regEntry.name || regEntry.id,
+    className: (full && full.className) || regEntry.className || null,
+    roomCode: regEntry.roomCode || null,
+    course: (full && full.studentCourse) || regEntry.course || null,
+    year: (full && full.studentYear) || regEntry.year || null,
+    xp: xp,
+    totalAnswered: totalAnswered,
+    totalCorrect: totalCorrect,
+    lastAccess: (full && full.lastAccess) || regEntry.lastAccess || null,
+    perModule: perModule,
+    modulesMeta: modulesMeta,
+    roundHistory: roundHistory,
+    missions: missions,
+    investigation: investigation,
+    progress: progressPct(modulesMeta)
+  };
+  fs.reputation = computeReputationFor(fs);
+  return fs;
+}
+
+// ==========================================================================
+// REPUTAÇÃO ACADÊMICA (visão do professor)
+// Espelha computeReputation() de views/aluno.html — mesmas constantes e mesma
+// fórmula, pois calcula sobre o objeto de progresso bruto salvo pelo aluno.
+// Duplicação deliberada: aluno.html e professor.html não compartilham um
+// módulo JS comum ainda (ver seção "Arquitetura" do roadmap). Se a fórmula
+// mudar em um arquivo, precisa mudar no outro — candidato natural para
+// extrair para um assets/js/core.js compartilhado no futuro.
+var REPUTATION_ACCURACY_PRIOR_WEIGHT = 8, REPUTATION_ACCURACY_PRIOR = .65;
+var MISSIONS_MAIN_REP_TARGET = 6, MISSIONS_SECONDARY_REP_TARGET = 4, INVESTIGATION_REP_TARGET = 6;
+function computeReputationFor(fs){
+  var accSample = fs.totalAnswered + REPUTATION_ACCURACY_PRIOR_WEIGHT;
+  var accuracy = accSample ? (fs.totalCorrect + REPUTATION_ACCURACY_PRIOR_WEIGHT * REPUTATION_ACCURACY_PRIOR) / accSample : 0;
+  var starsTotal = 0, starsMax = MODULES.length * 3;
+  MODULES.forEach(function(m){ starsTotal += (fs.modulesMeta[m[0]] && fs.modulesMeta[m[0]].stars) || 0; });
+  var claimedMain = (fs.missions && fs.missions.claimedMain) || {};
+  var claimedSecondary = (fs.missions && fs.missions.claimedSecondary) || {};
+  var missionsMain = Object.keys(claimedMain).length;
+  var missionsSecondary = Object.keys(claimedSecondary).length;
+  var invCases = Object.keys((fs.investigation && fs.investigation.completedCases) || {}).length;
+  var score = 0;
+  score += 35 * accuracy;
+  score += 30 * (starsMax ? starsTotal / starsMax : 0);
+  score += 15 * Math.min(1, missionsMain / MISSIONS_MAIN_REP_TARGET);
+  score += 5 * Math.min(1, missionsSecondary / MISSIONS_SECONDARY_REP_TARGET);
+  score += 15 * Math.min(1, invCases / INVESTIGATION_REP_TARGET);
+  return Math.round(Math.max(0, Math.min(100, score)));
+}
+function reputationTierLabel(score){
+  return score >= 90 ? 'Lendário' : score >= 70 ? 'Exemplar' : score >= 45 ? 'Confiável' : score >= 20 ? 'Em Formação' : 'Iniciante';
+}
+function reputationTierClass(score){
+  return score >= 90 ? 'pill-evolucao' : score >= 70 ? 'pill-evolucao' : score >= 45 ? '' : score >= 20 ? 'pill-atencao' : 'pill-critico';
+}
+
+function weakModulesFor(fs){
+  var p = fs.perModule || {};
+  return MODULES.map(function(m){
+    var id = m[0], x = p[id] || {}, a = x.answered || 0, c = x.correct || 0;
+    return { id: id, name: m[1] + ' ' + m[2], pct: a ? Math.round(c / a * 100) : null, attempts: a };
+  }).filter(function(x){ return x.pct !== null && x.pct < 70; }).sort(function(a, b){ return a.pct - b.pct; });
+}
+function strongModulesFor(fs){
+  var p = fs.perModule || {};
+  return MODULES.map(function(m){
+    var id = m[0], x = p[id] || {}, a = x.answered || 0, c = x.correct || 0;
+    return { id: id, name: m[1] + ' ' + m[2], pct: a ? Math.round(c / a * 100) : null, attempts: a };
+  }).filter(function(x){ return x.pct !== null && x.attempts >= 2 && x.pct >= 80; }).sort(function(a, b){ return b.pct - a.pct; });
+}
+
+// Tendência recente = diferença entre a precisão média das últimas rodadas e
+// a das rodadas anteriores a elas. Retorna null quando não há histórico
+// suficiente (nunca inventa uma tendência).
+function computeTrend(fs){
+  var hist = (fs.roundHistory || []).filter(function(h){ return h.accuracy != null; });
+  if (hist.length < 6) return null;
+  var sorted = hist.slice().sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+  var half = Math.floor(sorted.length / 2);
+  var older = sorted.slice(0, half);
+  var recent = sorted.slice(half);
+  var avg = function(arr){ return arr.reduce(function(s, h){ return s + h.accuracy; }, 0) / arr.length; };
+  return Math.round((avg(recent) - avg(older)) * 100);
+}
+
+// ---- limiares de alerta pedagógico (configuráveis em Configurações) ----
+// Os valores padrão abaixo são exatamente os que o painel sempre usou —
+// nada muda no comportamento até o professor ajustar algo em Configurações.
+var THRESHOLDS_KEY = 'cyberAcademy.alertThresholds';
+var DEFAULT_THRESHOLDS = {
+  criticalAcc: 50, attentionAcc: 70, criticalDays: 14,
+  criticalTrend: -15, attentionTrend: -5, evolutionTrend: 15,
+  severeAttempts: 5, severePct: 40, nearCompletionPct: 85
+};
+function getThresholds(){
+  try {
+    var saved = JSON.parse(localStorage.getItem(THRESHOLDS_KEY) || '{}');
+    var merged = {};
+    Object.keys(DEFAULT_THRESHOLDS).forEach(function(k){
+      merged[k] = (typeof saved[k] === 'number' && !isNaN(saved[k])) ? saved[k] : DEFAULT_THRESHOLDS[k];
+    });
+    return merged;
+  } catch(e){ return Object.assign({}, DEFAULT_THRESHOLDS); }
+}
+function saveThresholdsFromForm(){
+  var ids = ['criticalAcc', 'attentionAcc', 'criticalDays', 'criticalTrend', 'attentionTrend', 'evolutionTrend', 'severeAttempts', 'severePct', 'nearCompletionPct'];
+  var values = {};
+  var ok = true;
+  ids.forEach(function(id){
+    var el = document.getElementById('th_' + id);
+    var v = el ? parseFloat(el.value) : NaN;
+    if (isNaN(v)) ok = false; else values[id] = v;
+  });
+  if (!ok) { toast('Preencha todos os limiares com números válidos.'); return; }
+  try { localStorage.setItem(THRESHOLDS_KEY, JSON.stringify(values)); } catch(e){}
+  toast('Limiares de alerta atualizados.');
+  render();
+}
+function resetThresholds(){
+  try { localStorage.removeItem(THRESHOLDS_KEY); } catch(e){}
+  renderConfig();
+  toast('Limiares restaurados para o padrão.');
+  render();
+}
+
+// ---- perfil do professor (nome de exibição, opcional) ----
+function loadTeacherProfile(){
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); }
+  catch(e){ return null; }
+}
+function applyTeacherProfile(){
+  var profile = loadTeacherProfile();
+  var sideName = document.querySelector('.side-user .who b');
+  var greetingH1 = document.querySelector('.topbar .greeting h1');
+  var display = (profile && profile.name) ? profile.name : 'Professor';
+  if (sideName) sideName.textContent = display;
+  if (greetingH1) greetingH1.textContent = 'Bom dia, ' + display + ' 👋';
+}
+function saveTeacherProfile(){
+  var el = document.getElementById('cfgTeacherName');
+  var name = el ? (el.value || '').trim() : '';
+  try {
+    if (name) localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: name }));
+    else localStorage.removeItem(PROFILE_KEY);
+  } catch(e){}
+  applyTeacherProfile();
+  toast(name ? 'Nome atualizado.' : 'Nome removido — voltando ao padrão.');
+}
+
+function renderConfig(){
+  var profile = loadTeacherProfile();
+  var nameEl = document.getElementById('cfgTeacherName');
+  if (nameEl) nameEl.value = (profile && profile.name) || '';
+  var th = getThresholds();
+  Object.keys(th).forEach(function(k){
+    var el = document.getElementById('th_' + k);
+    if (el) el.value = th[k];
+  });
+}
+
+// Classifica o aluno em 'critico' | 'atencao' | 'evolucao' | null.
+function classifyStudent(fs){
+  if (!fs.totalAnswered) return null;
+  var th = getThresholds();
+  var a = acc(fs.totalAnswered, fs.totalCorrect);
+  var days = daysSince(fs.lastAccess);
+  var trend = computeTrend(fs);
+  var weak = weakModulesFor(fs);
+  var hasSevereRepeat = weak.some(function(w){ return w.attempts >= th.severeAttempts && w.pct < th.severePct; });
+  if (a < th.criticalAcc || (days !== null && days > th.criticalDays) || (trend !== null && trend <= th.criticalTrend) || hasSevereRepeat) return 'critico';
+  if (a < th.attentionAcc || weak.length > 0 || (trend !== null && trend < th.attentionTrend)) return 'atencao';
+  if (trend !== null && trend >= th.evolutionTrend) return 'evolucao';
+  return null;
+}
+function classifyReason(fs, level){
+  var th = getThresholds();
+  var a = acc(fs.totalAnswered, fs.totalCorrect);
+  var days = daysSince(fs.lastAccess);
+  var trend = computeTrend(fs);
+  var weak = weakModulesFor(fs);
+  var parts = [];
+  if (level === 'critico') {
+    if (a < th.criticalAcc) parts.push('precisão geral de ' + a + '%');
+    if (days !== null && days > th.criticalDays) parts.push('sem acesso há ' + days + ' dias');
+    if (trend !== null && trend <= th.criticalTrend) parts.push('queda de ' + Math.abs(trend) + ' p.p. na precisão recente');
+    if (weak.some(function(w){ return w.attempts >= th.severeAttempts && w.pct < th.severePct; })) parts.push('erros repetidos em ' + weak[0].name);
+  } else if (level === 'atencao') {
+    if (a < th.attentionAcc) parts.push('precisão geral de ' + a + '%');
+    if (weak.length) parts.push('dificuldade em ' + weak[0].name + ' (' + weak[0].pct + '%)');
+    if (trend !== null && trend < th.attentionTrend) parts.push('leve queda recente (' + trend + ' p.p.)');
+  } else if (level === 'evolucao') {
+    parts.push('melhora de ' + trend + ' p.p. na precisão recente');
+  }
+  return parts.join(' · ') || 'Ver perfil para mais detalhes.';
+}
+
+// Sinal independente da classificação de risco: aluno perto de concluir a trilha atual.
+// Um aluno pode estar "quase concluindo" mesmo estando também em atenção/evolução —
+// por isso não entra em classifyStudent, é calculado à parte.
+function isNearCompletion(fs, th){
+  th = th || getThresholds();
+  return fs.progress >= th.nearCompletionPct && fs.progress < 100;
+}
+function nearCompletionReason(fs){
+  return 'faltam ' + (100 - fs.progress) + ' p.p. para concluir a trilha (progresso: ' + fs.progress + '%)';
+}
+
+// ---- observações do professor (persistidas no localStorage) ----
+function loadNotes(id){
+  try { return JSON.parse(localStorage.getItem(NOTES_PREFIX + id) || '[]'); }
+  catch(e){ return []; }
+}
+function saveNotes(id, notes){
+  try { localStorage.setItem(NOTES_PREFIX + id, JSON.stringify(notes)); }
+  catch(e){ console.error('[Professor] Falha ao salvar observação:', e); }
+}
+function addNote(id, text){
+  if (!text || !text.trim()) return;
+  var notes = loadNotes(id);
+  notes.push({ id: 'n' + Date.now(), text: text.trim(), ts: new Date().toISOString() });
+  saveNotes(id, notes);
+}
+function deleteNote(id, noteId){
+  saveNotes(id, loadNotes(id).filter(function(n){ return n.id !== noteId; }));
+}
+
+// ---- snapshots diários (para tendência real dos KPIs, nunca inventada) ----
+function loadSnapshots(){
+  try { return JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+function todayKey(){ return new Date().toISOString().slice(0, 10); }
+function saveSnapshotIfNeeded(metrics){
+  var snaps = loadSnapshots();
+  var today = todayKey();
+  var entry = { date: today, avgAccuracy: metrics.avgAccuracy, avgProgress: metrics.avgProgress, needAttention: metrics.needAttention };
+  if (snaps.length && snaps[snaps.length - 1].date === today) {
+    snaps[snaps.length - 1] = entry;
+  } else {
+    snaps.push(entry);
+  }
+  while (snaps.length > 21) snaps.shift();
+  try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snaps)); } catch(e){}
+}
+function trendFor(key){
+  var snaps = loadSnapshots();
+  if (snaps.length < 2) return null;
+  var latest = snaps[snaps.length - 1];
+  var prior = snaps[snaps.length - 2];
+  if (latest[key] == null || prior[key] == null) return null;
+  return Math.round((latest[key] - prior[key]) * 10) / 10;
+}
+function trendHtml(delta){
+  if (delta === null) return '<div class="ctx faint">Sem dados de tendência ainda</div>';
+  var cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+  var arrow = delta > 0 ? '↑' : delta < 0 ? '↓' : '→';
+  return '<div class="ctx trend ' + cls + '">' + arrow + ' ' + Math.abs(delta) + ' p.p. desde a última sessão</div>';
+}
+
+// Gera uma polyline SVG (0–100) a partir de uma série de pontos. Sem
+// biblioteca de gráficos: é a mesma filosofia das barras de progresso do
+// resto do painel — simples e direto o suficiente para não precisar de
+// dependência externa.
+function buildSparkline(points, colorVar, w, h){
+  var pad = 4;
+  if (points.length === 1) {
+    var cy = h - pad - (points[0] / 100) * (h - pad * 2);
+    return '<circle cx="' + (w / 2) + '" cy="' + cy.toFixed(1) + '" r="3" style="fill:' + colorVar + '"/>';
+  }
+  var stepX = (w - pad * 2) / (points.length - 1);
+  var coords = points.map(function(v, i){
+    var x = pad + i * stepX;
+    var y = h - pad - (Math.max(0, Math.min(100, v)) / 100) * (h - pad * 2);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  });
+  var last = coords[coords.length - 1].split(',');
+  return '<polyline points="' + coords.join(' ') + '" fill="none" style="stroke:' + colorVar + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" style="fill:' + colorVar + '"/>';
+}
+
+// Consome os snapshots diários que já são gravados em toda renderização de
+// KPIs (saveSnapshotIfNeeded). Até aqui esse histórico só alimentava a seta
+// de tendência de um dia para o outro — esta view é a primeira a mostrar a
+// série completa acumulada.
+function renderHistoricalTrend(){
+  var box = document.getElementById('historicalTrend');
+  if (!box) return;
+  var snaps = loadSnapshots();
+  if (snaps.length < 2) {
+    box.innerHTML = '<div class="empty">Ainda não há histórico suficiente. Um ponto é registrado automaticamente a cada dia em que este painel é acessado — volte em outro dia para ver a evolução.</div>';
+    return;
+  }
+
+  var accPoints = snaps.map(function(s){ return s.avgAccuracy == null ? 0 : s.avgAccuracy; });
+  var progPoints = snaps.map(function(s){ return s.avgProgress == null ? 0 : s.avgProgress; });
+  var w = 640, h = 120;
+  var gridLines = [0, 50, 100].map(function(v){
+    var y = h - 4 - (v / 100) * (h - 8);
+    return '<line x1="4" x2="' + (w - 4) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--border)" stroke-width="1"/>';
+  }).join('');
+
+  var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" class="trend-spark" preserveAspectRatio="none" role="img" aria-label="Gráfico de linha mostrando a precisão média e o progresso médio da turma ao longo de ' + snaps.length + ' dias registrados">' +
+    gridLines +
+    buildSparkline(accPoints, 'var(--brand)', w, h) +
+    buildSparkline(progPoints, 'var(--violet)', w, h) +
+    '</svg>';
+
+  var first = snaps[0], last = snaps[snaps.length - 1];
+  var deltaHtml = function(a, b){
+    if (a == null || b == null) return '';
+    var d = Math.round((b - a) * 10) / 10;
+    var cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+    var arrow = d > 0 ? '↑' : d < 0 ? '↓' : '→';
+    return ' <b class="trend ' + cls + '">' + arrow + ' ' + Math.abs(d) + ' p.p.</b>';
+  };
+
+  box.innerHTML =
+    '<div class="trend-chart-wrap">' + svg + '</div>' +
+    '<div class="trend-legend">' +
+      '<span class="trend-legend-item"><i style="background:var(--brand)"></i>Precisão média' + deltaHtml(first.avgAccuracy, last.avgAccuracy) + '</span>' +
+      '<span class="trend-legend-item"><i style="background:var(--violet)"></i>Progresso médio' + deltaHtml(first.avgProgress, last.avgProgress) + '</span>' +
+    '</div>' +
+    '<p class="footnote">' + snaps.length + ' dia(s) registrado(s), de ' + fmtDate(first.date) + ' a ' + fmtDate(last.date) + '.</p>';
+}
+
+// ==========================================================================
+// ESTADO
+// ==========================================================================
+var currentDetailId = null;
+var evoPeriod = 30;
+var moduleSort = 'desc';
+var selectedForCompare = {};
+var rankingVisible = false;
+// Filtro rápido disparado pelos indicadores clicáveis do "Resumo da turma"
+// (Central pedagógica). Independente dos filtros do formulário porque usa
+// exatamente a mesma lógica de classifyStudent()/isNearCompletion() que já
+// gera os números exibidos ali — assim o indicador nunca mostra uma
+// contagem que a lista filtrada não confirma.
+// Valores possíveis: null | 'risk' | 'inactive' | 'nearDone'
+var quickAttentionFilter = null;
+
+// ==========================================================================
+// TABS
+// ==========================================================================
+function bindTabs(){
+  var btns = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function(ev){
+      var target = ev.currentTarget;
+      var all = document.querySelectorAll('.tab-btn');
+      for (var j = 0; j < all.length; j++) { all[j].classList.remove('tab-active'); all[j].setAttribute('aria-selected', 'false'); }
+      var panels = document.querySelectorAll('.tab-panel');
+      for (var k = 0; k < panels.length; k++) panels[k].classList.remove('active');
+      target.classList.add('tab-active');
+      target.setAttribute('aria-selected', 'true');
+      document.getElementById('tab-' + target.dataset.tab).classList.add('active');
+    });
+  }
+}
+function switchToTab(name){
+  var btn = document.querySelector('.tab-btn[data-tab="' + name + '"]');
+  if (btn) btn.click();
+}
+
+// Indicadores clicáveis do "Resumo da turma": levam direto para a lista de
+// alunos já filtrada pelo sinal clicado (dificuldade / inatividade / quase
+// concluindo), limpando os demais filtros para não gerar uma combinação
+// confusa (ex.: "quase concluindo" + uma turma que não tem ninguém nessa
+// situação).
+function goToAttentionFilter(type){
+  quickAttentionFilter = type;
+  resetFilterInputs();
+  switchToTab('alunos');
+  render();
+}
+function clearQuickFilter(){
+  quickAttentionFilter = null;
+  render();
+}
+function renderQuickFilterChip(){
+  var chip = document.getElementById('quickFilterChip');
+  if (!chip) return;
+  var labels = { risk: '⚠️ Com dificuldade', inactive: '💤 Inativos', nearDone: '🏁 Quase concluindo' };
+  if (!quickAttentionFilter) { chip.hidden = true; chip.innerHTML = ''; return; }
+  chip.hidden = false;
+  chip.innerHTML = '<span>Filtro rápido: ' + labels[quickAttentionFilter] + '</span>' +
+    '<button type="button" class="chip-clear" onclick="clearQuickFilter()" aria-label="Remover filtro rápido">✕</button>';
+}
+
+// ==========================================================================
+// FILTROS
+// ==========================================================================
+function populateFilterOptions(fullList){
+  var roomSel = document.getElementById('filterRoom');
+  var courseSel = document.getElementById('filterCourse');
+  var moduleSel = document.getElementById('filterModule');
+
+  var currentRoom = roomSel.value, currentCourse = courseSel.value, currentModule = moduleSel.value;
+  var roomCodes = {}, courses = {};
+  fullList.forEach(function(s){ if (s.roomCode) roomCodes[s.roomCode] = true; if (s.course) courses[s.course] = true; });
+
+  roomSel.innerHTML = '<option value="all">Todas as turmas</option>' +
+    Object.keys(roomCodes).sort().map(function(c){ return '<option value="' + esc(c) + '">' + esc(roomLabel(c) || c) + '</option>'; }).join('');
+  if (Object.prototype.hasOwnProperty.call(roomCodes, currentRoom)) roomSel.value = currentRoom;
+
+  courseSel.innerHTML = '<option value="all">Todos os cursos</option>' +
+    Object.keys(courses).sort().map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+  if (Object.prototype.hasOwnProperty.call(courses, currentCourse)) courseSel.value = currentCourse;
+
+  if (!moduleSel.dataset.built) {
+    moduleSel.innerHTML = '<option value="all">Qualquer módulo</option>' +
+      MODULES.map(function(m){ return '<option value="' + m[0] + '">' + m[1] + ' ' + esc(m[2]) + ' (dificuldade)</option>'; }).join('');
+    moduleSel.dataset.built = '1';
+  }
+  moduleSel.value = currentModule || 'all';
+}
+
+// Persiste o estado da busca e dos filtros (básicos + avançados) para que
+// sobrevivam à navegação entre telas e a recarregamentos da página.
+// Não é acionado a cada tecla via evento próprio: fica embutido no início
+// de render(), que já roda em todo filtro alterado, então não exige nenhum
+// listener adicional nem duplica lógica.
+function saveFiltersState(){
+  try {
+    var state = {
+      search: document.getElementById('search').value,
+      status: document.getElementById('filterStatus').value,
+      room: document.getElementById('filterRoom').value,
+      course: document.getElementById('filterCourse').value,
+      module: document.getElementById('filterModule').value,
+      progress: document.getElementById('filterProgress').value,
+      access: document.getElementById('filterAccess').value,
+      moreOpen: document.getElementById('moreFilters').classList.contains('show'),
+      quick: quickAttentionFilter
+    };
+    localStorage.setItem(FILTERS_KEY, JSON.stringify(state));
+  } catch(e){}
+}
+
+// Restaura os filtros salvos. Precisa rodar em duas etapas porque
+// filterRoom/filterCourse/filterModule têm suas <option> reconstruídas
+// dinamicamente a partir dos dados atuais (populateFilterOptions): tentar
+// setar o .value antes de essas opções existirem no DOM é ignorado pelo
+// navegador. Por isso primeiro populamos as opções com os dados reais e
+// só então aplicamos os valores salvos.
+function restoreFiltersState(){
+  var state;
+  try { state = JSON.parse(localStorage.getItem(FILTERS_KEY) || 'null'); } catch(e){ state = null; }
+  if (!state) return;
+
+  populateFilterOptions(registry().map(fullStudent));
+
+  document.getElementById('search').value = state.search || '';
+  document.getElementById('filterStatus').value = state.status || 'all';
+  document.getElementById('filterRoom').value = state.room || 'all';
+  document.getElementById('filterCourse').value = state.course || 'all';
+  document.getElementById('filterModule').value = state.module || 'all';
+  document.getElementById('filterProgress').value = state.progress || '0';
+  document.getElementById('filterAccess').value = state.access || '0';
+  quickAttentionFilter = state.quick || null;
+
+  if (state.moreOpen) {
+    document.getElementById('moreFilters').classList.add('show');
+    document.getElementById('moreFiltersBtn').setAttribute('aria-expanded', 'true');
+  }
+}
+
+function toggleMoreFilters(){
+  var box = document.getElementById('moreFilters');
+  var btn = document.getElementById('moreFiltersBtn');
+  var show = !box.classList.contains('show');
+  box.classList.toggle('show', show);
+  btn.setAttribute('aria-expanded', String(show));
+}
+function clearBasicFilters(){
+  document.getElementById('search').value = '';
+  document.getElementById('filterStatus').value = 'all';
+  document.getElementById('filterRoom').value = 'all';
+  render();
+}
+function clearAdvancedFilters(){
+  document.getElementById('filterCourse').value = 'all';
+  document.getElementById('filterModule').value = 'all';
+  document.getElementById('filterProgress').value = '0';
+  document.getElementById('filterAccess').value = '0';
+  render();
+}
+function resetFilterInputs(){
+  document.getElementById('search').value = '';
+  document.getElementById('filterStatus').value = 'all';
+  document.getElementById('filterRoom').value = 'all';
+  document.getElementById('filterCourse').value = 'all';
+  document.getElementById('filterModule').value = 'all';
+  document.getElementById('filterProgress').value = '0';
+  document.getElementById('filterAccess').value = '0';
+}
+function clearFilters(){
+  resetFilterInputs();
+  quickAttentionFilter = null;
+  render();
+}
+
+function filteredFull(fullList){
+  var q = (document.getElementById('search').value || '').toLowerCase();
+  var fStatus = document.getElementById('filterStatus').value;
+  var fRoom = document.getElementById('filterRoom').value;
+  var fCourse = document.getElementById('filterCourse').value;
+  var fModule = document.getElementById('filterModule').value;
+  var fProgress = parseInt(document.getElementById('filterProgress').value, 10) || 0;
+  var fAccess = document.getElementById('filterAccess').value;
+
+  return fullList.filter(function(s){
+    if (q) {
+      var hay = ((s.name || '') + ' ' + s.id + ' ' + (s.className || '') + ' ' + (s.course || '') + ' ' + (roomLabel(s.roomCode) || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    if (fStatus !== 'all' && status(acc(s.totalAnswered, s.totalCorrect)) !== fStatus) return false;
+    if (fRoom !== 'all' && s.roomCode !== fRoom) return false;
+    if (fCourse !== 'all' && s.course !== fCourse) return false;
+    if (fModule !== 'all') {
+      var weak = weakModulesFor(s);
+      if (!weak.some(function(w){ return w.id === fModule; })) return false;
+    }
+    if (fProgress && s.progress < fProgress) return false;
+    if (fAccess && fAccess !== '0') {
+      var days = daysSince(s.lastAccess);
+      if (fAccess === 'inactive14') {
+        if (days === null || days < 14) return false;
+      } else {
+        var limit = parseInt(fAccess, 10);
+        if (days === null || days > limit) return false;
+      }
+    }
+    if (quickAttentionFilter === 'risk') {
+      var lvl = classifyStudent(s);
+      if (lvl !== 'critico' && lvl !== 'atencao') return false;
+    } else if (quickAttentionFilter === 'inactive') {
+      var dInactive = daysSince(s.lastAccess);
+      if (dInactive === null || dInactive <= getThresholds().criticalDays) return false;
+    } else if (quickAttentionFilter === 'nearDone') {
+      if (!isNearCompletion(s)) return false;
+    }
+    return true;
+  });
+}
+
+// ==========================================================================
+// RENDER PRINCIPAL
+// ==========================================================================
+function render(){
+  saveFiltersState();
+  renderQuickFilterChip();
+  var regs = registry();
+  var all = regs.map(fullStudent);
+  populateFilterOptions(all);
+
+  renderKPIs(all);
+  renderClassSummary(all);
+  renderAttentionCenter(all);
+  renderRanking(all);
+  renderHistoricalTrend();
+  renderStudentsTable(all);
+  renderAtividades(all);
+  renderModulePerformance(all);
+  renderWeakModules(all);
+  renderRoomComparison(all);
+  renderRecommendations(all);
+  renderSalas();
+}
+
+function renderKPIs(all){
+  var activeStudents = all.length;
+  var totalAnswered = all.reduce(function(s, x){ return s + x.totalAnswered; }, 0);
+  var totalCorrect = all.reduce(function(s, x){ return s + x.totalCorrect; }, 0);
+  var avgAccuracy = totalAnswered ? Math.round(totalCorrect / totalAnswered * 100) : null;
+  var avgProgress = activeStudents ? Math.round(all.reduce(function(s, x){ return s + x.progress; }, 0) / activeStudents) : null;
+  var avgReputation = activeStudents ? Math.round(all.reduce(function(s, x){ return s + (x.reputation || 0); }, 0) / activeStudents) : null;
+  var needAttention = all.filter(function(s){ var l = classifyStudent(s); return l === 'critico' || l === 'atencao'; }).length;
+  var highlighted = all.filter(function(s){ return classifyStudent(s) === 'evolucao' || (s.totalAnswered && acc(s.totalAnswered, s.totalCorrect) >= 90); }).length;
+
+  saveSnapshotIfNeeded({ avgAccuracy: avgAccuracy, avgProgress: avgProgress, needAttention: needAttention });
+
+  var cards = [
+    { label: 'Alunos ativos', num: activeStudents, ctx: activeStudents ? 'com progresso registrado' : 'nenhum aluno cadastrado ainda', hasTrend: false },
+    { label: 'Progresso médio', num: avgProgress === null ? '—' : avgProgress + '%', ctx: 'módulos iniciados / total', hasTrend: true, trend: trendFor('avgProgress') },
+    { label: 'Precisão média', num: avgAccuracy === null ? '—' : avgAccuracy + '%', ctx: totalAnswered + ' respostas registradas', hasTrend: true, trend: trendFor('avgAccuracy') },
+    { label: 'Reputação média', num: avgReputation === null ? '—' : avgReputation, ctx: avgReputation === null ? 'sem dados ainda' : reputationTierLabel(avgReputation), hasTrend: false },
+    { label: 'Precisam de atenção', num: needAttention, ctx: 'crítico + atenção', hasTrend: false },
+    { label: 'Em destaque', num: highlighted, ctx: 'evolução recente ou ≥ 90%', hasTrend: false }
+  ];
+
+  document.getElementById('kpiCards').innerHTML = cards.map(function(c){
+    return '<div class="card"><div class="label">' + esc(c.label) + '</div><div class="num">' + c.num + '</div>' +
+      '<div class="ctx">' + esc(c.ctx) + '</div>' +
+      (c.hasTrend ? trendHtml(c.trend) : '') +
+    '</div>';
+  }).join('');
+}
+
+// Um "item" pode ser uma linha informativa (texto) ou um indicador acionável
+// (leva direto para a lista de alunos já filtrada pelo sinal correspondente).
+// Os três indicadores usam a mesma classifyStudent()/isNearCompletion() da
+// Central de atenção — o número mostrado aqui é sempre o mesmo que a lista
+// filtrada vai confirmar.
+function renderClassSummary(all){
+  var box = document.getElementById('classSummary');
+  if (!all.length) { box.innerHTML = '<div class="empty">Nenhum aluno cadastrado ainda. Peça para os alunos entrarem pela tela de login, ou crie dados de demonstração.</div>'; return; }
+
+  var items = [];
+  var started = all.filter(function(s){ return s.progress > 0; }).length;
+  items.push({ text: Math.round(started / all.length * 100) + '% da turma já iniciou pelo menos um módulo.' });
+
+  var atRisk = all.filter(function(s){ var l = classifyStudent(s); return l === 'critico' || l === 'atencao'; });
+  if (atRisk.length) {
+    items.push({ action: 'risk', text: '⚠️ ' + atRisk.length + ' aluno(s) apresentam dificuldades que merecem acompanhamento.' });
+  } else {
+    items.push({ text: 'Nenhum aluno em situação de atenção no momento. 🎯' });
+  }
+
+  var inactiveDays = getThresholds().criticalDays;
+  var inactive = all.filter(function(s){ var d = daysSince(s.lastAccess); return d !== null && d > inactiveDays; });
+  if (inactive.length) items.push({ action: 'inactive', text: '💤 ' + inactive.length + ' aluno(s) não acessam a plataforma há mais de ' + inactiveDays + ' dias.' });
+
+  var nearDone = all.filter(function(s){ return isNearCompletion(s); });
+  if (nearDone.length) items.push({ action: 'nearDone', text: '🏁 ' + nearDone.length + ' aluno(s) estão próximos de concluir a trilha atual.' });
+
+  var moduleAverages = MODULES.map(function(m){
+    var at = 0, co = 0;
+    all.forEach(function(s){ var x = s.perModule[m[0]] || {}; at += x.answered || 0; co += x.correct || 0; });
+    return { name: m[1] + ' ' + m[2], pct: at ? Math.round(co / at * 100) : null };
+  }).filter(function(m){ return m.pct !== null; });
+
+  if (moduleAverages.length) {
+    var worst = moduleAverages.slice().sort(function(a, b){ return a.pct - b.pct; })[0];
+    var best = moduleAverages.slice().sort(function(a, b){ return b.pct - a.pct; })[0];
+    items.push({ text: 'O módulo com menor desempenho atualmente é <b>' + esc(worst.name) + '</b> (' + worst.pct + '%).' });
+    if (best.name !== worst.name) items.push({ text: 'O módulo com melhor desempenho é <b>' + esc(best.name) + '</b> (' + best.pct + '%).' });
+  } else {
+    items.push({ text: 'Dados insuficientes para gerar este indicador.' });
+  }
+
+  var actionLabels = { risk: 'Ver lista de alunos com dificuldade', inactive: 'Ver lista de alunos inativos', nearDone: 'Ver lista de alunos quase concluindo a trilha' };
+  box.innerHTML = items.map(function(it){
+    if (it.action) {
+      return '<button type="button" class="alert alert-action" onclick="goToAttentionFilter(\'' + it.action + '\')" aria-label="' + actionLabels[it.action] + '">' +
+        '<span class="muted">' + it.text + '</span><span class="chev" aria-hidden="true">Ver lista ›</span></button>';
+    }
+    return '<div class="alert"><span class="muted">' + it.text + '</span></div>';
+  }).join('');
+}
+
+function renderAttentionCenter(all){
+  var th = getThresholds();
+  var groups = { critico: [], atencao: [], evolucao: [], quase: [] };
+  all.forEach(function(s){
+    var level = classifyStudent(s);
+    if (level) groups[level].push(s);
+    // independente da classificação de risco/evolução acima
+    if (isNearCompletion(s, th)) groups.quase.push(s);
+  });
+  // entre os que estão quase concluindo, prioriza quem está mais perto do fim
+  groups.quase.sort(function(a, b){ return b.progress - a.progress; });
+
+  var cfg = [
+    { key: 'critico', title: '🔴 Crítico', cls: 'pill-critico' },
+    { key: 'atencao', title: '🟡 Atenção', cls: 'pill-atencao' },
+    { key: 'evolucao', title: '🟢 Evolução', cls: 'pill-evolucao' },
+    { key: 'quase', title: '🔵 Quase concluindo a trilha', cls: 'pill-quase' }
+  ];
+
+  var html = cfg.map(function(c){
+    var list = groups[c.key];
+    if (!list.length) return '';
+    return '<div class="attn-group"><div class="attn-title ' + c.cls + '">' + c.title + ' <span class="count">(' + list.length + ')</span></div>' +
+      list.slice(0, 6).map(function(s){
+        return '<div class="attn-card"><div><div class="who">' + esc(s.name) + '</div>' +
+          '<div class="why">' + esc(c.key === 'quase' ? nearCompletionReason(s) : classifyReason(s, c.key)) + '</div></div>' +
+          '<div class="attn-actions">' +
+            '<button class="small" onclick="openDetail(\'' + esc(s.id) + '\')">Ver perfil</button>' +
+          '</div></div>';
+      }).join('') +
+    '</div>';
+  }).join('');
+
+  document.getElementById('attentionCenter').innerHTML = html || '<div class="empty">Nenhum alerta pedagógico no momento. 🎯</div>';
+}
+
+function toggleRanking(){
+  rankingVisible = !rankingVisible;
+  document.getElementById('rankingBody').classList.toggle('show', rankingVisible);
+  document.getElementById('rankingToggleBtn').textContent = rankingVisible ? 'Ocultar ranking' : 'Mostrar ranking';
+  document.getElementById('rankingToggleBtn').setAttribute('aria-expanded', String(rankingVisible));
+}
+function renderRanking(all){
+  var sorted = all.slice().sort(function(a, b){ return b.xp - a.xp; }).slice(0, 10);
+  document.getElementById('rankingBody').innerHTML = sorted.length ? sorted.map(function(s, i){
+    var a = acc(s.totalAnswered, s.totalCorrect);
+    return '<div class="rank-row"><span class="rank-pos">#' + (i + 1) + '</span>' +
+      '<span>' + esc(s.name) + '</span>' +
+      '<span>' + s.xp.toLocaleString('pt-BR') + ' XP</span>' +
+      '<span>' + a + '%</span>' +
+      '<span>' + s.progress + '%</span></div>';
+  }).join('') : '<div class="empty">Nenhum aluno com XP registrado ainda.</div>';
+}
+
+// Conta quantos filtros do painel "Filtros avançados" estão ativos (curso, módulo,
+// progresso mínimo, último acesso), para sinalizar no botão mesmo com o painel fechado.
+function countActiveAdvancedFilters(){
+  var n = 0;
+  if (document.getElementById('filterCourse').value !== 'all') n++;
+  if (document.getElementById('filterModule').value !== 'all') n++;
+  if ((parseInt(document.getElementById('filterProgress').value, 10) || 0) > 0) n++;
+  var fAccess = document.getElementById('filterAccess').value;
+  if (fAccess && fAccess !== '0') n++;
+  return n;
+}
+function updateMoreFiltersBadge(){
+  var badge = document.getElementById('moreFiltersBadge');
+  var n = countActiveAdvancedFilters();
+  badge.hidden = n === 0;
+  if (n > 0) badge.textContent = n;
+}
+
+function renderStudentsTable(all){
+  updateMoreFiltersBadge();
+  var list = filteredFull(all);
+  document.getElementById('filterCount').textContent = list.length + ' de ' + all.length + ' aluno(s)';
+  var body = document.getElementById('studentsBody');
+  body.innerHTML = list.length ? list.map(function(s){
+    var a = acc(s.totalAnswered, s.totalCorrect);
+    var room = s.roomCode ? '<br><span class="room-tag">🏢 ' + esc(roomLabel(s.roomCode)) + '</span>' : '';
+    var courseInfo = s.course ? esc(s.course) + (s.year ? ' · ' + esc(s.year) + 'º ano' : '') : esc(s.className || '—');
+    var checked = selectedForCompare[s.id] ? ' checked' : '';
+    return '<tr>' +
+      '<td><input type="checkbox" aria-label="Selecionar ' + esc(s.name) + ' para comparação" onchange="toggleCompareSelect(\'' + esc(s.id) + '\', this.checked)"' + checked + '></td>' +
+      '<td><button class="student" onclick="openDetail(\'' + esc(s.id) + '\')">' + esc(s.name || s.id) + '</button><br><small class="muted">' + esc(s.id) + '</small></td>' +
+      '<td>' + courseInfo + room + '</td>' +
+      '<td class="num-col"><div class="bar small"><div class="fill" style="width:' + a + '%"></div></div>' + a + '%</td>' +
+      '<td class="num-col">' + s.progress + '%' + (isNearCompletion(s) ? '<br><span class="near-badge" title="' + esc(nearCompletionReason(s)) + '">🎯 Quase lá</span>' : '') + '</td>' +
+      '<td class="num-col">' + (s.totalAnswered || 0) + '</td>' +
+      '<td class="num-col">' + (s.xp || 0).toLocaleString('pt-BR') + '</td>' +
+      '<td class="num-col"><strong class="' + reputationTierClass(s.reputation) + '">' + s.reputation + '</strong> <small class="muted">' + reputationTierLabel(s.reputation) + '</small></td>' +
+      '<td><span class="status ' + status(a) + '">' + statusLabel(a) + '</span></td>' +
+      '<td class="faint">' + fmtDate(s.lastAccess) + '</td>' +
+    '</tr>';
+  }).join('') : '<tr><td colspan="10" class="empty">Nenhum aluno encontrado com esses filtros.</td></tr>';
+}
+
+// ---- comparação de alunos ----
+function toggleCompareSelect(id, checked){
+  if (checked) selectedForCompare[id] = true; else delete selectedForCompare[id];
+  var n = Object.keys(selectedForCompare).length;
+  var btn = document.getElementById('compareBtn');
+  btn.textContent = 'Comparar selecionados (' + n + ')';
+  btn.disabled = n < 2;
+  document.getElementById('compareHint').textContent = n < 2 ? 'Selecione 2 ou mais alunos na tabela para comparar.' : n + ' aluno(s) selecionado(s).';
+}
+function openCompare(){
+  var all = registry().map(fullStudent);
+  var chosen = all.filter(function(s){ return selectedForCompare[s.id]; });
+  if (chosen.length < 2) return;
+  var rows = [
+    { label: 'XP', get: function(s){ return s.xp.toLocaleString('pt-BR'); } },
+    { label: 'Nível', get: function(s){ return levelTitle(s.xp); } },
+    { label: 'Precisão', get: function(s){ return acc(s.totalAnswered, s.totalCorrect) + '%'; } },
+    { label: 'Reputação', get: function(s){ return s.reputation + ' · ' + reputationTierLabel(s.reputation); } },
+    { label: 'Progresso', get: function(s){ return s.progress + '%'; } },
+    { label: 'Atividades', get: function(s){ return s.totalAnswered || 0; } }
+  ];
+  MODULES.forEach(function(m){
+    rows.push({ label: m[1] + ' ' + m[2], get: function(s){
+      var x = s.perModule[m[0]] || {}; var a = x.answered || 0, c = x.correct || 0;
+      return a ? Math.round(c / a * 100) + '%' : '—';
+    }});
+  });
+  var html = '<thead><tr><th>Indicador</th>' + chosen.map(function(s){ return '<th>' + esc(s.name) + '</th>'; }).join('') + '</tr></thead>' +
+    '<tbody>' + rows.map(function(r){
+      return '<tr><td>' + esc(r.label) + '</td>' + chosen.map(function(s){ return '<td>' + r.get(s) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+  document.getElementById('compareTable').innerHTML = html;
+  document.getElementById('compareModal').classList.add('show');
+}
+function closeCompare(){ document.getElementById('compareModal').classList.remove('show'); }
+
+// ==========================================================================
+// ATIVIDADES — saúde de cada módulo: funil de uso, abandono e travamento.
+// Todo cálculo usa apenas modulesMeta (unlocked/attempts/best/stars), que é
+// gravado direto por views/aluno.html — nada aqui é estimado.
+// ==========================================================================
+function computeActivityStats(all){
+  return MODULES.map(function(m){
+    var id = m[0];
+    var unlocked = 0, started = 0, mastered = 0, threeStar = 0, attemptsSum = 0, stuck = 0;
+    all.forEach(function(s){
+      var meta = s.modulesMeta[id] || {};
+      var att = meta.attempts || 0;
+      var best = meta.best || 0;
+      if (meta.unlocked) unlocked++;
+      if (att > 0) { started++; attemptsSum += att; }
+      if (best >= 70) mastered++;
+      if ((meta.stars || 0) >= 3) threeStar++;
+      if (att >= 3 && best < 50) stuck++;
+    });
+    return {
+      id: id, icon: m[1], name: m[1] + ' ' + m[2],
+      unlocked: unlocked, started: started, mastered: mastered, threeStar: threeStar, stuck: stuck,
+      abandonRate: unlocked ? Math.round((unlocked - started) / unlocked * 100) : null,
+      avgAttempts: started ? Math.round(attemptsSum / started * 10) / 10 : null,
+      masteryRate: started ? Math.round(mastered / started * 100) : null
+    };
+  });
+}
+
+function renderAtividades(all){
+  var stats = computeActivityStats(all);
+  var withUnlock = stats.filter(function(s){ return s.unlocked > 0; });
+
+  var overallAbandon = withUnlock.length
+    ? Math.round(withUnlock.reduce(function(a, s){ return a + (s.abandonRate || 0); }, 0) / withUnlock.length)
+    : null;
+  var worst = withUnlock.slice().sort(function(a, b){ return (b.abandonRate || 0) - (a.abandonRate || 0); })[0];
+  var totalStuck = stats.reduce(function(a, s){ return a + s.stuck; }, 0);
+  var totalAttempts = all.reduce(function(a, s){ return a + (s.totalAnswered || 0); }, 0);
+
+  var kpis = [
+    { label: 'Taxa média de abandono', num: overallAbandon === null ? '—' : overallAbandon + '%', ctx: 'desbloquearam mas nunca tentaram' },
+    { label: 'Atividade mais abandonada', num: worst && worst.abandonRate ? worst.abandonRate + '%' : '—', ctx: worst ? worst.name : 'sem dados suficientes' },
+    { label: 'Alunos travados', num: totalStuck, ctx: '3+ tentativas, ainda abaixo de 50%' },
+    { label: 'Respostas registradas', num: totalAttempts, ctx: 'em todas as atividades' }
+  ];
+  document.getElementById('atividadesKPIs').innerHTML = kpis.map(function(c){
+    return '<div class="card"><div class="label">' + esc(c.label) + '</div><div class="num">' + c.num + '</div>' +
+      '<div class="ctx">' + esc(c.ctx) + '</div></div>';
+  }).join('');
+
+  var ordered = stats.slice().sort(function(a, b){ return (b.abandonRate || -1) - (a.abandonRate || -1); });
+  document.getElementById('atividadesFunnel').innerHTML = ordered.map(function(s){
+    var completionPct = s.unlocked ? Math.round(s.started / s.unlocked * 100) : 0;
+    var metaParts = [];
+    metaParts.push(s.unlocked + ' desbloquearam');
+    metaParts.push(s.started + ' iniciaram');
+    metaParts.push(s.mastered + ' dominaram (≥70%)');
+    metaParts.push(s.threeStar + ' com 3 estrelas');
+    if (s.avgAttempts !== null) metaParts.push(s.avgAttempts + ' tentativas em média');
+    return '<div class="module">' +
+      '<div class="module-head"><span class="module-name">' + s.icon + ' ' + esc(s.name) + '</span>' +
+      '<span class="module-pct">' + (s.unlocked ? completionPct + '% iniciaram' : '—') + '</span></div>' +
+      '<div class="bar"><div class="fill" style="width:' + completionPct + '%"></div></div>' +
+      '<div class="module-meta">' + (s.unlocked ? metaParts.join(' · ') : 'Nenhum aluno desbloqueou esta atividade ainda.') + '</div>' +
+    '</div>';
+  }).join('');
+
+  var abandoned = withUnlock.filter(function(s){ return s.abandonRate !== null && s.abandonRate >= 30 && s.unlocked >= 2; })
+    .sort(function(a, b){ return b.abandonRate - a.abandonRate; });
+  document.getElementById('atividadesAbandono').innerHTML = abandoned.length ? abandoned.map(function(s){
+    return '<div class="alert"><div><b>' + s.icon + ' ' + esc(s.name) + '</b><span class="muted">' +
+      s.abandonRate + '% dos alunos que desbloquearam (' + s.unlocked + ') nunca chegaram a tentar uma rodada.</span></div></div>';
+  }).join('') : '<div class="empty">Nenhuma atividade com abandono relevante no momento. 🎯</div>';
+
+  var stuckList = stats.filter(function(s){ return s.stuck > 0; }).sort(function(a, b){ return b.stuck - a.stuck; });
+  document.getElementById('atividadesTravados').innerHTML = stuckList.length ? stuckList.map(function(s){
+    return '<div class="alert"><div><b>' + s.icon + ' ' + esc(s.name) + '</b><span class="muted">' +
+      s.stuck + ' aluno(s) com 3+ tentativas e melhor resultado ainda abaixo de 50%.</span></div>' +
+      '<button class="small" onclick="filterByModule(\'' + s.id + '\')">Ver alunos com dificuldade</button></div>';
+  }).join('') : '<div class="empty">Nenhum aluno travado nas atividades no momento. 🎯</div>';
+}
+
+// ==========================================================================
+// DESEMPENHO POR MÓDULO
+// ==========================================================================
+function setModuleSort(mode){
+  moduleSort = mode;
+  var btns = document.querySelectorAll('[data-sort]');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('primary', btns[i].dataset.sort === mode);
+  render();
+}
+function renderModulePerformance(all){
+  var stats = MODULES.map(function(m){
+    var id = m[0]; var at = 0, co = 0, students = 0;
+    all.forEach(function(s){
+      var x = s.perModule[id] || {};
+      if (x.answered) { at += x.answered; co += x.correct || 0; students++; }
+    });
+    var pct = at ? Math.round(co / at * 100) : null;
+    return { id: id, name: m[1] + ' ' + m[2], pct: pct, attempts: at, students: students };
+  });
+
+  var withData = stats.filter(function(s){ return s.pct !== null; });
+  var withoutData = stats.filter(function(s){ return s.pct === null; });
+
+  if (moduleSort === 'desc') withData.sort(function(a, b){ return b.pct - a.pct; });
+  else if (moduleSort === 'asc') withData.sort(function(a, b){ return a.pct - b.pct; });
+  else if (moduleSort === 'dif') withData.sort(function(a, b){ return a.pct - b.pct; });
+  else if (moduleSort === 'count') withData.sort(function(a, b){ return b.students - a.students; });
+
+  var ordered = withData.concat(withoutData);
+
+  document.getElementById('classModules').innerHTML = ordered.map(function(m){
+    return '<div class="module">' +
+      '<div class="module-head"><span class="module-name">' + esc(m.name) + '</span><span class="module-pct">' + (m.pct !== null ? m.pct + '%' : '—') + '</span></div>' +
+      '<div class="bar"><div class="fill" style="width:' + (m.pct || 0) + '%"></div></div>' +
+      '<div class="module-meta">' + (m.attempts ? m.attempts + ' respostas · ' + m.students + ' aluno(s)' : 'Dados insuficientes para gerar este indicador.') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderWeakModules(all){
+  var totalStudentsWithModule = {};
+  var strugglingStudents = {};
+  MODULES.forEach(function(m){ totalStudentsWithModule[m[0]] = 0; strugglingStudents[m[0]] = 0; });
+
+  var at = {}, co = {};
+  MODULES.forEach(function(m){ at[m[0]] = 0; co[m[0]] = 0; });
+
+  all.forEach(function(s){
+    MODULES.forEach(function(m){
+      var x = s.perModule[m[0]] || {};
+      if (x.answered) {
+        at[m[0]] += x.answered; co[m[0]] += x.correct || 0;
+        totalStudentsWithModule[m[0]]++;
+        if (x.answered && Math.round((x.correct || 0) / x.answered * 100) < 70) strugglingStudents[m[0]]++;
+      }
+    });
+  });
+
+  var weak = MODULES.map(function(m){
+    var id = m[0];
+    var pct = at[id] ? Math.round(co[id] / at[id] * 100) : null;
+    var pctStruggling = totalStudentsWithModule[id] ? Math.round(strugglingStudents[id] / totalStudentsWithModule[id] * 100) : null;
+    return { id: id, name: m[1] + ' ' + m[2], pct: pct, pctStruggling: pctStruggling };
+  }).filter(function(m){ return m.pct !== null && m.pct < 70; }).sort(function(a, b){ return a.pct - b.pct; });
+
+  document.getElementById('weakModules').innerHTML = weak.length ? weak.map(function(m){
+    return '<div class="alert"><div><b>' + esc(m.name) + '</b><span class="muted">Desempenho médio de ' + m.pct + '%' +
+      (m.pctStruggling !== null ? ' · ' + m.pctStruggling + '% dos alunos tiveram dificuldade' : '') + '.</span></div>' +
+      '<button class="small" onclick="filterByModule(\'' + m.id + '\')">Ver alunos com dificuldade</button></div>';
+  }).join('') : '<div class="empty">Nenhum módulo com desempenho médio abaixo de 70% no momento. 🎯</div>';
+}
+function filterByModule(moduleId){
+  switchToTab('alunos');
+  var box = document.getElementById('moreFilters');
+  box.classList.add('show');
+  document.getElementById('moreFiltersBtn').setAttribute('aria-expanded', 'true');
+  document.getElementById('filterModule').value = moduleId;
+  render();
+}
+
+function renderRoomComparison(all){
+  var byRoom = {};
+  all.forEach(function(s){
+    var key = s.roomCode || '—';
+    byRoom[key] = byRoom[key] || [];
+    byRoom[key].push(s);
+  });
+  var roomKeys = Object.keys(byRoom).filter(function(k){ return byRoom[k].length; });
+
+  if (roomKeys.length < 2) {
+    document.getElementById('roomComparison').innerHTML =
+      '<div class="empty">Apenas uma turma cadastrada no momento. Assim que houver alunos com códigos de turma diferentes, a comparação aparecerá aqui automaticamente.</div>';
+    return;
+  }
+
+  var rows = roomKeys.map(function(k){
+    var list = byRoom[k];
+    var totalAnswered = list.reduce(function(s, x){ return s + x.totalAnswered; }, 0);
+    var totalCorrect = list.reduce(function(s, x){ return s + x.totalCorrect; }, 0);
+    var avgAcc = totalAnswered ? Math.round(totalCorrect / totalAnswered * 100) : null;
+    var avgProg = Math.round(list.reduce(function(s, x){ return s + x.progress; }, 0) / list.length);
+    var weakSet = {};
+    list.forEach(function(s){ weakModulesFor(s).forEach(function(w){ weakSet[w.name] = (weakSet[w.name] || 0) + 1; }); });
+    var mainDifficulty = Object.keys(weakSet).sort(function(a, b){ return weakSet[b] - weakSet[a]; })[0] || null;
+    return { room: roomLabel(k) || k, count: list.length, avgAcc: avgAcc, avgProg: avgProg, mainDifficulty: mainDifficulty };
+  }).sort(function(a, b){ return (b.avgAcc || 0) - (a.avgAcc || 0); });
+
+  document.getElementById('roomComparison').innerHTML = rows.map(function(r){
+    return '<div class="module"><div class="module-head"><span class="module-name">' + esc(r.room) + ' <span class="faint">(' + r.count + ' aluno(s))</span></span>' +
+      '<span class="module-pct">' + (r.avgAcc !== null ? r.avgAcc + '%' : '—') + '</span></div>' +
+      '<div class="bar"><div class="fill" style="width:' + (r.avgAcc || 0) + '%"></div></div>' +
+      '<div class="module-meta">Progresso médio: ' + r.avgProg + '%' + (r.mainDifficulty ? ' · Principal dificuldade: ' + esc(r.mainDifficulty) : '') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ==========================================================================
+// RECOMENDAÇÕES
+// ==========================================================================
+function renderRecommendations(all){
+  var recos = [];
+
+  all.forEach(function(s){
+    var weak = weakModulesFor(s);
+    if (weak.length) {
+      recos.push({
+        tag: 'Aluno',
+        title: esc(s.name) + ' apresenta possível dificuldade em ' + esc(weak[0].name) + '.',
+        text: 'Sugestão: recomenda-se revisar esse conteúdo com o aluno antes de avançar para módulos mais avançados (desempenho de ' + weak[0].pct + '% em ' + weak[0].attempts + ' respostas).'
+      });
+    }
+  });
+
+  var moduleAverages = MODULES.map(function(m){
+    var at = 0, co = 0;
+    all.forEach(function(s){ var x = s.perModule[m[0]] || {}; at += x.answered || 0; co += x.correct || 0; });
+    return { name: m[1] + ' ' + m[2], pct: at ? Math.round(co / at * 100) : null };
+  }).filter(function(m){ return m.pct !== null && m.pct < 70; });
+  moduleAverages.forEach(function(m){
+    recos.push({
+      tag: 'Turma',
+      title: 'A turma apresentou desempenho médio de ' + m.pct + '% em ' + esc(m.name) + '.',
+      text: 'Sugestão: considere aplicar uma atividade de reforço ou revisão coletiva sobre esse tema.'
+    });
+  });
+
+  var critical = all.filter(function(s){ return classifyStudent(s) === 'critico'; });
+  critical.forEach(function(s){
+    recos.push({
+      tag: 'Acompanhamento',
+      title: esc(s.name) + ' está classificado(a) como crítico(a) na central de atenção.',
+      text: 'Recomenda-se um acompanhamento mais próximo, possivelmente com uma conversa individual para entender as dificuldades enfrentadas.'
+    });
+  });
+
+  document.getElementById('recommendations').innerHTML = recos.length
+    ? recos.slice(0, 12).map(function(r){
+        return '<div class="reco-card"><span class="reco-tag">' + esc(r.tag) + '</span><b>' + r.title + '</b><p>' + r.text + '</p></div>';
+      }).join('')
+    : '<div class="empty">Dados insuficientes para gerar recomendações no momento.</div>';
+}
+
+// ==========================================================================
+// RENDER — detalhe do aluno
+// ==========================================================================
+function openDetail(id){
+  var s = fullStudent({ id: id });
+  if (!s.totalAnswered && !s.xp) { toast('Não foi possível carregar os dados deste aluno.'); return; }
+
+  currentDetailId = id;
+  document.getElementById('detail').classList.add('show');
+  document.getElementById('studentsPanel').style.display = 'none';
+
+  var a = acc(s.totalAnswered, s.totalCorrect);
+  document.getElementById('dName').textContent = s.name;
+  var metaParts = [s.id, s.className || (s.course ? s.course + (s.year ? ' · ' + s.year + 'º ano' : '') : 'Turma não informada')];
+  if (s.roomCode) metaParts.push('🏢 ' + (roomLabel(s.roomCode) || s.roomCode));
+  document.getElementById('dMeta').textContent = metaParts.join(' · ');
+  document.getElementById('dAcc').textContent = a + '%';
+  document.getElementById('dProg').textContent = s.progress + '%';
+  document.getElementById('dXp').textContent = s.xp.toLocaleString('pt-BR');
+  document.getElementById('dLevel').textContent = levelTitle(s.xp);
+  document.getElementById('dRep').textContent = s.reputation + ' · ' + reputationTierLabel(s.reputation);
+  document.getElementById('dRep').className = reputationTierClass(s.reputation);
+
+  var claimedMain = (s.missions && s.missions.claimedMain) || {};
+  var claimedSecondary = (s.missions && s.missions.claimedSecondary) || {};
+  var invCasesDone = Object.keys((s.investigation && s.investigation.completedCases) || {}).length;
+  var dailyToday = (s.missions && s.missions.daily) || null;
+  var dailyDoneToday = dailyToday && Array.isArray(dailyToday.items)
+    ? dailyToday.items.filter(function(mid){ return dailyToday.claimed && dailyToday.claimed[mid]; }).length
+    : 0;
+  var dailyTotalToday = dailyToday && Array.isArray(dailyToday.items) ? dailyToday.items.length : 0;
+  document.getElementById('dEngagement').innerHTML =
+    '<div class="mini"><span>Missões principais</span><strong>' + Object.keys(claimedMain).length + '/' + MISSIONS_MAIN_REP_TARGET + '</strong></div>' +
+    '<div class="mini"><span>Missões secundárias</span><strong>' + Object.keys(claimedSecondary).length + '/' + MISSIONS_SECONDARY_REP_TARGET + '</strong></div>' +
+    '<div class="mini"><span>Diárias (última sessão)</span><strong>' + (dailyTotalToday ? dailyDoneToday + '/' + dailyTotalToday : '—') + '</strong></div>' +
+    '<div class="mini"><span>Casos de investigação</span><strong>' + invCasesDone + '/' + INVESTIGATION_REP_TARGET + '</strong></div>';
+
+  document.getElementById('dModules').innerHTML = MODULES.map(function(m){
+    var id2 = m[0];
+    var pm = s.perModule[id2] || {};
+    var meta = s.modulesMeta[id2] || {};
+    var a2 = pm.answered || 0, c2 = pm.correct || 0, p2 = a2 ? Math.round(c2 / a2 * 100) : 0;
+    var stars = '⭐'.repeat(Math.max(0, Math.min(3, meta.stars || 0))) || '—';
+    return '<div class="module">' +
+      '<div class="module-head"><span>' + m[1] + ' ' + esc(m[2]) + '</span><span>' + (a2 ? p2 + '%' : '—') + '</span></div>' +
+      '<div class="bar"><div class="fill" style="width:' + p2 + '%"></div></div>' +
+      '<small class="muted">' + c2 + ' acertos / ' + a2 + ' respostas · ' + stars + '</small>' +
+    '</div>';
+  }).join('');
+
+  var strengths = strongModulesFor(s);
+  document.getElementById('dStrengths').innerHTML = strengths.length
+    ? strengths.map(function(m){ return '<li><span>' + esc(m.name) + '</span><span>' + m.pct + '%</span></li>'; }).join('')
+    : '<li class="empty-line">Dados insuficientes para identificar pontos fortes ainda.</li>';
+
+  var weak = weakModulesFor(s);
+  document.getElementById('dWeak').innerHTML = weak.length
+    ? weak.map(function(m){ return '<li><span>' + esc(m.name) + '</span><span>' + m.pct + '%</span></li>'; }).join('')
+    : '<li class="empty-line">Nenhum ponto de atenção identificado até o momento.</li>';
+
+  var hist = s.roundHistory || [];
+  document.getElementById('dHistory').innerHTML = hist.length ? hist.slice().reverse().slice(0, 30).map(function(h){
+    var title = MODULE_TITLE[h.moduleId] || h.moduleId || 'Atividade';
+    var pct = h.accuracy != null ? Math.round(h.accuracy * 100) + '%' : '—';
+    var cls = (h.accuracy != null && h.accuracy >= 0.8) ? 'good' : 'badtxt';
+    var when = h.ts ? new Date(h.ts).toLocaleString('pt-BR') : '';
+    return '<div class="hrow"><span>' + esc(title) + (when ? '<br><span class="ht">' + esc(when) + '</span>' : '') + '</span><span class="' + cls + '">' + pct + '</span></div>';
+  }).join('') : '<div class="empty">Ainda não há histórico detalhado de rodadas para este aluno.</div>';
+
+  evoPeriod = 30;
+  var chartBtns = document.querySelectorAll('.chart-toggle button');
+  for (var i = 0; i < chartBtns.length; i++) chartBtns[i].classList.toggle('primary', parseInt(chartBtns[i].dataset.period, 10) === 30);
+  renderEvoChart(s);
+  renderNotesFor(id);
+}
+
+function closeDetail(){
+  document.getElementById('detail').classList.remove('show');
+  document.getElementById('studentsPanel').style.display = '';
+  currentDetailId = null;
+}
+
+function setEvoPeriod(days){
+  evoPeriod = days;
+  var btns = document.querySelectorAll('.chart-toggle button');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('primary', parseInt(btns[i].dataset.period, 10) === days);
+  if (currentDetailId) renderEvoChart(fullStudent({ id: currentDetailId }));
+}
+
+function renderEvoChart(s){
+  var box = document.getElementById('dEvoChart');
+  var hist = (s.roundHistory || []).filter(function(h){ return h.accuracy != null && h.ts; });
+  if (evoPeriod > 0) {
+    var cutoff = Date.now() - evoPeriod * 86400000;
+    hist = hist.filter(function(h){ return h.ts >= cutoff; });
+  }
+  hist = hist.slice().sort(function(a, b){ return a.ts - b.ts; });
+
+  // Agrupa por dia (média de precisão do dia) — evita um gráfico ilegível
+  // quando há muitas rodadas no mesmo dia.
+  var byDay = {};
+  hist.forEach(function(h){
+    var day = new Date(h.ts).toISOString().slice(0, 10);
+    byDay[day] = byDay[day] || [];
+    byDay[day].push(h.accuracy);
+  });
+  var days = Object.keys(byDay).sort();
+  if (days.length < 2) {
+    box.innerHTML = '<div class="empty">Dados insuficientes para gerar este indicador no período selecionado.</div>';
+    return;
+  }
+  var points = days.map(function(d){
+    var arr = byDay[d];
+    return { day: d, pct: Math.round(arr.reduce(function(s2, v){ return s2 + v; }, 0) / arr.length * 100) };
+  });
+
+  var w = 560, h = 140, padX = 10, padY = 16;
+  var stepX = (w - padX * 2) / Math.max(1, points.length - 1);
+  var coords = points.map(function(p, i){
+    var x = padX + i * stepX;
+    var y = h - padY - (p.pct / 100) * (h - padY * 2);
+    return { x: x, y: y, pct: p.pct, day: p.day };
+  });
+  var path = coords.map(function(c, i){ return (i === 0 ? 'M' : 'L') + c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
+  var dots = coords.map(function(c){
+    return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.5" fill="#3b82f6"><title>' +
+      new Date(c.day).toLocaleDateString('pt-BR') + ': ' + c.pct + '%</title></circle>';
+  }).join('');
+
+  box.innerHTML = '<svg class="evo-svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Gráfico de evolução da precisão ao longo do tempo">' +
+    '<line x1="' + padX + '" y1="' + (h - padY) + '" x2="' + (w - padX) + '" y2="' + (h - padY) + '" stroke="#232c40" stroke-width="1"/>' +
+    '<path d="' + path + '" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+    dots +
+  '</svg><div class="faint">Precisão média por dia · ' + points[0].day.split('-').reverse().join('/') + ' a ' + points[points.length - 1].day.split('-').reverse().join('/') + '</div>';
+}
+
+// ---- observações ----
+function renderNotesFor(id){
+  var notes = loadNotes(id).slice().reverse();
+  document.getElementById('dNotes').innerHTML = notes.length ? notes.map(function(n){
+    return '<div class="note-item"><div class="note-meta"><span class="note-date">' + new Date(n.ts).toLocaleString('pt-BR') + '</span>' +
+      '<button class="small ghost" onclick="removeNoteFromCurrent(\'' + n.id + '\')" aria-label="Excluir observação">Excluir</button></div>' +
+      esc(n.text) + '</div>';
+  }).join('') : '<div class="empty">Nenhuma observação registrada ainda.</div>';
+}
+function addNoteToCurrent(){
+  if (!currentDetailId) return;
+  var input = document.getElementById('noteInput');
+  addNote(currentDetailId, input.value);
+  input.value = '';
+  renderNotesFor(currentDetailId);
+  toast('Observação adicionada.');
+}
+function removeNoteFromCurrent(noteId){
+  if (!currentDetailId) return;
+  deleteNote(currentDetailId, noteId);
+  renderNotesFor(currentDetailId);
+}
+
+// ==========================================================================
+// RELATÓRIOS (impressão)
+// ==========================================================================
+function printClassReport(){
+  var all = registry().map(fullStudent);
+  var totalAnswered = all.reduce(function(s, x){ return s + x.totalAnswered; }, 0);
+  var totalCorrect = all.reduce(function(s, x){ return s + x.totalCorrect; }, 0);
+  var avgAcc = totalAnswered ? Math.round(totalCorrect / totalAnswered * 100) : 0;
+  var avgProg = all.length ? Math.round(all.reduce(function(s, x){ return s + x.progress; }, 0) / all.length) : 0;
+  var atRisk = all.filter(function(s){ var l = classifyStudent(s); return l === 'critico' || l === 'atencao'; });
+
+  var moduleRows = MODULES.map(function(m){
+    var at = 0, co = 0;
+    all.forEach(function(s){ var x = s.perModule[m[0]] || {}; at += x.answered || 0; co += x.correct || 0; });
+    return '<tr><td>' + m[1] + ' ' + esc(m[2]) + '</td><td>' + (at ? Math.round(co / at * 100) + '%' : '—') + '</td><td>' + at + '</td></tr>';
+  }).join('');
+
+  var html = '<h1>Relatório da Turma — Cyber Academy</h1>' +
+    '<div class="print-meta">Gerado em ' + new Date().toLocaleString('pt-BR') + '</div>' +
+    '<h2>Resumo</h2>' +
+    '<table><tr><td>Alunos</td><td>' + all.length + '</td></tr>' +
+    '<tr><td>Progresso médio</td><td>' + avgProg + '%</td></tr>' +
+    '<tr><td>Precisão média</td><td>' + avgAcc + '%</td></tr>' +
+    '<tr><td>Alunos em atenção</td><td>' + atRisk.length + '</td></tr></table>' +
+    '<h2>Desempenho por módulo</h2>' +
+    '<table><tr><th>Módulo</th><th>Precisão média</th><th>Respostas</th></tr>' + moduleRows + '</table>' +
+    '<h2>Alunos em atenção</h2>' +
+    (atRisk.length ? '<table><tr><th>Aluno</th><th>Motivo</th></tr>' + atRisk.map(function(s){
+      return '<tr><td>' + esc(s.name) + '</td><td>' + esc(classifyReason(s, classifyStudent(s))) + '</td></tr>';
+    }).join('') + '</table>' : '<p>Nenhum aluno em atenção no momento.</p>');
+
+  document.getElementById('printSheet').innerHTML = html;
+  document.body.classList.add('print-mode');
+  window.print();
+}
+
+function printStudentReport(id){
+  if (!id) return;
+  var s = fullStudent({ id: id });
+  var a = acc(s.totalAnswered, s.totalCorrect);
+  var strengths = strongModulesFor(s);
+  var weak = weakModulesFor(s);
+  var notes = loadNotes(id);
+
+  var html = '<h1>Relatório Individual — ' + esc(s.name) + '</h1>' +
+    '<div class="print-meta">' + esc(s.id) + ' · ' + esc(s.className || s.course || '') + ' · Gerado em ' + new Date().toLocaleString('pt-BR') + '</div>' +
+    '<h2>Indicadores</h2>' +
+    '<table><tr><td>Precisão</td><td>' + a + '%</td></tr><tr><td>Progresso</td><td>' + s.progress + '%</td></tr>' +
+    '<tr><td>XP</td><td>' + s.xp.toLocaleString('pt-BR') + '</td></tr><tr><td>Nível</td><td>' + levelTitle(s.xp) + '</td></tr>' +
+    '<tr><td>Atividades respondidas</td><td>' + (s.totalAnswered || 0) + '</td></tr></table>' +
+    '<h2>Desempenho por módulo</h2>' +
+    '<table><tr><th>Módulo</th><th>Precisão</th></tr>' + MODULES.map(function(m){
+      var x = s.perModule[m[0]] || {}; var aa = x.answered || 0, cc = x.correct || 0;
+      return '<tr><td>' + m[1] + ' ' + esc(m[2]) + '</td><td>' + (aa ? Math.round(cc / aa * 100) + '%' : '—') + '</td></tr>';
+    }).join('') + '</table>' +
+    '<h2>Pontos fortes</h2><p>' + (strengths.length ? strengths.map(function(m){ return esc(m.name) + ' (' + m.pct + '%)'; }).join(', ') : 'Dados insuficientes.') + '</p>' +
+    '<h2>Pontos de atenção</h2><p>' + (weak.length ? weak.map(function(m){ return esc(m.name) + ' (' + m.pct + '%)'; }).join(', ') : 'Nenhum identificado.') + '</p>' +
+    '<h2>Observações do professor</h2>' +
+    (notes.length ? '<table><tr><th>Data</th><th>Observação</th></tr>' + notes.map(function(n){
+      return '<tr><td>' + new Date(n.ts).toLocaleDateString('pt-BR') + '</td><td>' + esc(n.text) + '</td></tr>';
+    }).join('') + '</table>' : '<p>Nenhuma observação registrada.</p>');
+
+  document.getElementById('printSheet').innerHTML = html;
+  document.body.classList.add('print-mode');
+  window.print();
+}
+if (window.matchMedia) {
+  var mq = window.matchMedia('print');
+  var cleanup = function(){ document.body.classList.remove('print-mode'); };
+  if (mq.addEventListener) mq.addEventListener('change', function(e){ if (!e.matches) cleanup(); });
+  window.onafterprint = cleanup;
+}
+
+// ==========================================================================
+// AÇÕES — exportar, seed de demonstração, limpar
+// ==========================================================================
+function exportCSV(){
+  var rows = [['Código', 'Aluno', 'Turma', 'Sala', 'Curso', 'Ano', 'Precisão', 'Reputação', 'Progresso', 'Atividades', 'XP', 'Nível', 'Último acesso']];
+  registry().map(fullStudent).forEach(function(s){
+    rows.push([
+      s.id, s.name, s.className || '', roomLabel(s.roomCode) || '',
+      s.course || '', s.year || '',
+      acc(s.totalAnswered, s.totalCorrect) + '%', s.reputation + ' (' + reputationTierLabel(s.reputation) + ')', s.progress + '%', s.totalAnswered || 0,
+      s.xp || 0, levelTitle(s.xp || 0), s.lastAccess || ''
+    ]);
+  });
+  var csv = rows.map(function(r){
+    return r.map(function(x){ return '"' + String(x).replace(/"/g, '""') + '"'; }).join(';');
+  }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'cyber-academy-relatorio-turma.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Relatório CSV exportado.');
+}
+
+function seedDemo(){
+  var names = [
+    ['DEMO-001', 'Ana Costa', 4250, 72, 66],
+    ['DEMO-002', 'Bruno Lima', 2180, 51, 37],
+    ['DEMO-003', 'Carla Souza', 950, 29, 14],
+    ['DEMO-004', 'Diego Alves', 6200, 96, 90]
+  ];
+  var roomsList = rooms();
+  var demoRoom = roomsList.find(function(r){ return r.code === 'GERAL'; });
+  if (!demoRoom) {
+    demoRoom = { code: 'GERAL', teacherName: 'Turma', createdAt: new Date().toISOString() };
+    roomsList.push(demoRoom);
+    localStorage.setItem(ROOMS_KEY, JSON.stringify(roomsList));
+  }
+
+  var summaries = names.map(function(n){
+    var id = n[0], name = n[1], xp = n[2], totalAnswered = n[3], totalCorrect = n[4];
+    var modules = {}, perModule = {}, statsPerModule = {};
+    MODULES.forEach(function(m, j){
+      var base = [92, 78, 48, 96][names.indexOf(n)];
+      var pct = Math.max(35, Math.min(99, base + ((j % 3) - 1) * 7));
+      var a = [12, 10, 8, 16][names.indexOf(n)];
+      var c = Math.round(a * pct / 100);
+      modules[m[0]] = { unlocked: true, best: pct, stars: pct >= 90 ? 3 : pct >= 70 ? 2 : 1, attempts: a, missedIds: [] };
+      statsPerModule[m[0]] = { answered: a, correct: c };
+      perModule[m[0]] = { answered: a, correct: c };
+    });
+
+    var progress = {
+      xp: xp, coins: Math.floor(xp / 10), bestStreak: 0, purchases: {},
+      equipped: { avatar: 'default', title: null, badge: null, frame: null },
+      modules: modules, onboardingSeen: true,
+      store: { ownedPalettes: ['cyber-blue'], activePalette: 'cyber-blue', favoritePalettes: [], inventory: {}, shieldActive: false, xpBoostRoundsLeft: 0, ownedBackgrounds: [], equippedBackground: null },
+      settings: { bgAnimated: true, bgIntensity: 'medium', performanceMode: false, reduceMotion: false, soundEnabled: false },
+      stats: {
+        totalAnswered: totalAnswered, totalCorrect: totalCorrect, totalTimeMs: 0, roundsPlayed: 10,
+        timedNoTimeoutAchieved: false, perModule: statsPerModule, noHintCorrectStreak: 0, bestNoHintStreak: 0,
+        timedFastCorrectCount: 0, roundHistory: MODULES.map(function(m){
+          return { ts: Date.now() - Math.floor(Math.random() * 6.048e8), moduleId: m[0], accuracy: Math.random() * .5 + .5, points: Math.floor(Math.random() * 80) + 20 };
+        })
+      },
+      studentId: id, studentName: name, className: '2º Desenvolvimento de Sistemas',
+      studentCourse: 'Desenvolvimento de Sistemas', studentYear: 2,
+      lastAccess: new Date().toISOString()
+    };
+    localStorage.setItem(STUDENT_PREFIX + id, JSON.stringify(progress));
+
+    return {
+      id: id, name: name, className: progress.className, roomCode: 'GERAL',
+      course: progress.studentCourse, year: progress.studentYear,
+      xp: xp, coins: progress.coins, level: 1,
+      totalAnswered: totalAnswered, totalCorrect: totalCorrect, roundsPlayed: 10,
+      lastAccess: progress.lastAccess, modules: modules, perModule: perModule
+    };
+  });
+
+  var existing = registry().filter(function(r){ return summaries.every(function(s){ return s.id !== r.id; }); });
+  localStorage.setItem(REGISTRY_KEY, JSON.stringify(existing.concat(summaries)));
+
+  render();
+  toast('Dados de demonstração criados.');
+}
+
+function clearAll(){
+  if (!confirm('Isso apaga TODOS os dados da Cyber Academy neste navegador (alunos, progresso, turmas e observações). Deseja continuar?')) return;
+  Object.keys(localStorage).filter(function(k){ return k.indexOf('cyberAcademy.') === 0; }).forEach(function(k){ localStorage.removeItem(k); });
+  selectedForCompare = {};
+  closeDetail();
+  render();
+  toast('Dados apagados.');
+}
+
+function toast(t){
+  var x = document.getElementById('toast');
+  x.textContent = t;
+  x.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ x.classList.remove('show'); }, 2200);
+}
+
+// expõe funções usadas via onclick inline
+window.render = render;
+window.openDetail = openDetail;
+window.closeDetail = closeDetail;
+window.exportCSV = exportCSV;
+window.seedDemo = seedDemo;
+window.clearAll = clearAll;
+window.toggleMoreFilters = toggleMoreFilters;
+window.clearFilters = clearFilters;
+window.clearBasicFilters = clearBasicFilters;
+window.clearAdvancedFilters = clearAdvancedFilters;
+window.toggleCompareSelect = toggleCompareSelect;
+window.openCompare = openCompare;
+window.closeCompare = closeCompare;
+window.setModuleSort = setModuleSort;
+window.filterByModule = filterByModule;
+window.toggleRanking = toggleRanking;
+window.setEvoPeriod = setEvoPeriod;
+window.addNoteToCurrent = addNoteToCurrent;
+window.removeNoteFromCurrent = removeNoteFromCurrent;
+window.printClassReport = printClassReport;
+window.printStudentReport = printStudentReport;
+window.createRoom = createRoom;
+window.copyRoomCode = copyRoomCode;
+window.deleteRoom = deleteRoom;
+window.saveThresholdsFromForm = saveThresholdsFromForm;
+window.resetThresholds = resetThresholds;
+window.saveTeacherProfile = saveTeacherProfile;
+window.currentDetailId = null;
+Object.defineProperty(window, 'currentDetailId', { get: function(){ return currentDetailId; } });
+
+bindTabs();
+applyTeacherProfile();
+renderConfig();
+restoreFiltersState();
+render();
+// Atualização periódica: acompanha em quase-tempo-real o que o aluno
+// estiver respondendo em outra aba/iframe do mesmo navegador.
+setInterval(function(){ if (!document.getElementById('detail').classList.contains('show')) render(); }, 3000);
+
+})();
+</script>
+<style id="ca4-auth-style">
+#ca4-auth-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 800px 500px at 50% 0,rgba(0,229,255,.10),transparent 60%),rgba(3,6,14,.97);font-family:Rajdhani,sans-serif}
+#ca4-auth-card{width:min(440px,92vw);padding:30px;border:1px solid rgba(0,229,255,.28);border-radius:20px;background:linear-gradient(180deg,rgba(13,21,38,.98),rgba(7,12,24,.98));box-shadow:0 20px 80px rgba(0,0,0,.55)}
+#ca4-auth-card h2{font-family:Orbitron,sans-serif;color:#e8f4ff;margin:0 0 8px}#ca4-auth-card p{color:#91a7cf;margin:0 0 20px}#ca4-auth-card label{display:block;color:#b9c9e6;font-size:13px;margin:12px 0 6px}#ca4-auth-card input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #1c2b4a;background:#091226;color:#fff}#ca4-register-box{margin-top:18px;padding-top:18px;border-top:1px solid #1c2b4a}#ca4-register-box[hidden]{display:none}.ca4-register-title{font-family:Orbitron,sans-serif;color:#e8f4ff;font-size:15px;margin-bottom:10px}.ca4-pass-hint{color:#7186aa;font-size:11px;line-height:1.45;margin-top:7px}.ca4-reg-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.ca4-reg-actions button{padding:11px;border-radius:10px;font-weight:800;cursor:pointer}.ca4-reg-actions #ca4-reg-cancel{background:#101a31;color:#dce8ff;border:1px solid #26365a}.ca4-reg-actions #ca4-reg-submit{background:#00e5ff;color:#04121a;border:0}.ca4-reg-actions button:disabled{opacity:.55;cursor:not-allowed}#ca4-auth-login{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:#00e5ff;color:#04121a;font-weight:800;cursor:pointer}#ca4-auth-register{width:100%;margin-top:9px;padding:11px;border:1px solid #26365a;border-radius:10px;background:#101a31;color:#dce8ff;font-weight:800;cursor:pointer}#ca4-auth-register:hover{border-color:#00e5ff;color:#fff}#ca4-auth-error{min-height:18px;color:#ff6b7e;margin-top:10px;font-size:13px}
+#ca4-serverbar{margin:0 0 18px;padding:14px 16px;border:1px solid rgba(57,255,157,.25);border-radius:14px;background:rgba(57,255,157,.05);display:flex;align-items:center;gap:14px;flex-wrap:wrap}#ca4-serverbar .ca4-dot{width:9px;height:9px;border-radius:50%;background:#39ff9d;box-shadow:0 0 12px rgba(57,255,157,.8)}#ca4-serverbar strong{color:#e8f4ff}#ca4-serverbar span{color:#91a7cf;font-size:13px}#ca4-logout{margin-left:auto;background:transparent;color:#91a7cf;border:1px solid #1c2b4a;border-radius:9px;padding:7px 11px;cursor:pointer}#ca4-logout:hover{color:#fff;border-color:#00e5ff}
+#ca4-central-panel{margin:0 0 18px;padding:18px;border:1px solid rgba(0,229,255,.18);border-radius:16px;background:rgba(13,21,38,.65)}#ca4-central-panel h3{font-family:Orbitron,sans-serif;margin:0 0 12px;color:#e8f4ff;font-size:15px}#ca4-central-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:760px){#ca4-central-grid{grid-template-columns:1fr}}.ca4-kpi{padding:12px;border:1px solid #1c2b4a;border-radius:10px;background:rgba(0,0,0,.12)}.ca4-kpi b{display:block;font-family:JetBrains Mono,monospace;color:#00e5ff;font-size:20px}.ca4-kpi small{color:#91a7cf}.ca4-student-list{margin-top:14px;display:grid;gap:8px}.ca4-student{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid #1c2b4a;border-radius:10px}.ca4-student b{color:#e8f4ff}.ca4-student span{color:#91a7cf;font-size:12px}.ca4-student em{color:#ffb347;font-style:normal;font-family:JetBrains Mono,monospace;font-size:12px}
+</style>
+<div id="ca4-auth-overlay" style="display:none">
+  <div id="ca4-auth-card">
+    <h2>🔐 Painel protegido</h2><p>Entre com uma conta de professor ou administrador para acessar os dados da turma.</p>
+    <label for="ca4-user">Usuário</label><input id="ca4-user" autocomplete="username" placeholder="ex.: joao.silva">
+    <label for="ca4-pass">Senha</label><input id="ca4-pass" type="password" autocomplete="current-password">
+    <button id="ca4-auth-login">Entrar no painel</button><button id="ca4-auth-register" type="button" onclick="window.top.location.href='/professor-cadastro.html'">Criar conta de professor</button><div id="ca4-auth-error"></div>
+    <div id="ca4-register-box" hidden aria-hidden="true">
+      <div class="ca4-register-title">Criar conta de professor</div>
+      <label for="ca4-reg-name">Nome completo</label><input id="ca4-reg-name" autocomplete="name" placeholder="Ex.: João da Silva">
+      <label for="ca4-reg-user">Usuário</label><input id="ca4-reg-user" autocomplete="username" placeholder="Ex.: joao.silva" maxlength="40">
+      <label for="ca4-reg-pass">Senha</label><input id="ca4-reg-pass" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+      <label for="ca4-reg-confirm">Confirmar senha</label><input id="ca4-reg-confirm" type="password" autocomplete="new-password" placeholder="Digite a senha novamente">
+      <div class="ca4-pass-hint">Use pelo menos 8 caracteres. O servidor armazena a senha de forma protegida.</div>
+      <div class="ca4-reg-actions"><button id="ca4-reg-cancel" type="button">Voltar</button><button id="ca4-reg-submit" type="button">Criar conta</button></div>
+    </div>
+  </div>
+</div>
+<script id="ca4-auth-script">(function(){
+  'use strict';
+  var overlay=document.getElementById('ca4-auth-overlay'),userEl=document.getElementById('ca4-user'),passEl=document.getElementById('ca4-pass'),btn=document.getElementById('ca4-auth-login'),regBtn=document.getElementById('ca4-auth-register'),err=document.getElementById('ca4-auth-error');
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])})}
+  function show(){overlay.style.display='flex';passEl.focus()}
+  function hide(){overlay.style.display='none'}
+  async function login(){err.textContent='';btn.disabled=true;btn.textContent='Autenticando…';try{if(location.protocol==='file:')throw new Error('Abra o Cyber Academy pelo servidor: execute start-server.bat e acesse http://localhost:3000. Não abra o arquivo HTML com duplo clique.');var r=await fetch('/api/auth/teacher-login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:userEl.value.trim(),password:passEl.value})});var d=await r.json().catch(function(){return {}});if(!r.ok||!d.ok)throw new Error(d.error||('Falha no login (HTTP '+r.status+').'));hide();await central();}catch(e){err.textContent=(e&&e.message)||'Servidor indisponível. Verifique se start-server.bat está aberto e tente novamente.'}finally{btn.disabled=false;btn.textContent='Entrar no painel'}}
+  var regBox=document.getElementById('ca4-register-box'), regName=document.getElementById('ca4-reg-name'), regUser=document.getElementById('ca4-reg-user'), regPass=document.getElementById('ca4-reg-pass'), regConfirm=document.getElementById('ca4-reg-confirm'), regCancel=document.getElementById('ca4-reg-cancel'), regSubmit=document.getElementById('ca4-reg-submit');
+  function openRegister(){err.textContent='';regBox.hidden=false;userEl.disabled=true;passEl.disabled=true;btn.disabled=true;regBtn.disabled=true;regName.focus()}
+  function closeRegister(){regBox.hidden=true;userEl.disabled=false;passEl.disabled=false;btn.disabled=false;regBtn.disabled=false;regName.value='';regUser.value='';regPass.value='';regConfirm.value='';err.textContent='';userEl.focus()}
+  async function registerTeacher(){
+    err.textContent='';
+    var displayName=regName.value.trim(), username=regUser.value.trim().toLowerCase(), password=regPass.value, confirm=regConfirm.value;
+    if(displayName.length<2){err.textContent='Informe o nome completo do professor.';regName.focus();return;}
+    if(!/^[a-z0-9._-]{3,40}$/.test(username)){err.textContent='Usuário inválido. Use 3–40 caracteres: letras, números, ponto, _ ou -.';regUser.focus();return;}
+    if(password.length<8){err.textContent='A senha precisa ter pelo menos 8 caracteres.';regPass.focus();return;}
+    if(password!==confirm){err.textContent='As senhas não coincidem.';regConfirm.focus();return;}
+    regSubmit.disabled=true;regSubmit.textContent='Criando…';
+    try{
+      var r=await fetch('/api/auth/teacher-register',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({displayName:displayName,username:username,password:password,confirmPassword:confirm})});
+      var d=await r.json().catch(function(){return {}}); if(!r.ok||!d.ok)throw new Error(d.error||'Não foi possível criar a conta.');
+      userEl.value=d.user.username; passEl.value=password; closeRegister(); hide(); await central();
+    }catch(e){err.textContent=e.message||'Não foi possível criar a conta.';}
+    finally{regSubmit.disabled=false;regSubmit.textContent='Criar conta';}
+  }
+  async function central(){
+    var me=await fetch('/api/auth/me').then(function(r){return r.json()});
+    if(!me.authenticated||!['teacher','admin'].includes(me.user.role)){show();return}
+    var app=document.querySelector('.app');if(!app)return;
+    if(!document.getElementById('ca4-serverbar')){var bar=document.createElement('div');bar.id='ca4-serverbar';bar.innerHTML='<span class="ca4-dot"></span><strong>Servidor central conectado</strong><span id="ca4-server-user"></span><button id="ca4-logout">Sair</button>';app.prepend(bar);document.getElementById('ca4-logout').onclick=async function(){await fetch('/api/auth/logout',{method:'POST'});location.reload()}}
+    document.getElementById('ca4-server-user').textContent='• '+me.user.displayName+' • '+me.user.role;
+    await loadRoomsFromServer();
+    var d=await fetch('/api/teacher/dashboard').then(function(r){return r.json()});if(!d.ok)return;
+    var panel=document.getElementById('ca4-central-panel');if(!panel){panel=document.createElement('section');panel.id='ca4-central-panel';app.insertBefore(panel,app.firstElementChild.nextSibling||app.firstElementChild)}
+    var total=d.students.length, rooms=d.rooms.length, active=d.students.filter(function(s){return s.lastSync&&Date.now()-new Date(s.lastSync).getTime()<7*86400000}).length;
+    var list=d.students.map(function(s){return '<div class="ca4-student"><div><b>'+esc(s.name)+'</b><br><span>'+esc(s.roomCode)+' · '+esc(s.course)+' · '+esc(s.year)+'</span></div><em>'+Number(s.xp||0)+' XP</em><span>'+esc(s.lastSync?new Date(s.lastSync).toLocaleString('pt-BR'):'Sem sincronização')+'</span></div>'}).join('');
+    panel.innerHTML='<h3>📡 Dados do servidor em tempo real</h3><div id="ca4-central-grid"><div class="ca4-kpi"><b>'+total+'</b><small>alunos cadastrados</small></div><div class="ca4-kpi"><b>'+rooms+'</b><small>turmas</small></div><div class="ca4-kpi"><b>'+active+'</b><small>com atividade recente</small></div></div><div class="ca4-student-list">'+(list||'<span style="color:#91a7cf">Nenhum aluno ainda.</span>')+'</div>';
+  }
+  btn.addEventListener('click',login);regBtn.addEventListener('click',openRegister);regCancel.addEventListener('click',closeRegister);regSubmit.addEventListener('click',registerTeacher);[regName,regUser,regPass,regConfirm].forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter')registerTeacher()})});passEl.addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+  if(location.protocol==='file:'){show();err.textContent='Servidor não conectado. Execute start-server.bat e use http://localhost:3000.';}else{fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(d.authenticated&&['teacher','admin'].includes(d.user.role))central();else show()}).catch(function(){show();err.textContent='Servidor indisponível. Execute start-server.bat e use http://localhost:3000.';});}
+})();</script>
+
+<style id="ca5-management-style">
+#ca5-panel{margin:0 0 18px;padding:20px;border:1px solid rgba(123,92,255,.25);border-radius:18px;background:linear-gradient(180deg,rgba(18,22,43,.94),rgba(9,13,28,.92));box-shadow:0 14px 50px rgba(0,0,0,.18)}
+#ca5-panel *{box-sizing:border-box}.ca5-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.ca5-title{font-family:Orbitron,sans-serif;color:#eef5ff;font-size:16px}.ca5-sub{color:#91a7cf;font-size:12px;margin-top:5px}.ca5-actions{display:flex;gap:8px;flex-wrap:wrap}.ca5-btn{border:1px solid #26365a;background:#101a31;color:#dce8ff;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:700}.ca5-btn.primary{background:#6f5cff;border-color:#6f5cff;color:#fff}.ca5-btn.danger{border-color:rgba(255,90,115,.4);color:#ff9cac}.ca5-btn:hover{filter:brightness(1.12)}
+.ca5-form{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:9px;margin-top:16px}.ca5-form input,.ca5-form select{width:100%;padding:10px 11px;border-radius:10px;border:1px solid #26365a;background:#091226;color:#fff;outline:none}.ca5-form input:focus{border-color:#6f5cff}.ca5-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.ca5-kpi{padding:13px;border:1px solid #26365a;border-radius:12px;background:rgba(0,0,0,.13)}.ca5-kpi b{display:block;font-family:JetBrains Mono,monospace;color:#a99dff;font-size:21px}.ca5-kpi small{color:#91a7cf}.ca5-rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:14px}.ca5-room{border:1px solid #26365a;border-radius:13px;padding:13px;background:rgba(5,9,20,.45)}.ca5-room.active{border-color:rgba(111,92,255,.75);box-shadow:0 0 0 1px rgba(111,92,255,.15) inset}.ca5-room-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.ca5-code{font-family:JetBrains Mono,monospace;font-size:18px;color:#fff;letter-spacing:1px}.ca5-meta{font-size:12px;color:#91a7cf;margin-top:5px}.ca5-room-buttons{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}.ca5-students{margin-top:14px;border-top:1px solid #1d2b49;padding-top:14px}.ca5-student-row{display:grid;grid-template-columns:1.5fr 1fr 80px 90px auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(38,54,90,.55);font-size:12px}.ca5-student-row b{color:#e8f4ff}.ca5-student-row span{color:#91a7cf}.ca5-empty{padding:15px;color:#91a7cf;text-align:center}.ca5-status{min-height:18px;color:#91a7cf;font-size:12px;margin-top:9px}.ca5-status.ok{color:#65e6a6}.ca5-status.err{color:#ff8395}.ca5-join{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px;border:1px dashed #2c3b60;border-radius:12px}.ca5-join code{color:#b8adff;font-family:JetBrains Mono,monospace}@media(max-width:900px){.ca5-form{grid-template-columns:1fr 1fr}.ca5-form button{grid-column:1/-1}.ca5-grid{grid-template-columns:1fr 1fr}.ca5-student-row{grid-template-columns:1fr 1fr}.ca5-student-row .ca5-hide-mobile{display:none}}@media(max-width:560px){.ca5-form,.ca5-grid{grid-template-columns:1fr}}
+</style>
+<script id="ca5-management-script">
+(function(){
+'use strict';
+var panel, selectedRoom=null;
+function esc(s){return String(s??'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+async function api(path,opts){var r=await fetch(path,opts||{});var d={};try{d=await r.json()}catch(e){}if(!r.ok||d.ok===false)throw new Error(d.error||('HTTP '+r.status));return d}
+function say(msg,kind){var el=document.getElementById('ca5-status');if(el){el.textContent=msg;el.className='ca5-status '+(kind||'')}}
+function create(){if(document.getElementById('ca5-panel'))return;panel=document.createElement('section');panel.id='ca5-panel';var app=document.querySelector('.app');app.insertBefore(panel,app.firstElementChild||null);panel.innerHTML='<div class="ca5-head"><div><div class="ca5-title">🏫 Gestão Central de Turmas</div><div class="ca5-sub">Turmas, alunos e códigos são gerenciados no servidor — não apenas no navegador.</div></div><div class="ca5-actions"><button class="ca5-btn" id="ca5-refresh">↻ Atualizar</button></div></div><div class="ca5-form"><input id="ca5-room-name" placeholder="Nome da turma (ex.: 2º DS A)"><input id="ca5-room-code" placeholder="Código opcional (6-12 caracteres)" maxlength="12"><button class="ca5-btn primary" id="ca5-create-room">+ Criar turma</button><button class="ca5-btn" id="ca5-clear-room">Limpar</button></div><div id="ca5-status" class="ca5-status"></div><div id="ca5-kpis" class="ca5-grid"></div><div id="ca5-rooms" class="ca5-rooms"></div><div id="ca5-detail"></div>';
+ document.getElementById('ca5-refresh').onclick=load;document.getElementById('ca5-create-room').onclick=createRoom;document.getElementById('ca5-clear-room').onclick=function(){document.getElementById('ca5-room-name').value='';document.getElementById('ca5-room-code').value=''};
+}
+async function load(){try{var d=await api('/api/teacher/rooms');renderRooms(d.rooms);var dash=await api('/api/teacher/dashboard');var active=dash.students.filter(function(s){return s.lastSync&&Date.now()-new Date(s.lastSync).getTime()<7*86400000}).length;document.getElementById('ca5-kpis').innerHTML='<div class="ca5-kpi"><b>'+d.rooms.length+'</b><small>turmas sob gestão</small></div><div class="ca5-kpi"><b>'+dash.students.length+'</b><small>alunos vinculados</small></div><div class="ca5-kpi"><b>'+active+'</b><small>com atividade nos últimos 7 dias</small></div>';if(selectedRoom&&!d.rooms.some(function(r){return r.code===selectedRoom}))selectedRoom=null;if(selectedRoom)loadStudents(selectedRoom)}catch(e){say(e.message,'err')}}
+function renderRooms(rooms){var el=document.getElementById('ca5-rooms');if(!rooms.length){el.innerHTML='<div class="ca5-empty">Nenhuma turma criada por este professor ainda.</div>';return}el.innerHTML=rooms.map(function(r){return '<article class="ca5-room '+(selectedRoom===r.code?'active':'')+'"><div class="ca5-room-top"><div class="ca5-code">'+esc(r.code)+'</div><strong>'+Number(r.studentCount||0)+' aluno(s)</strong></div><div class="ca5-meta">'+esc(r.teacherName||'Turma')+' · criada em '+new Date(r.createdAt).toLocaleDateString('pt-BR')+'</div><div class="ca5-room-buttons"><button class="ca5-btn primary" onclick="window.ca5SelectRoom(\''+esc(r.code)+'\')">Gerenciar</button><button class="ca5-btn" onclick="window.ca5Copy(\''+esc(r.code)+'\')">Copiar código</button><button class="ca5-btn danger" onclick="window.ca5DeleteRoom(\''+esc(r.code)+'\')">Excluir</button></div></article>'}).join('')}
+async function createRoom(){var name=document.getElementById('ca5-room-name').value.trim(),code=document.getElementById('ca5-room-code').value.trim();try{var d=await api('/api/teacher/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({teacherName:name,code:code})});document.getElementById('ca5-room-name').value='';document.getElementById('ca5-room-code').value='';selectedRoom=d.code;say('Turma '+d.code+' criada com sucesso.','ok');await load()}catch(e){say(e.message,'err')}}
+async function selectRoom(code){selectedRoom=code;renderRooms((await api('/api/teacher/rooms')).rooms);await loadStudents(code)}
+async function loadStudents(code){try{var d=await api('/api/teacher/rooms/'+encodeURIComponent(code)+'/students'),el=document.getElementById('ca5-detail');var rows=d.students||[];el.innerHTML='<div class="ca5-students"><div class="ca5-head"><div><div class="ca5-title">Turma <code>'+esc(code)+'</code></div><div class="ca5-sub">Alunos vinculados ao servidor central. O progresso abaixo é sincronizado com o banco.</div></div></div><div class="ca5-join"><input id="ca5-new-name" placeholder="Nome do aluno"><input id="ca5-new-course" placeholder="Curso"><input id="ca5-new-year" placeholder="Ano"><button class="ca5-btn primary" onclick="window.ca5AddStudent()">+ Adicionar aluno</button></div><div class="ca5-join">Código para entrada do aluno: <code>'+esc(code)+'</code> <button class="ca5-btn" onclick="window.ca5Copy(\''+esc(code)+'\')">Copiar</button></div>'+(rows.length?'<div style="margin-top:12px">'+rows.map(function(s){return '<div class="ca5-student-row"><b>'+esc(s.name)+'</b><span>'+esc(s.course)+'</span><span>NV '+Number(s.level||1)+' · '+Number(s.summary?.accuracy||0)+'%</span><span>'+Number(s.xp||0)+' XP</span><button class="ca5-btn" onclick="window.ca5ViewProgress(\''+esc(s.id)+'\',\''+esc(code)+'\')">Ver progresso</button><button class="ca5-btn danger" onclick="window.ca5RemoveStudent(\''+esc(s.id)+'\',\''+esc(code)+'\')">Remover</button></div>'}).join('')+'</div>':'<div class="ca5-empty">Nenhum aluno nesta turma ainda.</div>')+'</div>'}catch(e){say(e.message,'err')}}
+async function addStudent(){if(!selectedRoom)return;var name=document.getElementById('ca5-new-name').value.trim(),course=document.getElementById('ca5-new-course').value.trim(),year=document.getElementById('ca5-new-year').value.trim();try{await api('/api/teacher/rooms/'+encodeURIComponent(selectedRoom)+'/students',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,course:course,year:year})});say('Aluno adicionado à turma.','ok');await load()}catch(e){say(e.message,'err')}}
+async function viewProgress(id,code){try{var d=await api('/api/students/'+encodeURIComponent(id)+'/summary');var x=d.summary||{},mods=x.modules||[],el=document.getElementById('ca5-detail');el.insertAdjacentHTML('beforeend','<div class="ca5-progress-card" id="ca5-progress-card"><div class="ca5-title">Progresso de <b>'+esc(d.student.name)+'</b></div><div class="ca5-grid"><div class="ca5-kpi"><b>'+Number(x.xp||0)+'</b><small>XP</small></div><div class="ca5-kpi"><b>NV '+Number(x.level||1)+'</b><small>nível</small></div><div class="ca5-kpi"><b>'+Number(x.accuracy||0)+'%</b><small>precisão</small></div><div class="ca5-kpi"><b>'+Number(x.roundsPlayed||0)+'</b><small>rodadas</small></div></div><div class="ca5-sub" style="margin-top:10px">'+Number(x.totalCorrect||0)+' acertos de '+Number(x.totalAnswered||0)+' respostas · melhor sequência: '+Number(x.bestStreak||0)+' · última sincronização: '+esc(x.updatedAt?new Date(x.updatedAt).toLocaleString('pt-BR'):'—')+'</div><div style="margin-top:12px">'+(mods.length?mods.map(function(m){return '<div class="ca5-student-row"><b>'+esc(m.moduleId)+'</b><span>'+Number(m.stars||0)+'★</span><span>'+Number(m.attempts||0)+' tentativas</span><span>'+Number(m.best||0)+' pts</span></div>'}).join(''):'<div class="ca5-empty">Nenhum módulo sincronizado ainda.</div>')+'</div></div>')}catch(e){say(e.message,'err')}}
+async function removeStudent(id,code){if(!confirm('Remover este aluno da turma '+code+'? O histórico permanece no servidor e o aluno volta para GERAL.'))return;try{await api('/api/teacher/rooms/'+encodeURIComponent(code)+'/students/'+encodeURIComponent(id),{method:'DELETE'});say('Aluno removido da turma.','ok');await load()}catch(e){say(e.message,'err')}}
+async function deleteRoom(code){if(!confirm('Excluir a turma '+code+'? Os alunos serão movidos para GERAL.'))return;try{await api('/api/teacher/rooms/'+encodeURIComponent(code),{method:'DELETE'});selectedRoom=null;say('Turma excluída.','ok');await load();document.getElementById('ca5-detail').innerHTML=''}catch(e){say(e.message,'err')}}
+function copy(code){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(function(){say('Código '+code+' copiado.','ok')},function(){say('Código: '+code,'')});else say('Código: '+code,'')}
+window.ca5SelectRoom=selectRoom;window.ca5AddStudent=addStudent;window.ca5ViewProgress=viewProgress;window.ca5RemoveStudent=removeStudent;window.ca5DeleteRoom=deleteRoom;window.ca5Copy=copy;
+create();load();
+})();
+</script>
+<style id="ca7-dashboard-style">
+.ca7-panel{margin:16px 0;padding:18px;border:1px solid #26365a;border-radius:16px;background:linear-gradient(180deg,rgba(9,18,36,.92),rgba(6,12,25,.88));box-shadow:0 18px 50px -28px rgba(0,0,0,.7)}
+.ca7-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.ca7-title{font-size:18px;font-weight:850;color:#eef5ff}.ca7-sub{font-size:12px;color:#91a7cf;margin-top:4px}.ca7-actions{display:flex;gap:8px;flex-wrap:wrap}.ca7-btn{border:1px solid #26365a;background:#101a31;color:#dce8ff;border-radius:10px;padding:8px 11px;cursor:pointer;font-weight:750}.ca7-btn.primary{background:#6f5cff;border-color:#6f5cff;color:#fff}.ca7-select{padding:8px 10px;border-radius:10px;border:1px solid #26365a;background:#091226;color:#fff}.ca7-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:14px}.ca7-kpi{padding:12px;border:1px solid #26365a;border-radius:12px;background:rgba(0,0,0,.14)}.ca7-kpi b{display:block;font:800 20px JetBrains Mono,monospace;color:#a99dff}.ca7-kpi small{color:#91a7cf}.ca7-table{margin-top:14px;border:1px solid #26365a;border-radius:12px;overflow:auto}.ca7-row{min-width:850px;display:grid;grid-template-columns:1.5fr .9fr .65fr .75fr .65fr .75fr .9fr;padding:10px 12px;border-bottom:1px solid rgba(38,54,90,.55);align-items:center;font-size:12px}.ca7-row:last-child{border-bottom:0}.ca7-row.head{background:#0c162a;color:#7f95bb;font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}.ca7-name{font-weight:800;color:#eef5ff}.ca7-muted{color:#91a7cf}.ca7-online{display:inline-flex;align-items:center;gap:6px;color:#65e6a6;font-weight:800}.ca7-offline{color:#7183a4}.ca7-dot{width:7px;height:7px;border-radius:50%;background:#65e6a6;box-shadow:0 0 0 3px rgba(101,230,166,.1)}.ca7-bar{height:6px;background:#121e36;border-radius:99px;overflow:hidden;margin-top:5px}.ca7-bar i{display:block;height:100%;background:#6f5cff;border-radius:99px}.ca7-empty{padding:18px;text-align:center;color:#91a7cf}.ca7-foot{margin-top:10px;font-size:11px;color:#7183a4}@media(max-width:900px){.ca7-kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.ca7-kpis{grid-template-columns:1fr}.ca7-panel{padding:13px}}
+</style>
+<section id="ca7-panel" class="ca7-panel">
+  <div class="ca7-head">
+    <div><div class="ca7-title">📊 Central de Acompanhamento</div><div class="ca7-sub">Visão do desempenho das turmas, presença recente e progresso sincronizado com o servidor.</div></div>
+    <div class="ca7-actions"><select id="ca7-room" class="ca7-select"><option value="">Todas as minhas turmas</option></select><button class="ca7-btn" id="ca7-refresh">↻ Atualizar</button><button class="ca7-btn primary" id="ca7-export">⇩ Exportar CSV</button></div>
+  </div>
+  <div id="ca7-kpis" class="ca7-kpis"></div>
+  <div id="ca7-table" class="ca7-table"></div>
+  <div class="ca7-foot">● Online = atividade registrada nos últimos 45 segundos. A página é atualizada automaticamente a cada 10 segundos.</div>
+</section>
+<script id="ca7-dashboard-script">
+(function(){'use strict';
+const $=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path){const r=await fetch(path);const d=await r.json();if(!r.ok||d.ok===false)throw new Error(d.error||('HTTP '+r.status));return d}
+async function loadRooms(){const d=await api('/api/teacher/rooms');const sel=$('ca7-room');const old=sel.value;sel.innerHTML='<option value="">Todas as minhas turmas</option>'+d.rooms.map(r=>'<option value="'+esc(r.code)+'">'+esc(r.code)+' — '+Number(r.studentCount||0)+' aluno(s)</option>').join('');sel.value=d.rooms.some(r=>r.code===old)?old:''}
+function render(d){const s=d.summary||{};$('ca7-kpis').innerHTML='<div class="ca7-kpi"><b>'+s.students+'</b><small>alunos</small></div><div class="ca7-kpi"><b>'+s.online+'</b><small>online agora</small></div><div class="ca7-kpi"><b>'+s.avgAccuracy+'%</b><small>precisão média</small></div><div class="ca7-kpi"><b>'+s.avgXp+'</b><small>XP médio</small></div><div class="ca7-kpi"><b>'+s.completionRate+'%</b><small>avanço estimado</small></div>';const rows=d.students||[]; $('ca7-table').innerHTML='<div class="ca7-row head"><span>Aluno</span><span>Status</span><span>Nível</span><span>XP</span><span>Precisão</span><span>Módulos</span><span>Última atividade</span></div>'+(rows.length?rows.map(x=>{const last=x.lastSeen||x.lastSync;return '<div class="ca7-row"><span class="ca7-name">'+esc(x.name)+'<br><small class="ca7-muted">'+esc(x.roomCode)+' · '+esc(x.course)+'</small></span><span class="'+(x.online?'ca7-online':'ca7-offline')+'">'+(x.online?'<i class="ca7-dot"></i>Online':'○ Offline')+'</span><span>NV '+x.level+'</span><span>'+x.xp+' XP</span><span>'+x.accuracy+'%</span><span>'+x.modulesAttempted+'<div class="ca7-bar"><i style="width:'+Math.min(100,Math.round(x.modulesAttempted/8*100))+'%"></i></div></span><span class="ca7-muted">'+(last?new Date(last).toLocaleString('pt-BR'):'—')+'</span></div>'}).join(''):'<div class="ca7-empty">Nenhum aluno encontrado nas turmas selecionadas.</div>')}
+async function load(){try{const room=$('ca7-room').value;const d=await api('/api/teacher/report'+(room?'?room='+encodeURIComponent(room):''));render(d)}catch(e){$('ca7-table').innerHTML='<div class="ca7-empty">'+esc(e.message)+'</div>'}}
+$('ca7-room').addEventListener('change',load);$('ca7-refresh').addEventListener('click',async()=>{await loadRooms();await load()});$('ca7-export').addEventListener('click',()=>{const room=$('ca7-room').value;window.location.href='/api/teacher/report.csv'+(room?'?room='+encodeURIComponent(room):'')});
+loadRooms().then(load);setInterval(load,10000);
+})();
+</script>
+</body>
+</html>

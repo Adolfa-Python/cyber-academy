@@ -1,0 +1,13 @@
+{
+  "name": "cyber-academy-central-local",
+  "version": "6.0.0",
+  "private": true,
+  "description": "Cyber Academy - servidor central local com SQLite, autenticação, turmas, progresso, ranking e gestão multiusuário",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

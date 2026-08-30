@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Cyber Academy — Mapa do Campus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#05070d; --panel:#0d1526; --panel-2:#111d38; --panel-3:#0a1122; --border:#1c2b4a;
+  --blue:#00e5ff; --purple:#b537f2; --green:#39ff9d; --red:#ff3b5c; --amber:#ffb347; --text:#e8f4ff; --muted:#91a7cf;
+  /* Design System compartilhado com as demais views */
+  --color-background:var(--void); --color-surface:var(--panel); --color-surface-elevated:var(--panel-2);
+  --color-surface-recessed:var(--panel-3); --color-border:var(--border); --color-accent:var(--blue);
+  --color-accent-2:var(--purple); --color-success:var(--green); --color-danger:var(--red);
+  --color-warning:var(--amber); --color-text:var(--text); --color-text-secondary:var(--muted);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Rajdhani,sans-serif; color:var(--text); background:var(--void); overflow:hidden;
+}
+.font-display{font-family:Orbitron,sans-serif}
+.font-mono{font-family:'JetBrains Mono',monospace}
+
+/* ======== PALCO / MUNDO PANORAMICO (visual novo: cidade colorida) ======== */
+#stage{position:fixed;inset:0;overflow:hidden;cursor:grab}
+#stage.dragging{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.3,1);will-change:transform}
+#world.nodrag{transition:none}
+#worldSvg{display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.18))}
+
+/* ======== ROTAS ENTRE ZONAS / SINAIS ======== */
+.route{fill:none;stroke:#1c2b4a;stroke-width:5;stroke-linecap:round}
+.route.unlocked{stroke:url(#routeGradUnlocked);stroke-dasharray:2 14;animation:dashFlow 2.4s linear infinite}
+@keyframes dashFlow{to{stroke-dashoffset:-160}}
+.route-glow{fill:none;stroke:rgba(0,229,255,.12);stroke-width:14;stroke-linecap:round}
+.signal{fill:var(--blue);filter:drop-shadow(0 0 5px var(--blue))}
+
+/* ======== DISTRITOS / ZONAS (predio colorido — informativo por
+   hover; abrir a zona e acao exclusiva do boneco, nao do mouse) ======== */
+.district{cursor:default}
+.district .distHit{fill:#000;opacity:0}
+.district:hover .distBody{filter:brightness(1.1)}
+.district.locked .distBody,.district.locked .distGlass,.district.locked .distEdge{filter:grayscale(.85) brightness(.55);opacity:.75}
+.district.locked .distSign{opacity:.6}
+.district.current .distBody{animation:currentPulse 2.2s ease-in-out infinite}
+@keyframes currentPulse{0%,100%{filter:drop-shadow(0 0 10px var(--zc)) drop-shadow(0 0 0 var(--zc))}50%{filter:drop-shadow(0 0 26px var(--zc)) drop-shadow(0 0 8px var(--zc))}}
+.distLockBadge,.distDoneBadge{pointer-events:none}
+
+.statusChip{pointer-events:none}
+.statusChip rect{rx:9}
+.statusChip text{font-family:'JetBrains Mono',monospace;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+
+.hereMarker{pointer-events:none}
+.hereMarker text{font-family:Orbitron,sans-serif;font-weight:900;fill:var(--blue);text-anchor:middle;
+  paint-order:stroke;stroke:#05070d;stroke-width:5px;}
+.hereMarker .arrow{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* pontos secretos */
+.secret{cursor:pointer;opacity:.85}
+.secret circle.pulse{animation:secretPulse 2.4s ease-in-out infinite}
+@keyframes secretPulse{0%,100%{r:14;opacity:.15}50%{r:20;opacity:0}}
+.secret:hover{opacity:1}
+
+/* cofre oculto — area secreta que so aparece apos o jogador reunir
+   pistas suficientes pelo campus (desbloqueio, nao apenas coleta) */
+.secret.locked{cursor:pointer;opacity:.22}
+.secret.locked circle.pulse{animation:none;opacity:0}
+.secret.locked circle:not(.pulse){stroke:#3a4560}
+.secret.locked .lockGlyph{opacity:.6}
+.secret.vault:not(.locked) circle.pulse{stroke:#ffd23f}
+.secret.vault:not(.locked) circle:not(.pulse){stroke:#ffd23f}
+
+#vaultToast,#campusToast{position:fixed;left:50%;top:96px;transform:translateX(-50%) translateY(-14px);z-index:60;
+  background:rgba(9,13,24,.97);border:1px solid #ffd23f;border-radius:14px;padding:12px 18px;
+  box-shadow:0 18px 40px -18px #000,0 0 24px -6px rgba(255,210,63,.35);display:flex;gap:10px;align-items:center;
+  font-family:Rajdhani,sans-serif;color:#f2f5fb;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+#vaultToast.show,#campusToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#vaultToast b,#campusToast b{font-family:Orbitron,sans-serif;font-size:.78rem;color:#ffd23f;letter-spacing:.04em;display:block}
+#vaultToast span:last-child,#campusToast span:last-child{font-size:.78rem;color:#91a7cf}
+#campusToast{border-color:#ff3b5c;box-shadow:0 18px 40px -18px #000,0 0 24px -6px rgba(255,59,92,.35)}
+#campusToast b{color:#ff3b5c}
+@media(prefers-reduced-motion:reduce){#vaultToast,#campusToast{transition:none}}
+
+/* briefing de incidente ao entrar numa zona — substitui a sensacao de
+   "abrir modulo" por "chegar numa cena em andamento" */
+.zm-incident{border:1px solid rgba(255,59,92,.35);background:rgba(255,59,92,.07);border-radius:12px;
+  padding:12px 14px;margin-bottom:14px;position:relative;overflow:hidden}
+.zm-incident.resolved{border-color:rgba(57,255,157,.35);background:rgba(57,255,157,.06)}
+.zm-incident-kicker{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+  color:#ff3b5c;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.zm-incident.resolved .zm-incident-kicker{color:#39ff9d}
+.zm-incident-title{font-family:Orbitron,sans-serif;font-size:.92rem;margin-bottom:5px}
+.zm-incident-brief{font-size:.85rem;color:var(--muted);line-height:1.5}
+@media(prefers-reduced-motion:reduce){.zm-incident{animation:none}}
+
+/* ======== PERSONAGEM CONTROLAVEL ======== */
+#playerLayer{pointer-events:none}
+.player .pShadow{fill:#000;opacity:.35}
+.player .pGlow{fill:none;stroke:var(--blue);stroke-width:1.4;opacity:.3;animation:playerPulse 2.2s ease-in-out infinite}
+@keyframes playerPulse{0%,100%{r:19;opacity:.12}50%{r:25;opacity:.32}}
+.player .pBody{fill:#0d2136;stroke:var(--blue);stroke-width:2.4}
+.player .pHead{fill:#c9e8ff;stroke:var(--blue);stroke-width:2}
+.player .pVisor{fill:var(--blue);opacity:.9}
+.player.walking .pCharGroup{animation:playerBob .3s ease-in-out infinite}
+@keyframes playerBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* ======== CONTROLE (D-PAD) ======== */
+#dpad{position:fixed;left:16px;bottom:96px;z-index:20;width:126px;height:126px;
+  display:grid;grid-template-columns:40px 40px 40px;grid-template-rows:40px 40px 40px;gap:3px;user-select:none}
+#dpad button{background:rgba(13,21,38,.85);border:1px solid var(--border);border-radius:10px;color:var(--text);
+  font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);
+  touch-action:none;font-family:'JetBrains Mono',monospace;font-weight:700}
+#dpad button:hover,#dpad button:active,#dpad button.active{border-color:var(--blue);background:rgba(0,229,255,.18)}
+#dpad .dpad-up{grid-column:2;grid-row:1}
+#dpad .dpad-left{grid-column:1;grid-row:2}
+#dpad .dpad-interact{grid-column:2;grid-row:2;color:var(--blue)}
+#dpad .dpad-right{grid-column:3;grid-row:2}
+#dpad .dpad-down{grid-column:2;grid-row:3}
+@media(max-width:760px){#dpad{bottom:18px}}
+
+/* ======== HUD ======== */
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;
+  padding:12px 18px;background:linear-gradient(180deg,rgba(9,13,24,.92),rgba(9,13,24,.55) 85%,transparent);
+  backdrop-filter:blur(6px);}
+.hud-avatar{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;background:radial-gradient(circle at 30% 30%,rgba(0,229,255,.35),rgba(181,55,242,.28));
+  border:1px solid rgba(0,229,255,.5);box-shadow:0 0 16px -2px rgba(0,229,255,.5)}
+.hud-id{display:flex;flex-direction:column;line-height:1.2}
+.hud-name{font-family:Orbitron,sans-serif;font-weight:800;font-size:.85rem}
+.hud-rank{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted)}
+.hud-sep{width:1px;height:30px;background:var(--border);flex-shrink:0}
+.hud-stat{display:flex;flex-direction:column;gap:3px;min-width:110px}
+.hud-stat .lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);letter-spacing:.06em;
+  display:flex;justify-content:space-between}
+.hud-xpbar{height:7px;border-radius:5px;background:var(--panel-3);border:1px solid var(--border);overflow:hidden}
+.hud-xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0%;transition:width .6s ease}
+.hud-coins{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.8rem;color:var(--amber);
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.35);border-radius:10px;padding:8px 12px;white-space:nowrap}
+.hud-missions{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.hud-missions b{color:var(--text)}
+.hud-spacer{flex:1}
+.hud-btn{background:var(--panel-3);border:1px solid var(--border);color:var(--text);border-radius:10px;
+  width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.05rem;flex-shrink:0}
+.hud-btn:hover{border-color:var(--blue)}
+@media(max-width:760px){
+  #hud{gap:8px;padding:8px 10px}
+  .hud-stat{min-width:70px}
+  .hud-missions{display:none}
+}
+@media(max-width:480px){
+  .hud-stat .lbl{flex-direction:column;align-items:flex-start;gap:1px}
+  .hud-stat{min-width:58px}
+  .hud-coins{padding:6px 9px;font-size:.72rem}
+  .hud-btn{width:32px;height:32px}
+}
+
+/* ======== ALERT TICKER ======== */
+#alertTicker{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:19;
+  display:none;align-items:center;gap:10px;background:rgba(255,59,92,.14);border:1px solid var(--red);
+  color:#ffd7de;border-radius:999px;padding:8px 16px;font-size:.78rem;font-family:'JetBrains Mono',monospace;
+  cursor:pointer;box-shadow:0 10px 26px -12px rgba(255,59,92,.6);animation:alertIn .4s ease}
+@keyframes alertIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+#alertTicker .dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);
+  animation:secretPulse 1.2s ease-in-out infinite}
+
+/* ======== ZOOM CONTROLS ======== */
+#zoomCtl{position:fixed;right:18px;bottom:18px;z-index:20;display:flex;flex-direction:column;gap:8px}
+#zoomCtl button{width:42px;height:42px;border-radius:12px;background:rgba(13,21,38,.85);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text);font-size:1.1rem;cursor:pointer;backdrop-filter:blur(4px)}
+#zoomCtl button:hover{border-color:var(--blue)}
+
+/* ======== HOVER TOOLTIP ======== */
+#tip{position:fixed;z-index:25;pointer-events:none;background:rgba(9,13,24,.94);border:1px solid var(--border);
+  border-radius:10px;padding:8px 12px;font-size:.78rem;max-width:220px;line-height:1.4;display:none;
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+#tip b{display:block;font-family:Orbitron,sans-serif;font-size:.8rem;margin-bottom:2px}
+#tip .tipmeta{color:var(--muted);font-size:.7rem;font-family:'JetBrains Mono',monospace;margin-top:4px}
+
+/* ======== ZONE MODAL ======== */
+#overlay{position:fixed;inset:0;z-index:30;background:rgba(2,4,10,.6);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;padding:20px}
+#overlay.open{display:flex}
+#zoneModal{width:100%;max-width:460px;max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,rgba(13,21,38,.97),rgba(9,14,26,.97));
+  border:1px solid var(--border);border-radius:18px;padding:0;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);
+  animation:modalPop .25s ease}
+@keyframes modalPop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.zm-head{padding:22px 24px 16px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.zm-head::before{content:'';position:absolute;inset:0;opacity:.5;background:radial-gradient(ellipse 260px 140px at 15% -20%,var(--zc,var(--blue)),transparent 65%)}
+.zm-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;
+  background:color-mix(in srgb,var(--zc,var(--blue)) 22%,var(--panel-3));border:1px solid color-mix(in srgb,var(--zc,var(--blue)) 55%,transparent);
+  box-shadow:0 0 26px -6px var(--zc,var(--blue));position:relative;z-index:1;margin-bottom:10px}
+.zm-title{font-family:Orbitron,sans-serif;font-size:1.15rem;position:relative;z-index:1}
+.zm-sub{color:var(--muted);font-size:.82rem;position:relative;z-index:1;margin-top:3px}
+.zm-status{position:absolute;top:20px;right:22px;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;
+  padding:5px 11px;border-radius:999px;z-index:1}
+.zm-body{padding:20px 24px 24px}
+.zm-desc{font-size:.88rem;color:var(--muted);line-height:1.55;margin-bottom:16px}
+.zm-progress-row{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.zm-bar{flex:1;height:9px;border-radius:6px;background:var(--panel-3);border:1px solid var(--border);overflow:hidden}
+.zm-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--zc,var(--blue)),var(--green));width:0%}
+.zm-pct{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text);white-space:nowrap}
+.zm-missions-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:8px}
+.zm-mission{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:var(--panel-2);
+  border:1px solid var(--border);margin-bottom:8px;font-size:.83rem;cursor:pointer;transition:border-color .15s ease}
+.zm-mission:hover{border-color:var(--zc,var(--blue))}
+.zm-mission .mk{width:22px;text-align:center;flex-shrink:0;font-size:1rem}
+.zm-mission-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.zm-mission-txt b{font-weight:700}
+.zm-mission-txt i{font-style:normal;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.zm-mission.done{opacity:.6;cursor:default}
+.zm-mission.done .mk{color:var(--green)}
+.zm-mission.is-locked{cursor:not-allowed;opacity:.5}
+
+/* ======== MISSION MODAL (atividade exclusiva do campus) ======== */
+#missionOverlay{position:fixed;inset:0;z-index:40;background:rgba(2,4,10,.72);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;padding:20px}
+#missionOverlay.open{display:flex}
+#missionModal{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,rgba(13,21,38,.98),rgba(9,14,26,.98));
+  border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);animation:modalPop .25s ease}
+.mm-kicker{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin-bottom:6px}
+.mm-title{font-family:Orbitron,sans-serif;font-size:1.1rem;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.mm-scenario{font-size:.86rem;color:var(--muted);line-height:1.55;margin-bottom:14px}
+.mm-clues{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.mm-clue{font-size:.8rem;line-height:1.5;color:var(--text);background:var(--panel-2);border:1px solid var(--border);
+  border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:9px 12px}
+.mm-clue.mm-locked{cursor:pointer;border-left-color:var(--border);color:var(--muted);display:flex;align-items:center;gap:9px;transition:border-color .15s ease,color .15s ease,background .15s ease}
+.mm-clue.mm-locked:hover{border-color:var(--zc,var(--blue));color:var(--text);background:var(--panel-3)}
+.mm-clue.mm-locked .mm-clue-lock{flex:0 0 auto;font-size:.72rem;opacity:.8}
+.mm-clue.mm-revealed{animation:clueReveal .32s ease}
+@keyframes clueReveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.mm-clues-hint{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.03em;color:var(--muted);margin:-6px 0 14px}
+.mm-gated{max-height:0;opacity:0;overflow:hidden;transition:max-height .35s ease,opacity .3s ease}
+.mm-gated.unlocked{max-height:900px;opacity:1}
+.mm-question{font-size:.9rem;font-weight:700;margin-bottom:12px}
+.mm-options{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.mm-opt{text-align:left;padding:11px 13px;border-radius:10px;cursor:pointer;font-family:Rajdhani,sans-serif;
+  background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:.85rem;transition:border-color .15s ease}
+.mm-opt:hover:not(:disabled){border-color:var(--zc,var(--blue))}
+.mm-opt:disabled{cursor:default}
+.mm-opt.chosen.right{border-color:var(--green);background:rgba(57,255,157,.12)}
+.mm-opt.chosen.wrong{border-color:var(--red);background:rgba(255,59,92,.12)}
+.mm-opt.correct-reveal{border-color:var(--green);background:rgba(57,255,157,.08)}
+.mm-feedback{border-radius:10px;padding:13px 15px;font-size:.83rem;line-height:1.55;margin-bottom:16px;display:none}
+.mm-feedback.show{display:block}
+.mm-feedback.right{background:rgba(57,255,157,.08);border:1px solid var(--green)}
+.mm-feedback.wrong{background:rgba(255,59,92,.08);border:1px solid var(--red)}
+.mm-reward{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--amber);margin-top:8px}
+.mm-actions{display:flex;gap:10px}
+.zm-lockmsg{background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.35);color:var(--amber);border-radius:10px;
+  padding:11px 13px;font-size:.82rem;line-height:1.5;margin-bottom:16px}
+.zm-actions{display:flex;gap:10px;margin-top:18px}
+.btn{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:.8rem;
+  border-radius:10px;padding:12px 18px;cursor:pointer;border:none;flex:1;transition:transform .15s ease,box-shadow .2s ease}
+.btn-primary{background:linear-gradient(90deg,var(--zc,var(--blue)),var(--green));color:#04121a}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px var(--zc,var(--blue))}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:0 0;border:1px solid var(--border);color:var(--muted);flex:0 0 auto}
+.btn-ghost:hover{color:var(--text);border-color:var(--blue)}
+
+/* secret popover */
+#secretPop{position:fixed;z-index:35;max-width:250px;background:rgba(9,13,24,.97);border:1px solid var(--purple);
+  border-radius:12px;padding:14px 16px;font-size:.82rem;line-height:1.5;display:none;box-shadow:0 20px 44px -18px rgba(181,55,242,.5)}
+#secretPop b{display:block;font-family:Orbitron,sans-serif;color:var(--purple);margin-bottom:4px;font-size:.85rem}
+
+/* legend */
+#legend{position:fixed;left:18px;bottom:18px;z-index:20;display:flex;gap:14px;background:rgba(9,13,24,.72);
+  border:1px solid var(--border);border-radius:12px;padding:10px 14px;backdrop-filter:blur(4px);font-size:.68rem;
+  color:var(--muted);font-family:'JetBrains Mono',monospace}
+#legend span{display:flex;align-items:center;gap:5px}
+#legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+@media(max-width:760px){#legend{display:none}}
+
+/* mobile bottom-sheet variant for modal */
+@media(max-width:640px){
+  #overlay{align-items:flex-end;padding:0}
+  #zoneModal{max-width:100%;border-radius:20px 20px 0 0;max-height:80vh}
+}
+
+/* ======== NPCs / PONTOS INTERATIVOS / PAINEIS DE INFO ======== */
+.npc{cursor:pointer}
+.npc-body{fill:#182b43;stroke:#6b8aa7;stroke-width:2}
+.npc-head{fill:#c5d5e5;stroke:#4e6680;stroke-width:2}
+.npc-badge{fill:#00e5ff;opacity:.8}
+.npc-idle{animation:npcIdle 2.8s ease-in-out infinite}
+@keyframes npcIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.npc-walk{animation:npcWalk 5s ease-in-out infinite}
+@keyframes npcWalk{0%,100%{transform:translateX(0)}50%{transform:translateX(24px)}}
+.npc-name{font:700 10px 'JetBrains Mono',monospace;fill:#b7cde3;text-anchor:middle;paint-order:stroke;stroke:#05070d;stroke-width:5}
+.world-interactive{cursor:pointer}
+.world-interactive .wi-ring{fill:none;stroke:#00e5ff;stroke-width:2;opacity:.35;animation:wiPulse 2s ease-in-out infinite}
+.world-interactive:hover .wi-core{filter:drop-shadow(0 0 9px #00e5ff)}
+@keyframes wiPulse{0%,100%{r:15;opacity:.08}50%{r:23;opacity:.35}}
+#interactionPrompt{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:10px;background:rgba(7,13,24,.9);border:1px solid rgba(0,229,255,.45);border-radius:12px;padding:10px 14px;box-shadow:0 16px 36px -18px rgba(0,229,255,.5);backdrop-filter:blur(8px);font-family:'JetBrains Mono',monospace;font-size:.72rem}
+#interactionPrompt.show{display:flex;animation:promptIn .25s ease}
+#interactionPrompt kbd{min-width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #55718e;border-bottom-width:2px;border-radius:6px;background:#15243a;color:#fff;font-weight:800}
+#interactionPrompt b{color:#e8f4ff}
+#worldInfo{position:fixed;left:18px;top:76px;z-index:18;max-width:270px;background:rgba(7,13,24,.72);border:1px solid rgba(28,43,74,.9);border-radius:14px;padding:12px 14px;backdrop-filter:blur(7px);box-shadow:0 18px 40px -24px #000}
+#worldInfo .wi-kicker{font:800 9px Orbitron,sans-serif;letter-spacing:.18em;color:#00e5ff;text-transform:uppercase}
+#worldInfo .wi-title{font:800 14px Orbitron,sans-serif;margin-top:4px}
+#worldInfo .wi-sub{font:600 11px Rajdhani,sans-serif;color:#91a7cf;margin-top:3px;line-height:1.35}
+#minimap{position:fixed;right:18px;bottom:18px;z-index:21;width:190px;height:140px;border:1px solid #263a58;border-radius:14px;background:rgba(5,10,19,.88);overflow:hidden;box-shadow:0 20px 50px -24px #000;backdrop-filter:blur(7px)}
+#minimap svg{width:100%;height:100%;display:block}
+.mm-road{stroke:#263a58;stroke-width:5;fill:none;stroke-linecap:round}
+.mm-area{fill:#10233a;stroke:#29445f;stroke-width:1}
+.mm-point{fill:#00e5ff;stroke:#07101d;stroke-width:2}
+.mm-current{fill:#ffb347;animation:mmBlink 1.5s infinite}
+.mm-objective{fill:#39ff9d}
+@keyframes mmBlink{50%{r:5;opacity:.45}}
+.minimap-title{position:absolute;left:10px;top:8px;font:800 8px 'JetBrains Mono',monospace;color:#91a7cf;letter-spacing:.1em}
+#contextPanel{position:fixed;right:18px;top:76px;z-index:24;width:290px;display:none;background:linear-gradient(180deg,rgba(13,21,38,.97),rgba(7,13,24,.97));border:1px solid #2a4461;border-radius:16px;padding:16px;box-shadow:0 24px 60px -24px #000;backdrop-filter:blur(10px)}
+#contextPanel.open{display:block;animation:contextIn .24s ease}
+#contextPanel .cp-tag{font:800 8px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#00e5ff}
+#contextPanel h3{font:800 15px Orbitron,sans-serif;margin:5px 0 6px}
+#contextPanel p{font:600 12px Rajdhani,sans-serif;color:#9bb0c9;line-height:1.45}
+#contextPanel .cp-action{margin-top:12px;width:100%;padding:9px 11px;border:1px solid #2d4b68;border-radius:9px;background:#0d1a2d;color:#e8f4ff;cursor:pointer;font:700 10px 'JetBrains Mono',monospace}
+#contextPanel .cp-action:hover{border-color:#00e5ff}
+#contextPanel .cp-close{position:absolute;right:10px;top:8px;background:none;border:0;color:#91a7cf;font-size:16px;cursor:pointer}
+@keyframes promptIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes contextIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+  #worldInfo{left:10px;top:62px;max-width:210px;padding:9px 11px}.world-interactive .wi-ring{animation:none}
+  #minimap{right:10px;bottom:76px;width:145px;height:108px}
+  #contextPanel{left:10px;right:10px;top:auto;bottom:68px;width:auto}
+  #interactionPrompt{bottom:14px;max-width:92vw;white-space:nowrap}
+}
+@media(max-width:430px){#worldInfo{max-width:180px}.hud-avatar,.hud-id,.hud-sep:first-of-type{display:none}#minimap{width:125px;height:94px}}
+
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="world">
+    <svg id="worldSvg" width="2000" height="1360" viewBox="0 0 2000 1360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+
+        <radialGradient id="skyGlowA" cx="18%" cy="8%" r="55%">
+          <stop offset="0%" stop-color="#b537f2" stop-opacity=".35"/><stop offset="100%" stop-color="#b537f2" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="skyGlowB" cx="85%" cy="10%" r="55%">
+          <stop offset="0%" stop-color="#00e5ff" stop-opacity=".3"/><stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="skyGlowC" cx="50%" cy="95%" r="60%">
+          <stop offset="0%" stop-color="#ff3bd4" stop-opacity=".22"/><stop offset="100%" stop-color="#ff3bd4" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="skyBase" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a0d1c"/><stop offset="60%" stop-color="#080b16"/><stop offset="100%" stop-color="#05060f"/>
+        </linearGradient>
+        <linearGradient id="terrainGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0d1730"/><stop offset="100%" stop-color="#060a18"/>
+        </linearGradient>
+        <linearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0a2b46"/><stop offset="50%" stop-color="#123a52"/><stop offset="100%" stop-color="#081f33"/>
+        </linearGradient>
+        <linearGradient id="parkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#123527"/><stop offset="100%" stop-color="#0a2419"/>
+        </linearGradient>
+        <linearGradient id="routeGradUnlocked" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#39ff9d"/>
+        </linearGradient>
+
+        <pattern id="winPattern" width="20" height="18" patternUnits="userSpaceOnUse">
+          <rect width="20" height="18" fill="#0c1526"/>
+          <rect x="2" y="2" width="7" height="7" fill="currentColor" opacity=".55"/>
+          <rect x="11" y="2" width="7" height="7" fill="currentColor" opacity=".25"/>
+          <rect x="2" y="10" width="7" height="6" fill="currentColor" opacity=".2"/>
+          <rect x="11" y="10" width="7" height="6" fill="currentColor" opacity=".5"/>
+        </pattern>
+
+        <g id="star">
+          <circle r="1.4" fill="#eaf2ff"/>
+        </g>
+        <!-- ============================================================
+             BIBLIOTECA DE ÍCONES — Cyber Academy Icon System
+             Símbolos reutilizáveis (line-icons, stroke=currentColor)
+             usados em zonas, missões, segredos e status do campus.
+             ============================================================ -->
+        <g id="icon-defs" style="display:none">
+          <symbol id="icon-cap" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/><path d="M22 8v6"/></symbol>
+          <symbol id="icon-warning" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.86 1.82 18a1.5 1.5 0 0 0 1.3 2.25h17.76a1.5 1.5 0 0 0 1.3-2.25L13.7 3.86a1.5 1.5 0 0 0-2.6 0Z"/></symbol>
+          <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+          <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></symbol>
+          <symbol id="icon-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/></symbol>
+          <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3c-3 4-8 8-8 13a8 8 0 0 0 16 0c0-5-5-9-8-13Z"/><path d="M12 11v4M12 17.5h.01"/></symbol>
+          <symbol id="icon-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M8 15h8"/></symbol>
+          <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 2 2.9 6.2 6.7.8-5 4.7 1.4 6.6L12 17l-6 3.3 1.4-6.6-5-4.7 6.7-.8Z"/></symbol>
+          <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+          <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 6 6L20 6"/></symbol>
+          <symbol id="icon-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5-8.5 4.5-8.5-4.5Z"/><path d="M3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9"/></symbol>
+          <symbol id="icon-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 4 3-4 3M13 15h4"/></symbol>
+          <symbol id="icon-antenna" viewBox="0 0 24 24"><path d="M12 21v-9M8 4a6 6 0 0 1 8 0M5 1.5a10 10 0 0 1 14 0"/><circle cx="12" cy="11" r="2"/></symbol>
+          <symbol id="icon-puzzle" viewBox="0 0 24 24"><path d="M9 3h4v2.2a1.8 1.8 0 0 0 3.4 0V3H20v4.4a1.8 1.8 0 0 1 0 3.2V15h-4.4a1.8 1.8 0 0 0 0 3.4H20V21H9v-4.4a1.8 1.8 0 0 0-3.2 0V21H3V9h4.4a1.8 1.8 0 0 0-1.4-3.2H3V3h6Z"/></symbol>
+          <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4Z"/><circle cx="12" cy="13.5" r="3.4"/></symbol>
+          <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="m7 16 4-5 3 3 5-7"/></symbol>
+          <symbol id="icon-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+          <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V6M8 10l4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+          <symbol id="icon-cipher" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><path d="M12 14v2"/></symbol>
+          <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor" stroke="none"/></symbol>
+          <symbol id="icon-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 9h18M12 9v12"/><path d="M12 9C9 9 8 6.5 9.5 5S12 6 12 9ZM12 9c3 0 4-2.5 2.5-4S12 6 12 9Z"/></symbol>
+          <symbol id="icon-satellite" viewBox="0 0 24 24"><path d="m14 7 3 3-6.5 6.5-3-3Z"/><path d="m17 4 3 3M4 17l3 3M8.5 12.5 6 15M11 16l-2 2"/></symbol>
+          <symbol id="icon-disk" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4Z"/><rect x="7" y="4" width="7" height="6"/><rect x="6" y="14" width="12" height="6"/></symbol>
+          <symbol id="icon-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></symbol>
+          <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+          <symbol id="icon-here" viewBox="0 0 24 24"><path d="M12 3v13M6 11l6 6 6-6"/></symbol>
+        </g>
+
+      </defs>
+
+      <!-- ============ CEU / FUNDO ============ -->
+      <rect x="0" y="0" width="2000" height="1360" fill="url(#skyBase)"/>
+      <rect x="0" y="0" width="2000" height="1360" fill="url(#skyGlowA)"/>
+      <rect x="0" y="0" width="2000" height="1360" fill="url(#skyGlowB)"/>
+      <rect x="0" y="0" width="2000" height="1360" fill="url(#skyGlowC)"/>
+      <g id="starsLayer" opacity=".8"></g>
+
+      <g id="skylineLayer" opacity=".65">
+        <rect x="30"  y="150" width="34" height="230" fill="#12203c"/>
+        <rect x="80"  y="90"  width="26" height="290" fill="#1a1030"/>
+        <rect x="120" y="180" width="46" height="200" fill="#0d2a2e"/>
+        <rect x="1840" y="130" width="40" height="250" fill="#2a1030"/>
+        <rect x="1900" y="80"  width="30" height="300" fill="#0f1c34"/>
+        <rect x="1780" y="200" width="50" height="180" fill="#12203c"/>
+        <circle cx="63" cy="150" r="3" fill="#00e5ff"/>
+        <circle cx="93" cy="90" r="3" fill="#b537f2"/>
+        <circle cx="1860" cy="130" r="3" fill="#ff3bd4"/>
+      </g>
+      <line x1="0" y1="382" x2="2000" y2="382" stroke="#16233f" stroke-width="1" opacity=".6"/>
+
+      <!-- ============ TERRENO ============ -->
+      <rect class="ground" x="0" y="380" width="2000" height="980" fill="url(#terrainGrad)" rx="0"/>
+      <g stroke="#16294a" stroke-width="1" opacity=".35">
+        <path d="M0 460H2000M0 560H2000M0 660H2000M0 760H2000M0 860H2000M0 960H2000M0 1060H2000M0 1160H2000M0 1260H2000"/>
+        <path d="M120 380V1360M320 380V1360M520 380V1360M720 380V1360M920 380V1360M1120 380V1360M1320 380V1360M1520 380V1360M1720 380V1360M1920 380V1360"/>
+      </g>
+
+      <path d="M0 900 Q260 840 520 900 T1040 880 T1560 920 T2000 890 V1060 Q1700 1010 1420 1060 T900 1030 T380 1080 T0 1040 Z" fill="url(#waterGrad)"/>
+      <g opacity=".45">
+        <path d="M60 940 Q300 900 540 945" stroke="#00e5ff" stroke-width="2" fill="none"/>
+        <path d="M700 930 Q900 895 1120 935" stroke="#b537f2" stroke-width="2" fill="none"/>
+        <path d="M1300 960 Q1550 915 1820 955" stroke="#ff3bd4" stroke-width="2" fill="none"/>
+      </g>
+      <g transform="translate(900 860)">
+        <rect x="-40" y="0" width="80" height="140" fill="#101d33" stroke="#3a5578" stroke-width="2"/>
+        <rect x="-46" y="-6" width="92" height="10" rx="4" fill="#1c3552" stroke="#4a6c93" stroke-width="1.5"/>
+        <rect x="-46" y="140" width="92" height="10" rx="4" fill="#1c3552" stroke="#4a6c93" stroke-width="1.5"/>
+        <circle cx="-40" cy="0" r="4" fill="#00e5ff"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>
+        <circle cx="40" cy="0" r="4" fill="#00e5ff"><animate attributeName="opacity" values=".3;1;.3" dur="2s" repeatCount="indefinite"/></circle>
+        <circle cx="-40" cy="140" r="4" fill="#39ff9d"><animate attributeName="opacity" values="1;.3;1" dur="2.3s" repeatCount="indefinite"/></circle>
+        <circle cx="40" cy="140" r="4" fill="#39ff9d"><animate attributeName="opacity" values=".3;1;.3" dur="2.3s" repeatCount="indefinite"/></circle>
+      </g>
+
+      <path d="M60 430 H480 Q540 430 540 490 V620 Q540 670 480 670 H60 Z" fill="url(#parkGrad)"/>
+      <path d="M1300 420 H1860 V680 H1360 Q1300 680 1300 620 V480 Q1300 420 1300 420 Z" fill="url(#parkGrad)"/>
+      <path d="M70 1080 H520 V1280 H70 Z" fill="url(#parkGrad)"/>
+
+      <!-- ============ ESTRADAS ============ -->
+      <g id="roadsLayer">
+        <path d="M60 780 H1940" stroke="#101c31" stroke-width="60" stroke-linecap="round"/>
+        <path d="M980 400 V1300" stroke="#101c31" stroke-width="60" stroke-linecap="round"/>
+        <path d="M230 1160 Q400 1050 590 980 T940 1080 T1160 760 T1420 540 T1560 880" stroke="#0e1a2d" stroke-width="46" fill="none" stroke-linecap="round"/>
+        <path d="M60 780 H1940" stroke="#274a6e" stroke-width="2" stroke-dasharray="14 16" opacity=".7"/>
+        <path d="M980 400 V1300" stroke="#274a6e" stroke-width="2" stroke-dasharray="14 16" opacity=".7"/>
+        <path d="M230 1160 Q400 1050 590 980 T940 1080 T1160 760 T1420 540 T1560 880" stroke="#00e5ff" stroke-width="2" stroke-dasharray="3 15" fill="none" opacity=".55">
+          <animate attributeName="stroke-dashoffset" values="0;-180" dur="3.5s" repeatCount="indefinite"/>
+        </path>
+        <g transform="translate(950 760)" opacity=".7">
+          <rect x="0" y="0" width="60" height="8" fill="#9fb4d0"/><rect x="0" y="14" width="60" height="8" fill="#9fb4d0"/>
+          <rect x="0" y="28" width="60" height="8" fill="#9fb4d0"/><rect x="0" y="42" width="60" height="8" fill="#9fb4d0"/>
+        </g>
+      </g>
+
+      <!-- ============ MONOTRILHO ============ -->
+      <path id="monorailPath" d="M120 500 Q600 420 1000 500 T1880 470" fill="none" stroke="#1c2c48" stroke-width="7" stroke-linecap="round"/>
+      <path d="M120 500 Q600 420 1000 500 T1880 470" fill="none" stroke="#ffd23f" stroke-width="1.4" stroke-dasharray="2 10" opacity=".6"/>
+      <g id="monorailCar">
+        <rect x="-26" y="-9" width="52" height="18" rx="7" fill="#182a44" stroke="#ffd23f" stroke-width="1.6"/>
+        <rect x="-19" y="-5" width="12" height="10" rx="2" fill="#ffd23f" opacity=".65"/>
+        <rect x="-2" y="-5" width="12" height="10" rx="2" fill="#ffd23f" opacity=".4"/>
+        <rect x="15" y="-5" width="7" height="10" rx="2" fill="#ffd23f" opacity=".25"/>
+        <animateMotion dur="14s" repeatCount="indefinite" rotate="auto" path="M120 500 Q600 420 1000 500 T1880 470"/>
+      </g>
+
+      <!-- ============ ROTAS DO JOGO (ligacoes entre zonas) ============ -->
+      <g id="routesLayer"></g>
+      <g id="signalsLayer"></g>
+
+      <!-- ============ PREDIOS — 8 zonas coloridas ============ -->
+      <g id="buildingsLayer"></g>
+
+      <!-- ============ AMBIENTE (arvores, bancos, postes) ============ -->
+      <g id="envLayer"></g>
+
+      <!-- ============ SEGREDOS DO CAMPUS ============ -->
+      <g id="secretsLayer"></g>
+
+      <!-- ============ NPCs / PONTOS INTERATIVOS ============ -->
+      <g id="npcLayer">
+        <g class="npc npc-idle" data-npc="Lia — Analista SOC" data-lines="O SIEM está bipando desde cedo hoje. Se você reparar bem nos horários dos eventos, alguma coisa não bate.|Aqui no SOC a gente sempre confirma antes de agir. Susto sem confirmação só atrapalha a investigação." transform="translate(1290 1090)"><circle class="npc-head" cx="0" cy="0" r="10"/><rect class="npc-body" x="-10" y="12" width="20" height="28" rx="6"/><circle class="npc-badge" cx="0" cy="23" r="3"/><text class="npc-name" y="56">LIA • SOC</text></g>
+        <g class="npc npc-walk" data-npc="Ravi — Tecnico de Infraestrutura" data-lines="Cuidado com pendrive sem identificação por aí. Já vi gente boa cair nessa.|O firewall andou mudando de comportamento sem eu autorizar nada. Vou dar uma olhada nos logs mais tarde." transform="translate(350 1150)"><circle class="npc-head" cx="0" cy="0" r="10"/><rect class="npc-body" x="-10" y="12" width="20" height="28" rx="6"/><circle class="npc-badge" cx="0" cy="23" r="3"/><text class="npc-name" y="56">RAVI • INFRA</text></g>
+        <g class="npc npc-idle" data-npc="Maya — Bibliotecaria Digital" data-lines="Se precisar entender melhor um conceito antes de encarar uma investigação, os arquivos daqui estão sempre abertos.|Reparei um crachá sendo usado duas vezes seguidas em portas bem distantes uma da outra. Estranho, né?" transform="translate(1400 600)"><circle class="npc-head" cx="0" cy="0" r="10"/><rect class="npc-body" x="-10" y="12" width="20" height="28" rx="6"/><circle class="npc-badge" cx="0" cy="23" r="3"/><text class="npc-name" y="56">MAYA • BIBLIOTECA</text></g>
+        <g class="npc npc-idle" data-npc="Kai — Recepção do Centro de Treinamento" data-lines="Bem-vindo ao campus! Qualquer objeto estranho que encontrar, é só trazer até aqui — a gente cuida.|Um estagiário perguntou sobre o crachá dele hoje cedo. Parecia preocupado." transform="translate(250 745)"><circle class="npc-head" cx="0" cy="0" r="10"/><rect class="npc-body" x="-10" y="12" width="20" height="28" rx="6"/><circle class="npc-badge" cx="0" cy="23" r="3"/><text class="npc-name" y="56">KAI • RECEPÇÃO</text></g>
+        <g class="npc npc-walk" data-npc="Sofia — Auditora de Firewall" data-lines="Ando revisando as regras da Infraestrutura de Proteção. Uma mudança recente não tem ticket nenhum registrado.|Confiar numa porta só porque o número dela parece 'normal' é como confiar num remetente só pelo nome." transform="translate(770 660)"><circle class="npc-head" cx="0" cy="0" r="10"/><rect class="npc-body" x="-10" y="12" width="20" height="28" rx="6"/><circle class="npc-badge" cx="0" cy="23" r="3"/><text class="npc-name" y="56">SOFIA • FIREWALL</text></g>
+        <g class="npc npc-idle" data-npc="Théo — Coordenador do Cyber Command" data-lines="Aqui no Comando, a regra é sempre a mesma: confirmar os fatos antes de qualquer resposta pública.|As simulações finais juntam tudo que você viu pelo campus. Preste atenção nos detalhes ao longo do caminho." transform="translate(960 480)"><circle class="npc-head" cx="0" cy="0" r="10"/><rect class="npc-body" x="-10" y="12" width="20" height="28" rx="6"/><circle class="npc-badge" cx="0" cy="23" r="3"/><text class="npc-name" y="56">THÉO • COMANDO</text></g>
+      </g>
+      <g id="interactiveLayer">
+        <g class="world-interactive" data-title="Terminal abandonado" data-type="terminal" data-desc="Um terminal ainda esta ligado. Ha uma sessao aberta e um arquivo recem-criado."><circle class="wi-ring" cx="600" cy="700" r="15"/><rect class="wi-core" x="584" y="684" width="32" height="24" rx="3" fill="#0c5264" stroke="#00e5ff" stroke-width="2"/><rect x="590" y="713" width="20" height="4" rx="2" fill="#52758a"/></g>
+        <g class="world-interactive" data-title="Porta de acesso restrito" data-type="restricted" data-desc="Acesso negado. Um sinal de atividade foi detectado do outro lado — talvez exista uma passagem por perto, para quem ja reuniu pistas suficientes pelo campus."><circle class="wi-ring" cx="1080" cy="700" r="15"/><rect class="wi-core" x="1068" y="676" width="24" height="38" rx="4" fill="#391827" stroke="#ff3b5c" stroke-width="2"/><circle cx="1085" cy="696" r="3" fill="#ff3b5c"/></g>
+        <g class="world-interactive" data-title="Caixa de evidencias" data-type="evidence" data-desc="Uma pequena caixa lacrada. O identificador nao pertence ao inventario oficial do campus."><circle class="wi-ring" cx="1500" cy="1080" r="15"/><rect class="wi-core" x="1482" y="1064" width="36" height="30" rx="3" fill="#3b2e1b" stroke="#ffb347" stroke-width="2"/><path d="M1486 1074h28M1492 1064v30" stroke="#ffb347" stroke-width="2"/></g>
+        <g class="world-interactive" data-title="Antena de transmissao" data-type="signal" data-desc="Uma transmissao curta esta sendo emitida. O padrao parece codificado."><circle class="wi-ring" cx="1650" cy="750" r="15"/><path class="wi-core" d="M1650 782V740M1634 782H1666M1638 740 Q1650 726 1662 740M1642 730 Q1650 720 1658 730" fill="none" stroke="#39ff9d" stroke-width="3"/></g>
+        <g class="world-interactive" data-title="Caixa de ferramentas esquecida" data-type="evidence" data-desc="Uma caixa aberta com cabos e um pendrive sem etiqueta, largada perto da recepcao." data-msg="Você registra a caixa e recomenda que ninguém conecte o pendrive antes de passar pelo suporte."><circle class="wi-ring" cx="140" cy="750" r="15"/><rect class="wi-core" x="122" y="734" width="36" height="30" rx="3" fill="#3b2e1b" stroke="#ffb347" stroke-width="2"/><path d="M126 744h28M132 734v30" stroke="#ffb347" stroke-width="2"/></g>
+        <g class="world-interactive" data-title="Estacao de monitoramento portatil" data-type="terminal" data-desc="Uma tela portatil mostra um grafico de trafego de rede com um pico destacado em vermelho." data-msg="Você anota o horário do pico suspeito para cruzar com os registros do SOC mais tarde."><circle class="wi-ring" cx="790" cy="790" r="15"/><rect class="wi-core" x="774" y="774" width="32" height="24" rx="3" fill="#0c5264" stroke="#00e5ff" stroke-width="2"/><rect x="780" y="803" width="20" height="4" rx="2" fill="#52758a"/></g>
+        <g class="world-interactive" data-title="Painel de status experimental" data-type="signal" data-desc="Luzes piscando em um padrao irregular perto do Cyber Command — parece um teste, mas ninguem confirmou." data-msg="Você registra o padrão de luzes; talvez alguém no Cyber Command saiba explicar o que é."><circle class="wi-ring" cx="900" cy="560" r="15"/><path class="wi-core" d="M900 592V550M884 592H916M888 550 Q900 536 912 550M892 540 Q900 530 908 540" fill="none" stroke="#39ff9d" stroke-width="3"/></g>
+      </g>
+
+      <!-- ============ DRONES / SINAIS AEREOS ============ -->
+      <g id="dronesLayer"></g>
+
+      <!-- ============ PERSONAGEM CONTROLAVEL ============ -->
+      <g id="playerLayer"></g>
+
+      <rect x="0" y="0" width="2000" height="1360" fill="url(#vignette)" pointer-events="none"/>
+      <radialGradient id="vignette" cx="50%" cy="46%" r="72%">
+        <stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".38"/>
+      </radialGradient>
+
+    </svg>
+  </div>
+</div>
+
+<header id="hud">
+  <div class="hud-avatar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1-3.6 4-5.6 7.5-5.6s6.5 2 7.5 5.6"/></svg></div>
+  <div class="hud-id">
+    <div class="hud-name">Ariel</div>
+    <div class="hud-rank" id="hudRank">Recruta Digital</div>
+  </div>
+  <div class="hud-sep"></div>
+  <div class="hud-stat">
+    <div class="lbl"><span id="hudLevel">NÍVEL 1</span><span id="xpTxt">0/1000 XP</span></div>
+    <div class="hud-xpbar"><i id="xpFill"></i></div>
+  </div>
+  <div class="hud-sep"></div>
+  <div class="hud-coins"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 15.5c0 1 1 1.8 2.5 1.8s2.5-.7 2.5-1.7c0-2.6-5-1.2-5-3.8 0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7M12 7v1.3M12 15.7V17"/></svg> <span id="hudCoins">0</span></div>
+  <div class="hud-missions">Missões do Campus: <b id="missionCount">0/0</b> · Segredos: <b id="secretCount">0/0</b></div>
+  <div class="hud-spacer"></div>
+  <button class="hud-btn" id="hudHomeBtn" title="Voltar ao Hub"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg></button>
+  <button class="hud-btn" id="hudInitialBtn" title="Voltar para tela inicial"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 19l-7-7 7-7"/><path d="M3 12h18"/></svg></button>
+  <button class="hud-btn" title="Perfil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1-3.6 4-5.6 7.5-5.6s6.5 2 7.5 5.6"/></svg></button>
+  <button class="hud-btn" title="Inventário"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
+  <button class="hud-btn" title="Conquistas"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a3 3 0 0 0 3 5M16 5h3a3 3 0 0 1-3 5"/><path d="M12 13v3M9 20h6M10 17h4v3h-4z"/></svg></button>
+</header>
+
+
+<div id="alertTicker"><span class="dot"></span><span id="alertTxt"></span></div>
+
+
+<div id="zoomCtl">
+  <button id="zoomIn" title="Zoom +">＋</button>
+  <button id="zoomOut" title="Zoom −">－</button>
+  <button id="zoomCenter" title="Centralizar jogador"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+</div>
+
+<div id="dpad" aria-hidden="true">
+  <button class="dpad-up" data-key="arrowup" title="Mover para cima">▲</button>
+  <button class="dpad-left" data-key="arrowleft" title="Mover para a esquerda">◀</button>
+  <button class="dpad-interact" id="dpadInteract" title="Interagir">E</button>
+  <button class="dpad-right" data-key="arrowright" title="Mover para a direita">▶</button>
+  <button class="dpad-down" data-key="arrowdown" title="Mover para baixo">▼</button>
+</div>
+
+
+<div id="legend">
+  <span><i style="background:var(--green)"></i>Concluído</span>
+  <span><i style="background:#00e5ff"></i>Disponível</span>
+  <span><i style="background:var(--muted)"></i>Bloqueado</span>
+  <span><i style="background:var(--amber)"></i>Você está aqui</span>
+</div>
+
+
+<div id="worldInfo"><div class="wi-kicker">CAMPUS • EXPLORAÇÃO</div><div class="wi-title">Cidade Cyber Academy</div><div class="wi-sub">Use as setas/WASD (ou o D-pad) para caminhar. Pressione E perto de uma zona para abri-la.</div></div>
+
+<div id="minimap"><div class="minimap-title">MINIMAPA • CAMPUS</div><svg viewBox="0 0 2000 1360" aria-label="Minimapa"><path class="mm-road" d="M60 780H1940M980 400V1300M230 1160Q400 1050 590 980T940 1080T1160 760T1420 540T1560 880"/><rect class="mm-area" x="110" y="520" width="300" height="190"/><rect class="mm-area" x="470" y="840" width="280" height="230"/><rect class="mm-area" x="800" y="600" width="260" height="210"/><rect class="mm-area" x="480" y="440" width="230" height="180"/><rect class="mm-area" x="1080" y="760" width="420" height="290"/><rect class="mm-area" x="1560" y="900" width="300" height="220"/><rect class="mm-area" x="1520" y="520" width="260" height="190"/><rect class="mm-area" x="1000" y="420" width="340" height="230"/><circle class="mm-point" id="mmCurrent" cx="0" cy="0" r="5"/></svg></div>
+
+<div id="interactionPrompt"><kbd>E</kbd><span><b id="promptTitle">Interagir</b> · explorar ponto de interesse</span></div>
+<div id="contextPanel"><button class="cp-close" id="cpClose">×</button><div class="cp-tag" id="cpTag">PONTO DE INTERESSE</div><h3 id="cpTitle"></h3><p id="cpDesc"></p><button class="cp-action" id="cpAction">Investigar</button></div>
+
+<div id="tip"></div>
+<div id="secretPop"></div>
+
+
+<div id="overlay">
+  <div id="zoneModal">
+    <div class="zm-head">
+      <span class="zm-status" id="zmStatus"></span>
+      <div class="zm-icon" id="zmIcon"></div>
+      <div class="zm-title" id="zmTitle"></div>
+      <div class="zm-sub" id="zmSub"></div>
+    </div>
+    <div class="zm-body">
+      <div class="zm-lockmsg" id="zmLockMsg" style="display:none"></div>
+      <div class="zm-incident" id="zmIncident" style="display:none">
+        <div class="zm-incident-kicker" id="zmIncidentKicker"></div>
+        <div class="zm-incident-title" id="zmIncidentTitle"></div>
+        <p class="zm-incident-brief" id="zmIncidentBrief"></p>
+      </div>
+      <p class="zm-desc" id="zmDesc"></p>
+      <div class="zm-progress-row">
+        <div class="zm-bar"><i id="zmBarFill"></i></div>
+        <div class="zm-pct" id="zmPct">0%</div>
+      </div>
+      <div class="zm-missions-label">Pistas para investigar</div>
+      <div id="zmMissions"></div>
+      <div class="zm-actions">
+        <button class="btn btn-ghost" id="zmCloseBtn">Fechar</button>
+        <button class="btn btn-primary" id="zmEnterBtn">Investigar Incidente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL DE MISSÃO — atividade exclusiva do Mapa de Campus -->
+<div id="missionOverlay">
+  <div id="missionModal">
+    <div class="mm-kicker" id="mmKicker">MISSÃO DO CAMPUS</div>
+    <div class="mm-title"><span id="mmIcon"></span><span id="mmTitleTxt"></span></div>
+    <p class="mm-scenario" id="mmScenario"></p>
+    <div class="mm-clues" id="mmClues"></div>
+    <div class="mm-clues-hint" id="mmCluesHint"></div>
+    <div class="mm-gated" id="mmGated">
+      <div class="mm-question" id="mmQuestion"></div>
+      <div class="mm-options" id="mmOptions"></div>
+    </div>
+    <div class="mm-feedback" id="mmFeedback">
+      <div id="mmFeedbackText"></div>
+      <div class="mm-reward" id="mmRewardText"></div>
+    </div>
+    <div class="mm-actions">
+      <button class="btn btn-ghost" id="mmCloseBtn">Fechar</button>
+      <button class="btn btn-primary" id="mmNextBtn" style="display:none">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function(){
+"use strict";
+
+
+/* ===================================================================
+   DADOS DAS ZONAS — cada zona e um distrito colorido da cidade
+   (visual novo). O id, cor, missoes e status de progresso sao os
+   mesmos do Mapa do Campus original; apenas o desenho mudou.
+   status inicial: locked | available | current | done
+   =================================================================== */
+var ZONES = [
+  {id:"fundamentos", name:"Zona 01 — Fundamentos", icon:"cap", color:"#39ff9d", status:"available",
+   sub:"Centro de Treinamento",
+   desc:"Onde toda jornada pelo campus comeca. Pequenos enigmas e um objeto perdido testam sua atencao aos detalhes.",
+   incident:{title:"Objeto sem identificacao no Centro de Treinamento", brief:"Um pendrive foi encontrado caido perto dos armarios e um cofre com bilhetes soltos apareceu na sala ao lado. Ninguem sabe explicar os dois casos."},
+   bx:110, by:520, bw:300, bh:190, roofStyle:"flat", towers:1, label:"CENTRO DE TREINAMENTO", bsub:"ZONA 01 · FUNDAMENTOS"},
+
+  {id:"ameacas", name:"Zona 02 — Ameacas Digitais", icon:"warning", color:"#ffb347", status:"current",
+   sub:"Distrito do Phishing",
+   desc:"Regiao mais perigosa da cidade: um invasor deixou rastros por aqui, e os alertas nao param de chegar.",
+   incident:{title:"Rastros de phishing no Distrito", brief:"Os alertas nao param de chegar no Distrito do Phishing. Um invasor deixou pistas pelo bairro — descubra o que ele estava tentando esconder."},
+   bx:470, by:840, bw:280, bh:230, roofStyle:"antenna", towers:2, label:"DISTRITO DO PHISHING", bsub:"ZONA 02 · AMEACAS DIGITAIS"},
+
+  {id:"defesa", name:"Zona 03 — Defesa Digital", icon:"shield", color:"#00e5ff", status:"locked",
+   sub:"Infraestrutura de Protecao",
+   desc:"Grande infraestrutura tecnologica: trafego de rede sob suspeita e um firewall que nao devia ter sido tocado.",
+   incident:{title:"Firewall alterado sem autorizacao", brief:"Uma regra do firewall mudou sem nenhum ticket registrado, e o trafego de rede esta sob suspeita. Investigue antes que o problema se espalhe."},
+   bx:800, by:600, bw:260, bh:210, roofStyle:"dome", towers:1, label:"INFRAESTRUTURA DE PROTECAO", bsub:"ZONA 03 · DEFESA DIGITAL"},
+
+  {id:"investigacao", name:"Zona 06 — Investigacao Digital", icon:"search", color:"#ff8a3d", status:"locked",
+   sub:"Cidade Investigativa",
+   desc:"Pericia digital de verdade: reconstrua linhas do tempo e analise dispositivos abandonados pela cidade.",
+   incident:{title:"Dispositivos abandonados na Cidade Investigativa", brief:"Equipamentos foram deixados para tras e as linhas do tempo dos eventos nao batem. Reconstrua o que aconteceu, peca por peca."},
+   bx:480, by:440, bw:230, bh:180, roofStyle:"flat", towers:1, label:"CIDADE INVESTIGATIVA", bsub:"ZONA 06 · INVESTIGACAO"},
+
+  {id:"soc", name:"Zona 04 — SOC", icon:"building", color:"#b537f2", status:"locked",
+   sub:"Security Operations Center · Cidade Central",
+   desc:"O coracao da Cyber Academy. Console do SIEM ligado e um incidente real esperando ser escalonado.",
+   incident:{title:"Incidente real escalando no SOC", brief:"O console do SIEM esta soando alarmes desde cedo. Um incidente precisa ser escalonado antes que vire uma crise maior."},
+   bx:1080, by:760, bw:420, bh:290, roofStyle:"spire", towers:3, label:"SECURITY OPERATIONS CENTER", bsub:"ZONA 04 · SOC (CENTRAL)"},
+
+  {id:"incidentes", name:"Zona 05 — Incidentes", icon:"alert", color:"#ff3b5c", status:"locked",
+   sub:"Situacoes Praticas",
+   desc:"Missoes de campo sob pressao: contencao de ransomware e um vazamento de dados em andamento agora.",
+   incident:{title:"Ransomware em contencao", brief:"Um vazamento de dados esta em andamento agora mesmo. As missoes de campo aqui sao sob pressao real — cada minuto conta."},
+   bx:1560, by:900, bw:300, bh:220, roofStyle:"antenna", towers:2, label:"CENTRO DE RESPOSTA A INCIDENTES", bsub:"ZONA 05 · INCIDENTES"},
+
+  {id:"ctf", name:"Zona 07 — Desafios / CTF", icon:"flask", color:"#ffd23f", status:"locked",
+   sub:"Laboratorio Secreto",
+   desc:"Cifras, codigos escondidos e fragmentos espalhados pelo laboratorio — so para quem gosta de quebra-cabeca.",
+   incident:{title:"Fragmentos espalhados pelo Laboratorio Secreto", brief:"Cifras e codigos escondidos foram deixados propositalmente pelo laboratorio. So quem gosta de quebra-cabeca vai reunir todos os fragmentos."},
+   bx:1520, by:520, bw:260, bh:190, roofStyle:"dome", towers:1, label:"LABORATORIO SECRETO", bsub:"ZONA 07 · DESAFIOS/CTF"},
+
+  {id:"comando", name:"Zona Final — Cyber Command", icon:"star", color:"#ff3bd4", status:"locked",
+   sub:"Instalacao Futurista · Nivel Maximo",
+   desc:"A instalacao final do campus. Uma crise simulada em tempo real e um ultimo misterio para encerrar o mapa.",
+   incident:{title:"Crise simulada no Cyber Command", brief:"A instalacao final do campus esta rodando uma crise simulada em tempo real. Um ultimo misterio espera para ser resolvido antes de encerrar o mapa."},
+   bx:1000, by:420, bw:340, bh:230, roofStyle:"spire", towers:3, label:"INSTALACAO CYBER COMMAND", bsub:"ZONA FINAL · CYBER COMMAND"}
+];
+ZONES.forEach(function(z){ z.x = z.bx + z.bw/2; z.y = z.by + z.bh/2; });
+
+var ROUTES = [
+  ["fundamentos","ameacas"], ["ameacas","defesa"], ["fundamentos","investigacao"],
+  ["investigacao","soc"], ["defesa","soc"], ["soc","incidentes"], ["soc","ctf"],
+  ["ctf","comando"], ["soc","comando"]
+];
+
+var SECRETS = [
+  {id:"sec1", x:430,y:1230,icon:"gift",label:"Recompensa Oculta",text:"Um pacote de Cyber Coins esperando para ser coletado.",reward:{coins:50,xp:0}},
+  {id:"sec2", x:700,y:1200,icon:"satellite",label:"Sinal Desconhecido",text:"Um sinal fraco foi captado nesta regiao. Vale a pena investigar.",reward:{coins:30,xp:10}},
+  {id:"sec3", x:1930,y:980,icon:"disk",label:"Arquivo Perdido",text:"Fragmentos de um log corrompido, sem relacao com nenhum modulo — so curiosidade do campus.",reward:{coins:40,xp:10}},
+  {id:"sec4", x:430,y:480,icon:"lock",label:"Cofre Digital Esquecido",text:"Um pequeno cofre digital sem identificacao, escondido na passagem entre o Centro de Treinamento e a Cidade Investigativa.",reward:{coins:45,xp:15}},
+  {id:"sec5", x:1530,y:950,icon:"chart",label:"Painel de Dados Abandonado",text:"Um painel com metricas antigas ainda ligado, no corredor entre o SOC e o Centro de Incidentes.",reward:{coins:35,xp:15}},
+  {id:"sec6", x:1420,y:500,icon:"flask",label:"Amostra Nao Catalogada",text:"Um frasco de amostra sem etiqueta, esquecido no caminho entre o Laboratorio Secreto e o Cyber Command.",reward:{coins:40,xp:15}},
+
+  /* --- novos locais secretos (item 3: segredos/locais novos) ---
+     posicionados em corredores e cantos ainda vazios do mapa,
+     fora das areas ocupadas pelos predios e pelos segredos ja
+     existentes (sec1-sec6) */
+  {id:"sec7", x:755,y:520,icon:"terminal",label:"Estacao de Diagnostico Isolada",text:"Um terminal portatil, deixado ligado no corredor entre a Cidade Investigativa e a Infraestrutura de Protecao.",reward:{coins:35,xp:10}},
+  {id:"sec8", x:1430,y:460,icon:"antenna",label:"Ponto de Extracao Abandonado",text:"Equipamento de campo largado entre o Cyber Command e o Laboratorio Secreto, sem registro de retirada.",reward:{coins:40,xp:10}},
+  {id:"sec9", x:170,y:1140,icon:"box",label:"Conteiner Sem Identificacao",text:"Um conteiner pequeno, sem etiqueta, esquecido na area aberta ao sul do Centro de Treinamento.",reward:{coins:30,xp:10}},
+  {id:"sec10", x:1900,y:1200,icon:"monitor",label:"Estacao de Vigia Desligada",text:"Uma estacao de monitoramento fora do ar, no extremo sudeste do campus, perto do Centro de Resposta a Incidentes.",reward:{coins:45,xp:15}},
+  {id:"sec11", x:80,y:900,icon:"cipher",label:"Terminal Enferrujado",text:"Um terminal antigo, quase esquecido na borda oeste do campus. A tela ainda pisca um cursor.",reward:{coins:35,xp:10}},
+
+  /* --- cofre oculto: area secreta de verdade, so revelada apos o
+     jogador encontrar outros segredos pelo campus (desbloqueio de
+     local, nao apenas coleta). Fica perto da "Porta de acesso
+     restrito" do interactiveLayer, fechando o fio narrativo do
+     cracha clonado mencionado por Kai, Maya, Ravi e Sofia. */
+  {id:"sec-vault", x:1120,y:690, icon:"shield", vault:true, unlockAfter:5,
+   label:"Cofre Oculto do Cyber Command",
+   text:"O caso do cracha clonado finalmente faz sentido: os relatos de Kai, Maya, Ravi e Sofia se encaixam. Dentro do cofre, um relatorio completo do incidente.",
+   lockedText:"Uma passagem reforcada, ainda fechada. Talvez reunir mais pistas pelo campus revele um jeito de abri-la.",
+   reward:{coins:120,xp:60}}
+];
+
+var CAMPUS_MISSIONS = [
+  {id:"m-fund-1", zoneId:"fundamentos", type:"puzzle", icon:"lock",
+   title:"Cofre do Centro de Treinamento",
+   scenario:"Um instrutor trancou um cofre com material de boas-vindas e deixou três bilhetes escondidos pela sala com pedaços do código de acesso.",
+   clues:["Bilhete 1: \"O primeiro número é o total de letras da palavra CAMPUS.\"","Bilhete 2: \"O segundo é a quantidade de zonas ligadas diretamente ao SOC.\"","Bilhete 3: \"O terceiro é o ano de fundação do campus, só os dois últimos dígitos: 26.\""],
+   question:"Juntando as pistas, qual é o código do cofre?",
+   options:[{id:"a",text:"6-4-26"},{id:"b",text:"7-3-25"},{id:"c",text:"6-3-26"},{id:"d",text:"5-4-24"}],
+   correctId:"a",
+   explain:"CAMPUS tem 6 letras, o SOC se conecta a 4 zonas no mapa (investigação, defesa, incidentes e CTF) e o campus foi fundado em '26 — código 6-4-26.",
+   reward:{coins:30,xp:15}},
+
+  {id:"m-fund-2", zoneId:"fundamentos", type:"object", icon:"box",
+   title:"Pendrive Esquecido",
+   scenario:"Você encontra um pendrive sem etiqueta caído perto dos armários do Centro de Treinamento. Ninguém no local sabe de quem é.",
+   clues:["O pendrive está com a tampa quebrada.","Não há nenhum crachá ou identificação por perto.","O balcão de suporte fica a menos de 20 metros dali."],
+   question:"Qual é a atitude mais segura a tomar agora?",
+   options:[{id:"a",text:"Conectar no seu notebook para ver o que tem dentro"},{id:"b",text:"Levar até o balcão de suporte sem conectar em nenhum dispositivo"},{id:"c",text:"Deixar onde estava e seguir em frente"},{id:"d",text:"Conectar em um computador público da sala"}],
+   correctId:"b",
+   explain:"Pendrives desconhecidos podem conter malware que se instala sozinho ao serem conectados. O procedimento seguro é entregá-lo à equipe responsável sem plugá-lo em nada.",
+   reward:{coins:25,xp:15}},
+
+  {id:"m-amea-1", zoneId:"ameacas", type:"investigation", icon:"search",
+   title:"Rastro do Invasor",
+   scenario:"Uma conta de e-mail do campus foi usada para enviar mensagens estranhas. Você reúne evidências para descobrir quem realmente enviou.",
+   clues:["Evidência 1: o remetente aparece como enviado às 3h da manhã, fora do expediente de qualquer um dos suspeitos.","Evidência 2: o endereço de IP de origem fica em outro país, diferente do IP normal da conta.","Evidência 3: o suspeito B estava de férias e sem acesso a qualquer computador do campus nesse período."],
+   question:"Com base nas evidências, o que mais indica que a conta foi comprometida por um invasor externo?",
+   options:[{id:"a",text:"O horário de envio, incomum para qualquer funcionário"},{id:"b",text:"O IP de origem, incompatível com o local normal de acesso"},{id:"c",text:"O suspeito B estar de férias sem acesso"},{id:"d",text:"O assunto do e-mail estar em outro idioma"}],
+   correctId:"b",
+   explain:"Um IP de origem completamente diferente do padrão de acesso da conta é o indício mais forte de que outra pessoa, em outro lugar, conseguiu as credenciais e assumiu o controle da conta.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-amea-2", zoneId:"ameacas", type:"response", icon:"alert",
+   title:"Alerta em Cascata",
+   scenario:"Quatro alertas chegam ao mesmo tempo no seu painel do Distrito de Ameaças. Você só consegue investigar um primeiro.",
+   clues:["Alerta 1: um único funcionário clicou em um link suspeito, sem sinal de propagação.","Alerta 2: um processo desconhecido está tentando se conectar a vários computadores da rede ao mesmo tempo.","Alerta 3: um aviso de atualização de software pendente.","Alerta 4: uma tentativa de login malsucedida isolada."],
+   question:"Qual alerta você deve priorizar primeiro?",
+   options:[{id:"a",text:"Alerta 1 — clique isolado em link suspeito"},{id:"b",text:"Alerta 2 — processo tentando se espalhar pela rede"},{id:"c",text:"Alerta 3 — atualização pendente"},{id:"d",text:"Alerta 4 — login malsucedido isolado"}],
+   correctId:"b",
+   explain:"Um processo tentando se conectar a vários computadores ao mesmo tempo indica risco de propagação ativa — é o cenário com maior potencial de dano se não for contido rapidamente.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-def-1", zoneId:"defesa", type:"network", icon:"antenna",
+   title:"Tráfego Anômalo",
+   scenario:"O painel de monitoramento de rede mostra quatro conexões ativas nos últimos minutos.",
+   clues:["Conexão 1: computador do RH ↔ servidor de e-mail do campus, porta 443, horário comercial.","Conexão 2: computador da recepção ↔ endereço externo desconhecido, porta 4444, às 2h da manhã.","Conexão 3: notebook do laboratório ↔ servidor de impressão interno, porta 631.","Conexão 4: celular de um visitante ↔ rede Wi-Fi de convidados, tráfego normal."],
+   question:"Qual conexão deve ser investigada com urgência?",
+   options:[{id:"a",text:"Conexão 1 — RH com o servidor de e-mail"},{id:"b",text:"Conexão 2 — recepção com IP externo às 2h, porta 4444"},{id:"c",text:"Conexão 3 — laboratório com a impressora"},{id:"d",text:"Conexão 4 — visitante no Wi-Fi de convidados"}],
+   correctId:"b",
+   explain:"Horário incomum, destino externo desconhecido e uma porta pouco usual (4444, associada a ferramentas de acesso remoto) formam um padrão clássico de conexão maliciosa.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-def-2", zoneId:"defesa", type:"terminal", icon:"terminal",
+   title:"Firewall Comprometido",
+   scenario:"Alguém alterou as regras do firewall da Infraestrutura de Proteção sem passar pelo processo normal de mudança.",
+   clues:["Log 1: regra que bloqueava a porta 3389 (acesso remoto) foi desativada às 23h47.","Log 2: nenhuma solicitação de mudança foi registrada no sistema de tickets nesse horário.","Log 3: a conta que fez a alteração pertence a um estagiário que já tinha saído do campus àquela hora."],
+   question:"O que esses registros indicam sobre a alteração no firewall?",
+   options:[{id:"a",text:"Foi uma manutenção de rotina, sem problema"},{id:"b",text:"A conta do estagiário provavelmente foi usada por outra pessoa"},{id:"c",text:"O firewall apresentou um bug e se autoconfigurou"},{id:"d",text:"Não há motivo para investigar mais"}],
+   correctId:"b",
+   explain:"Uma mudança sem ticket associado, feita fora do horário e por uma conta que não deveria estar ativa naquele momento, é um forte indício de uso indevido de credenciais — a conta precisa ser bloqueada e investigada.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-inv-1", zoneId:"investigacao", type:"investigation", icon:"search",
+   title:"Reconstrução da Linha do Tempo",
+   scenario:"Você reúne três registros com horários diferentes para reconstruir o que aconteceu antes de um arquivo confidencial vazar.",
+   clues:["Registro A (14h02): um e-mail de phishing chegou à caixa de entrada de um funcionário.","Registro B (14h10): o funcionário clicou no link do e-mail.","Registro C (14h35): o arquivo confidencial foi copiado para um serviço externo de armazenamento."],
+   question:"Qual foi o primeiro evento da cadeia que levou ao vazamento?",
+   options:[{id:"a",text:"O e-mail de phishing chegar à caixa de entrada"},{id:"b",text:"O clique no link do e-mail"},{id:"c",text:"A cópia do arquivo para fora do campus"},{id:"d",text:"Todos aconteceram ao mesmo tempo"}],
+   correctId:"a",
+   explain:"A linha do tempo mostra claramente a ordem: o e-mail chegou primeiro (14h02), foi clicado depois (14h10), e só então o arquivo foi copiado (14h35) — a origem de tudo foi a mensagem de phishing.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-inv-2", zoneId:"investigacao", type:"object", icon:"camera",
+   title:"Dispositivo Abandonado",
+   scenario:"Uma câmera de segurança portátil foi encontrada desligada perto da Cidade Investigativa, possivelmente relacionada a um caso em aberto.",
+   clues:["O cartão de memória ainda está dentro do dispositivo.","Não há registro de quem retirou essa câmera do inventário.","O procedimento de cadeia de custódia exige lacrar e etiquetar qualquer evidência antes de manuseá-la."],
+   question:"Qual é o primeiro passo correto antes de analisar o conteúdo da câmera?",
+   options:[{id:"a",text:"Assistir ao conteúdo imediatamente no próprio notebook"},{id:"b",text:"Lacrar, etiquetar e registrar a cadeia de custódia antes de qualquer análise"},{id:"c",text:"Apagar o cartão de memória por segurança"},{id:"d",text:"Deixar a câmera onde estava"}],
+   correctId:"b",
+   explain:"Em perícia digital, preservar a cadeia de custódia é essencial: sem lacrar e registrar a evidência corretamente, qualquer conteúdo encontrado depois perde valor probatório.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-soc-1", zoneId:"soc", type:"terminal", icon:"monitor",
+   title:"Console do SIEM",
+   scenario:"O SIEM do SOC mostra dois eventos correlacionados quase ao mesmo tempo, e você precisa decidir se é um ataque real ou um falso positivo.",
+   clues:["Evento 1: múltiplas tentativas de login falhas na mesma conta, em menos de 10 segundos.","Evento 2: logo em seguida, um login bem-sucedido a partir de um país onde o campus não tem nenhuma unidade.","O funcionário dono da conta confirma que estava offline nesse horário."],
+   question:"Como você classifica esse padrão de eventos?",
+   options:[{id:"a",text:"Falso positivo, pode ser ignorado"},{id:"b",text:"Ataque de força bruta seguido de comprometimento de conta"},{id:"c",text:"Erro de sincronização do relógio do sistema"},{id:"d",text:"Atualização automática do antivírus"}],
+   correctId:"b",
+   explain:"Várias tentativas de login falhas seguidas de um sucesso, vindo de um local onde o funcionário nunca esteve e confirmando que estava offline, é o padrão clássico de um ataque de força bruta bem-sucedido.",
+   reward:{coins:40,xp:25}},
+
+  {id:"m-soc-2", zoneId:"soc", type:"response", icon:"chart",
+   title:"Escalonamento de Incidente",
+   scenario:"Você confirmou um comprometimento de conta real no SOC. Agora precisa decidir o próximo passo dentro do processo de resposta a incidentes.",
+   clues:["A conta comprometida tem acesso a sistemas financeiros do campus.","O manual de resposta a incidentes pede contenção antes de qualquer comunicação externa.","Ainda não se sabe se outras contas foram afetadas."],
+   question:"Qual deve ser a próxima ação dentro do processo de resposta a incidentes?",
+   options:[{id:"a",text:"Postar sobre o incidente nas redes sociais do campus"},{id:"b",text:"Conter o incidente: bloquear a conta e revogar os acessos ativos"},{id:"c",text:"Esperar até o fim do expediente para agir"},{id:"d",text:"Apagar os logs para evitar mais alarde"}],
+   correctId:"b",
+   explain:"A contenção — bloquear a conta comprometida e revogar sessões ativas — sempre vem antes de comunicação externa ou qualquer outra ação, para impedir que o dano continue crescendo.",
+   reward:{coins:40,xp:25}},
+
+  {id:"m-inc-1", zoneId:"incidentes", type:"response", icon:"virus",
+   title:"Contenção de Ransomware",
+   scenario:"Arquivos em um dos computadores da Zona de Incidentes começaram a ser criptografados por um ransomware em tempo real.",
+   clues:["O computador afetado está conectado à rede interna por cabo.","O ransomware ainda está criptografando novos arquivos.","Há um backup dos dados atualizado até a noite anterior."],
+   question:"Qual é a primeira ação a se tomar diante desse ataque em andamento?",
+   options:[{id:"a",text:"Pagar o resgate imediatamente"},{id:"b",text:"Desconectar o computador da rede para impedir a propagação"},{id:"c",text:"Reiniciar o computador e esperar passar"},{id:"d",text:"Ignorar e continuar trabalhando em outra máquina"}],
+   correctId:"b",
+   explain:"Isolar o dispositivo afetado da rede (desconectando o cabo ou desativando o Wi-Fi) é a ação mais urgente: impede que o ransomware se espalhe para outros computadores antes de qualquer outra medida.",
+   reward:{coins:40,xp:25}},
+
+  {id:"m-inc-2", zoneId:"incidentes", type:"investigation", icon:"upload",
+   title:"Vazamento em Andamento",
+   scenario:"Um grande volume de dados está sendo transferido para fora da rede do campus neste exato momento, e você precisa achar a origem.",
+   clues:["Servidor A: tráfego normal de e-mails, dentro do padrão diário.","Servidor B: pico de upload 40 vezes acima da média, começando há 12 minutos.","Servidor C: sem atividade registrada nas últimas horas."],
+   question:"De qual servidor os dados provavelmente estão sendo exfiltrados?",
+   options:[{id:"a",text:"Servidor A"},{id:"b",text:"Servidor B"},{id:"c",text:"Servidor C"},{id:"d",text:"Impossível saber sem mais informação"}],
+   correctId:"b",
+   explain:"Um pico de upload muito acima da média, começando de forma repentina, é o sinal mais claro de que dados estão sendo copiados para fora da rede — a origem provável da exfiltração.",
+   reward:{coins:40,xp:25}},
+
+  {id:"m-ctf-1", zoneId:"ctf", type:"puzzle", icon:"cipher",
+   title:"Cifra de César do Laboratório",
+   scenario:"Uma mensagem cifrada foi deixada em um quadro do Laboratório Secreto: \"FDPSXV VHJXUR\", com uma nota dizendo que cada letra foi deslocada 3 posições no alfabeto.",
+   clues:["Desloque cada letra 3 posições para trás no alfabeto para decifrar.","F volta para C, D volta para A, P volta para M..."],
+   question:"Qual é a mensagem original por trás da cifra?",
+   options:[{id:"a",text:"CAMPUS SEGURO"},{id:"b",text:"CIDADE FUTURA"},{id:"c",text:"ACESSO NEGADO"},{id:"d",text:"SENHA CORRETA"}],
+   correctId:"a",
+   explain:"Deslocando cada letra 3 posições para trás no alfabeto (uma Cifra de César clássica), \"FDPSXV VHJXUR\" se transforma em \"CAMPUS SEGURO\".",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-ctf-2", zoneId:"ctf", type:"puzzle", icon:"puzzle",
+   title:"Fragmentos Espalhados",
+   scenario:"Três fragmentos de uma flag de CTF foram escondidos em pontos diferentes do laboratório.",
+   clues:["Fragmento 1, achado perto da estante: \"CTF{\"","Fragmento 2, achado sob a mesa: \"campus_\"","Fragmento 3, achado atrás do quadro: \"seguro}\""],
+   question:"Juntando os três fragmentos na ordem em que foram encontrados, qual é a flag completa?",
+   options:[{id:"a",text:"CTF{seguro_campus}"},{id:"b",text:"CTF{campus_seguro}"},{id:"c",text:"campus{CTF_seguro}"},{id:"d",text:"CTF{campus-seguro}"}],
+   correctId:"b",
+   explain:"Unindo os fragmentos na ordem correta — \"CTF{\" + \"campus_\" + \"seguro}\" — a flag completa é CTF{campus_seguro}.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-cmd-1", zoneId:"comando", type:"response", icon:"target",
+   title:"Simulação Final de Crise",
+   scenario:"No Cyber Command, uma simulação apresenta três problemas simultâneos: um servidor caiu, um funcionário relata um e-mail suspeito e a imprensa já está ligando pedindo posicionamento.",
+   clues:["O servidor que caiu não afeta dados de clientes, apenas um site interno.","O e-mail suspeito ainda não foi clicado por ninguém.","Não há confirmação de nenhum incidente de segurança real até agora."],
+   question:"Qual deve ser a prioridade nesse momento?",
+   options:[{id:"a",text:"Responder à imprensa imediatamente, antes de entender o que houve"},{id:"b",text:"Investigar e confirmar os fatos antes de qualquer comunicação externa"},{id:"c",text:"Ignorar tudo até o fim do expediente"},{id:"d",text:"Desligar todos os servidores do campus por precaução"}],
+   correctId:"b",
+   explain:"Antes de qualquer comunicação pública, é essencial confirmar os fatos: nesse cenário, ainda não há evidência de um incidente de segurança real — agir com informação incompleta pode causar mais dano do que benefício.",
+   reward:{coins:50,xp:35}},
+
+  {id:"m-cmd-2", zoneId:"comando", type:"investigation", icon:"star",
+   title:"O Mistério do Cyber Command",
+   scenario:"Reunindo pistas espalhadas por todo o campus ao longo da sua exploração, você chega à sala final para identificar quem estava por trás dos incidentes simulados.",
+   clues:["Pista 1: os ataques sempre aconteciam fora do horário comercial.","Pista 2: em todos os casos, o acesso inicial veio de dentro da própria rede do campus.","Pista 3: um crachá de visitante temporário foi usado nos dias de cada incidente."],
+   question:"O que essas pistas indicam sobre a origem dos incidentes simulados?",
+   options:[{id:"a",text:"Um ataque totalmente externo, sem qualquer acesso interno"},{id:"b",text:"Alguém com acesso físico temporário ao campus, usando a rede interna"},{id:"c",text:"Uma falha aleatória de sistema, sem intenção"},{id:"d",text:"Não é possível concluir nada com essas pistas"}],
+   correctId:"b",
+   explain:"O padrão de horário, o acesso partindo de dentro da rede e o uso recorrente de um crachá de visitante temporário apontam para alguém com acesso físico limitado ao campus explorando a rede interna — encerrando a investigação do mapa.",
+   reward:{coins:60,xp:40}},
+
+  {id:"m-fund-3", zoneId:"fundamentos", type:"object", icon:"box",
+   title:"Crachá Duplicado",
+   scenario:"Na recepção do Centro de Treinamento, o sistema de controle de acesso mostra que o crachá de um estagiário foi usado para entrar duas vezes seguidas, em portas diferentes, com menos de 1 minuto de intervalo.",
+   clues:["A primeira entrada foi pela portaria principal.","A segunda entrada, feita 40 segundos depois, foi por uma porta lateral a 200 metros de distância.","O estagiário confirma que só passou pela portaria principal hoje."],
+   question:"O que esse padrão de acesso sugere?",
+   options:[{id:"a",text:"O sistema apenas registrou o mesmo acesso duas vezes por engano"},{id:"b",text:"Alguém pode estar clonando ou reutilizando o crachá do estagiário"},{id:"c",text:"O estagiário esqueceu que passou pelas duas portas"},{id:"d",text:"Não há nada de errado, os crachás permitem múltiplas entradas"}],
+   correctId:"b",
+   explain:"É fisicamente impossível estar em dois lugares distantes em 40 segundos — esse padrão é um forte indício de clonagem de crachá ou de outra pessoa usando as credenciais do estagiário, e deve ser reportado para bloqueio imediato.",
+   reward:{coins:25,xp:15}},
+
+  {id:"m-amea-3", zoneId:"ameacas", type:"terminal", icon:"terminal",
+   title:"E-mail Interno Suspeito",
+   scenario:"Um comunicado interno pedindo troca urgente de senha chegou para todo o Distrito de Ameaças, aparentemente enviado pelo próprio setor de TI do campus.",
+   clues:["O remetente exibido é \"suporte@ciberacademy.com\" — com um pequeno erro de grafia no domínio oficial.","O e-mail pede que a senha seja digitada diretamente na resposta, e não em nenhum sistema interno.","Nenhum outro comunicado de TI recente mencionou essa troca de senha."],
+   question:"Qual detalhe é o sinal mais claro de que esse e-mail é falso?",
+   options:[{id:"a",text:"O domínio do remetente está escrito de forma levemente diferente do oficial"},{id:"b",text:"O e-mail foi enviado em horário comercial"},{id:"c",text:"O texto usa uma saudação formal"},{id:"d",text:"O e-mail tem uma assinatura no rodapé"}],
+   correctId:"a",
+   explain:"Domínios com pequenas variações do nome oficial são uma técnica clássica de phishing chamada typosquatting — combinada ao pedido de enviar a senha por resposta, isso confirma que a mensagem é fraudulenta.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-def-3", zoneId:"defesa", type:"puzzle", icon:"lock",
+   title:"Chave de Criptografia Perdida",
+   scenario:"Um backup importante da Infraestrutura de Proteção está criptografado, e a equipe só encontrou um post-it com três fragmentos numerados da senha.",
+   clues:["Fragmento 1: os dois primeiros caracteres são as iniciais de \"Defesa Digital\", em maiúsculas: DD.","Fragmento 2: em seguida vem o número de zonas do campus que já foram exploradas nesta fase: 8.","Fragmento 3: por fim, o símbolo usado no final de todo comando de terminal neste laboratório: !"],
+   question:"Juntando os fragmentos na ordem correta, qual é a senha do backup?",
+   options:[{id:"a",text:"DD8!"},{id:"b",text:"8DD!"},{id:"c",text:"DD!8"},{id:"d",text:"D8D!"}],
+   correctId:"a",
+   explain:"Seguindo a ordem descrita nos fragmentos — iniciais (DD), depois o número (8) e por fim o símbolo (!) — a senha correta é DD8!.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-inv-3", zoneId:"investigacao", type:"response", icon:"camera",
+   title:"Depoimentos Contraditórios",
+   scenario:"Dois funcionários da Cidade Investigativa deram depoimentos diferentes sobre quem estava usando um computador específico no momento de um incidente.",
+   clues:["Depoimento 1: um funcionário diz ter visto a colega Marta usando o computador às 10h.","Depoimento 2: o crachá de acesso de Marta registra a entrada dela no prédio somente às 10h15.","Os logs do computador mostram atividade contínua desde as 9h50."],
+   question:"O que essa contradição sugere sobre o caso?",
+   options:[{id:"a",text:"Um dos depoimentos deve estar errado ou alguém usou as credenciais de Marta antes de ela chegar"},{id:"b",text:"Os logs do computador provavelmente estão corrompidos"},{id:"c",text:"O crachá de Marta não é confiável e deve ser ignorado"},{id:"d",text:"Não há nada de estranho nesses registros"}],
+   correctId:"a",
+   explain:"Como Marta só entrou no prédio às 10h15 mas o computador já estava em uso desde as 9h50, a testemunha pode ter se confundido de horário, ou outra pessoa esteve na máquina antes da chegada dela — o caso exige checar quem mais tinha acesso àquele computador antes das 10h15.",
+   reward:{coins:35,xp:20}},
+
+  {id:"m-inc-3", zoneId:"incidentes", type:"network", icon:"antenna",
+   title:"Ataque DDoS em Andamento",
+   scenario:"O site interno do Centro de Resposta a Incidentes ficou fora do ar, e o painel de rede mostra um volume anormal de acessos vindos de milhares de endereços diferentes ao mesmo tempo.",
+   clues:["O volume de requisições aumentou 200 vezes em poucos minutos.","As requisições vêm de milhares de IPs diferentes, espalhados por vários países.","Nenhum desses IPs havia acessado o site antes deste pico."],
+   question:"Que tipo de ataque esse padrão mais provavelmente representa?",
+   options:[{id:"a",text:"Um ataque de negação de serviço distribuído (DDoS), sobrecarregando o servidor com tráfego falso"},{id:"b",text:"Um aumento normal de visitantes por uma notícia viral"},{id:"c",text:"Uma falha de hardware no próprio servidor"},{id:"d",text:"Uma atualização automática de software"}],
+   correctId:"a",
+   explain:"Um pico repentino de tráfego vindo de milhares de origens diferentes e nunca vistas antes é a assinatura clássica de um ataque DDoS, que sobrecarrega o servidor com requisições até derrubar o serviço — a resposta correta envolve mitigação de tráfego e não apenas reiniciar o servidor.",
+   reward:{coins:40,xp:25}}
+];
+
+var missionsByZone = {};
+CAMPUS_MISSIONS.forEach(function(m){ (missionsByZone[m.zoneId] = missionsByZone[m.zoneId] || []).push(m); });
+var missionById = {}; CAMPUS_MISSIONS.forEach(function(m){ missionById[m.id] = m; });
+
+var ALERTS = ["ALERTA: atividade suspeita detectada no Distrito de Ameaças.",
+              "Sinal desconhecido captado próximo ao SOC.",
+              "Arquivo perdido localizado na Zona de Investigação."];
+
+var zoneById = {}; ZONES.forEach(function(z){ zoneById[z.id]=z; });
+
+function getStudentId(){
+  try{
+    var s = JSON.parse(localStorage.getItem("cyberAcademy.currentStudent")||"null");
+    return (s && s.id) ? s.id : "DEMO-001";
+  }catch(e){ return "DEMO-001"; }
+}
+var CAMPUS_KEY = "cyberAcademy.campusProgress." + getStudentId();
+var STUDENT_KEY = "cyberAcademy.student." + getStudentId();
+
+function loadCampusProgress(){
+  var seed = { completedMissions:{}, foundSecrets:{}, zoneStatus:{}, visitedZones:{}, localCoins:0, localXp:0, reputation:0 };
+  try{
+    var raw = localStorage.getItem(CAMPUS_KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      /* migração retrocompatível: saves antigos não tinham "reputation"
+         nem "visitedZones" (usado para os avisos de incidente) */
+      if(!Number.isFinite(parsed.reputation)) parsed.reputation = 0;
+      if(!parsed.visitedZones) parsed.visitedZones = {};
+      return parsed;
+    }
+  }catch(e){}
+  ZONES.forEach(function(z){ seed.zoneStatus[z.id] = z.status; });
+  return seed;
+}
+function saveCampusProgress(){
+  try{ localStorage.setItem(CAMPUS_KEY, JSON.stringify(campusProgress)); }catch(e){}
+}
+var campusProgress = loadCampusProgress();
+
+/* ===================================================================
+   CampusReputation — progressão própria do Mapa do Campus (Recruta →
+   Comandante). Independente do XP/CyberCoins do Painel de Módulos:
+   mede o desempenho do agente especificamente dentro do campus
+   (missões completas, segredos achados, eventos resolvidos).
+   =================================================================== */
+var CampusReputation = (function(){
+  /* thresholds calibrados para o conteúdo atual do campus (~385 XP
+     somando todas as missões + segredos hoje existentes) — deixando
+     margem para crescer nas próximas fases (eventos, evidências,
+     Cyber Command), que vão adicionar mais fontes de reputação */
+  var RANKS = [
+    { min: 0,    name: "Recruta Digital" },
+    { min: 25,   name: "Analista Júnior" },
+    { min: 70,   name: "Analista de Segurança" },
+    { min: 130,  name: "Agente de Campo" },
+    { min: 220,  name: "Especialista Cyber" },
+    { min: 320,  name: "Comandante" }
+  ];
+  function total(){ return campusProgress.reputation || 0; }
+  function rankFor(points){
+    var current = RANKS[0];
+    for (var i=0;i<RANKS.length;i++){ if(points>=RANKS[i].min) current = RANKS[i]; }
+    return current;
+  }
+  function nextRank(points){
+    for (var i=0;i<RANKS.length;i++){ if(RANKS[i].min>points) return RANKS[i]; }
+    return null; /* já é a patente máxima */
+  }
+  function add(points){
+    campusProgress.reputation = total() + (points||0);
+    saveCampusProgress();
+    return campusProgress.reputation;
+  }
+  return { total:total, rankFor:rankFor, nextRank:nextRank, add:add, RANKS:RANKS };
+})();
+
+/* tenta somar XP/coins ao registro COMPARTILHADO do aluno, sem alterar
+   o formato usado pelo Painel de Módulos — se não existir, guarda só localmente */
+function awardReward(reward){
+  campusProgress.localCoins += reward.coins||0;
+  campusProgress.localXp += reward.xp||0;
+  CampusReputation.add(reward.xp||0);
+  try{
+    var raw = localStorage.getItem(STUDENT_KEY);
+    if(raw){
+      var state = JSON.parse(raw);
+      state.coins = (Number.isFinite(state.coins)?state.coins:0) + (reward.coins||0);
+      state.xp = (Number.isFinite(state.xp)?state.xp:0) + (reward.xp||0);
+      localStorage.setItem(STUDENT_KEY, JSON.stringify(state));
+    }
+  }catch(e){}
+  saveCampusProgress();
+  updateHud();
+  /* avisa a camada de segredos: uma missao ou coleta pode ter
+     atingido o numero necessario para revelar o cofre oculto */
+  var sl = document.getElementById("secretsLayer");
+  if(sl) sl.dispatchEvent(new CustomEvent("secretFound"));
+}
+function readSharedStudent(){
+  try{
+    var raw = localStorage.getItem(STUDENT_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+
+/* status dinâmico: uma zona concluída (todas as missões do campus
+   feitas) libera as zonas vizinhas ainda bloqueadas — progressão
+   própria do mapa, sem relação com a conclusão de módulos */
+function zoneMissionStats(zoneId){
+  var list = missionsByZone[zoneId] || [];
+  var done = list.filter(function(m){ return !!campusProgress.completedMissions[m.id]; }).length;
+  return {done:done, total:list.length};
+}
+function recomputeZoneStatuses(){
+  ZONES.forEach(function(z){
+    if(!campusProgress.zoneStatus[z.id]) campusProgress.zoneStatus[z.id] = z.status;
+    var stats = zoneMissionStats(z.id);
+    if(stats.total>0 && stats.done>=stats.total){ campusProgress.zoneStatus[z.id] = "done"; }
+  });
+  ROUTES.forEach(function(pair){
+    var a = campusProgress.zoneStatus[pair[0]], b = pair[1];
+    if(a==="done" && campusProgress.zoneStatus[b]==="locked"){
+      campusProgress.zoneStatus[b] = "available";
+    }
+  });
+  ZONES.forEach(function(z){ z.status = campusProgress.zoneStatus[z.id]; });
+  saveCampusProgress();
+}
+recomputeZoneStatuses();
+
+var svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs){
+  var e = document.createElementNS(svgNS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+/* ===================================================================
+   ICON SYSTEM — usa os <symbol> definidos em #icon-defs.
+   iconNode(key, size, color)  -> nó SVG <g><use></g>, para inserir
+                                    dentro de outro elemento SVG (zonas, segredos).
+   iconHTML(key, size, color)  -> string HTML "<svg><use></svg>",
+                                    para innerHTML em elementos comuns (modais, chips).
+   =================================================================== */
+function iconNode(key, size, color){
+  var g = el("g", {"class":"icon-node", style: color ? ("color:"+color) : ""});
+  var use = el("use", {href:"#icon-"+key, width:size, height:size, x:-size/2, y:-size/2,
+    fill:"none", stroke:"currentColor", "stroke-width":"1.8", "stroke-linecap":"round", "stroke-linejoin":"round"});
+  use.setAttributeNS("http://www.w3.org/1999/xlink","href","#icon-"+key);
+  g.appendChild(use);
+  return g;
+}
+function iconHTML(key, size, color){
+  size = size||18;
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" '+
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;'+(color?('color:'+color+';'):'')+'display:inline-block;vertical-align:-3px">'+
+    '<use href="#icon-'+key+'"></use></svg>';
+}
+
+function statusLabel(s){
+  return {done:"CONCLUÍDO", current:"VOCÊ ESTÁ AQUI", available:"DISPONÍVEL", locked:"BLOQUEADO"}[s];
+
+}
+function statusColor(s){
+  return {done:"var(--green)", current:"var(--amber)", available:"var(--blue)", locked:"var(--muted)"}[s];
+}
+
+
+/* ---------- estrelas ---------- */
+var starsLayer = document.getElementById("starsLayer");
+for (var i=0;i<130;i++){
+  var s = el("use",{href:"#star", x:(Math.random()*2000).toFixed(0), y:(Math.random()*360).toFixed(0)});
+  s.setAttributeNS("http://www.w3.org/1999/xlink","href","#star");
+  s.style.opacity = (0.25+Math.random()*0.75).toFixed(2);
+  starsLayer.appendChild(s);
+}
+
+/* ---------- ambiente: arvores, postes, bancos, fonte, drones ---------- */
+var envLayer = document.getElementById("envLayer");
+var TREE_COLORS = ["#1f6b4f","#2a7d63","#3a8f6c","#6a3f8f","#8a3f6f","#3f6f8a"];
+var TREE_SPOTS = [
+  [150,650],[210,660],[260,630],[1780,600],[1830,640],
+  [1750,970],[1700,1000],[420,540],[380,500]
+];
+TREE_SPOTS.forEach(function(p, idx){
+  var col = TREE_COLORS[idx % TREE_COLORS.length];
+  var g = el("g",{transform:"translate("+p[0]+","+p[1]+")", class:"tree"});
+  g.appendChild(el("rect",{x:-3,y:14,width:6,height:16,fill:"#4a3826"}));
+  g.appendChild(el("circle",{cx:0,cy:6,r:14+Math.random()*5,fill:col,stroke:"#0a1a12","stroke-width":"1.4",opacity:".92"}));
+  g.appendChild(el("circle",{cx:-6,cy:0,r:8,fill:col,opacity:".7"}));
+  g.appendChild(el("circle",{cx:7,cy:2,r:7,fill:col,opacity:".7"}));
+  envLayer.appendChild(g);
+});
+
+var LAMP_COLORS = ["#bdefff","#e9c8ff","#c9ffe0","#ffe3b3"];
+var LAMP_SPOTS = [[300,760],[660,760],[1300,760],[1650,760],[220,1000],[900,650],[1450,700],[1750,780]];
+LAMP_SPOTS.forEach(function(p, idx){
+  var col = LAMP_COLORS[idx % LAMP_COLORS.length];
+  var g = el("g",{transform:"translate("+p[0]+","+p[1]+")"});
+  g.appendChild(el("rect",{x:-2,y:-40,width:4,height:40,fill:"#22334f"}));
+  var lamp = el("circle",{cx:0,cy:-42,r:5,fill:col});
+  lamp.appendChild(el("animate",{attributeName:"opacity", values:".6;1;.6", dur:(3+Math.random()*2).toFixed(1)+"s", repeatCount:"indefinite"}));
+  g.appendChild(lamp);
+  envLayer.appendChild(g);
+});
+
+[[300,650],[1600,650],[300,1180]].forEach(function(p){
+  var g = el("g",{transform:"translate("+p[0]+","+p[1]+")"});
+  g.appendChild(el("rect",{x:0,y:0,width:56,height:7,rx:3,fill:"#4a5c74"}));
+  g.appendChild(el("rect",{x:5,y:7,width:6,height:14,fill:"#31435c"}));
+  g.appendChild(el("rect",{x:45,y:7,width:6,height:14,fill:"#31435c"}));
+  envLayer.appendChild(g);
+});
+
+(function(){
+  var g = el("g",{transform:"translate(290 1180)"});
+  g.appendChild(el("circle",{cx:0,cy:0,r:34,fill:"#0a1e33",stroke:"#00e5ff","stroke-width":"2",opacity:".8"}));
+  g.appendChild(el("circle",{cx:0,cy:0,r:20,fill:"#0e2c47"}));
+  var jet = el("circle",{cx:0,cy:0,r:5,fill:"#39ff9d"});
+  jet.appendChild(el("animate",{attributeName:"r", values:"4;8;4", dur:"2.4s", repeatCount:"indefinite"}));
+  jet.appendChild(el("animate",{attributeName:"opacity", values:".9;.3;.9", dur:"2.4s", repeatCount:"indefinite"}));
+  g.appendChild(jet);
+  envLayer.appendChild(g);
+})();
+
+var dronesLayer = document.getElementById("dronesLayer");
+var DRONES = [
+  {path:"M100 300 Q700 200 1300 320 T1900 260", color:"#00e5ff", dur:"11s"},
+  {path:"M1900 700 Q1300 620 700 720 T100 660", color:"#ff3bd4", dur:"14s"},
+  {path:"M300 1300 Q900 1200 1500 1300 T1900 1250", color:"#ffd23f", dur:"16s"}
+];
+DRONES.forEach(function(d){
+  var g = el("g",{});
+  g.appendChild(el("ellipse",{cx:0,cy:0,rx:9,ry:3.5,fill:"#0e1a30",stroke:d.color,"stroke-width":"1.6"}));
+  var light = el("circle",{cx:0,cy:0,r:2.4,fill:d.color});
+  light.appendChild(el("animate",{attributeName:"opacity", values:"1;.2;1", dur:"1s", repeatCount:"indefinite"}));
+  g.appendChild(light);
+  g.appendChild(el("animateMotion",{dur:d.dur, repeatCount:"indefinite", rotate:"auto", path:d.path}));
+  dronesLayer.appendChild(g);
+});
+
+var secretsLayer = document.getElementById("secretsLayer");
+
+/* quantos segredos "normais" (fora o cofre) o jogador ja encontrou —
+   usado para liberar locais secretos que dependem de progresso, e
+   nao apenas de estarem visiveis no mapa */
+function normalSecretsFound(){
+  return Object.keys(campusProgress.foundSecrets).filter(function(id){
+    var s = SECRETS.find(function(x){ return x.id===id; });
+    return s && !s.vault;
+  }).length;
+}
+function vaultUnlocked(s){ return normalSecretsFound() >= (s.unlockAfter||0); }
+
+/* aviso rapido no topo da tela — usado tanto pelo cofre oculto quanto
+   pelos alertas de "novo incidente" ao entrar numa zona pela primeira
+   vez. accent "gold" reaproveita o elemento do cofre, accent "red" usa
+   um segundo elemento, para os dois poderem coexistir sem se atropelar */
+function showToast(opts){
+  var id = opts.accent==="red" ? "campusToast" : "vaultToast";
+  var t = document.getElementById(id);
+  if(!t){
+    t = document.createElement("div");
+    t.id = id;
+    document.body.appendChild(t);
+  }
+  t.innerHTML = '<span style="font-size:20px;line-height:1">'+(opts.icon||"🔔")+'</span><span><b>'+opts.title+'</b><span>'+opts.sub+'</span></span>';
+  requestAnimationFrame(function(){ t.classList.add("show"); });
+  clearTimeout(t._hideTimer);
+  t._hideTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
+  if(window.CA2&&CA2.playSound) CA2.playSound(opts.accent==="red" ? "ALERT" : "SUCCESS");
+}
+function showVaultToast(){
+  showToast({accent:"gold", icon:"🔓", title:"NOVA ÁREA DESBLOQUEADA", sub:"Uma passagem no campus acabou de se abrir."});
+}
+
+/* -------- segredos -------- */
+SECRETS.forEach(function(s){
+  var isVault = !!s.vault;
+  var locked = isVault && !campusProgress.foundSecrets[s.id] && !vaultUnlocked(s);
+  var color = isVault ? "#ffd23f" : "#b537f2";
+  var g = el("g",{class:"secret"+(isVault?" vault":"")+(locked?" locked":""), transform:"translate("+s.x+","+s.y+")"});
+  g.appendChild(el("circle",{r:14,class:"pulse",fill:"none",stroke:color,"stroke-width":"2"}));
+  g.appendChild(el("circle",{r:13,fill:"#0d1526",stroke:color,"stroke-width":"1.5"}));
+  var iconEl = iconNode(locked?"lock":s.icon, 16, color);
+  if(locked){ iconEl.setAttribute("class","icon-node lockGlyph"); }
+  g.appendChild(iconEl);
+  if(campusProgress.foundSecrets[s.id]){ g.style.opacity = ".35"; }
+  g.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if(isVault && g.classList.contains("locked")){
+      showSecretPop(ev.clientX, ev.clientY, {icon:"lock", label:"???", text:s.lockedText});
+      return;
+    }
+    if(!campusProgress.foundSecrets[s.id]){
+      campusProgress.foundSecrets[s.id] = true;
+      awardReward(s.reward);
+      g.style.opacity = ".35";
+    }
+    showSecretPop(ev.clientX, ev.clientY, s);
+  });
+  secretsLayer.appendChild(g);
+
+  /* revela o cofre em tempo real assim que a condicao for atingida,
+     sem precisar recarregar a pagina */
+  if(isVault){
+    var checkUnlock = function(){
+      if(!campusProgress.foundSecrets[s.id] && g.classList.contains("locked") && vaultUnlocked(s)){
+        g.classList.remove("locked");
+        iconEl.setAttribute("class","icon-node");
+        var useEl = iconEl.querySelector("use");
+        if(useEl){
+          useEl.setAttribute("href","#icon-"+s.icon);
+          useEl.setAttributeNS("http://www.w3.org/1999/xlink","href","#icon-"+s.icon);
+        }
+        showVaultToast();
+      }
+    };
+    secretsLayer.addEventListener("secretFound", checkUnlock);
+  }
+});
+
+
+/* ===================================================================
+   PREDIO COLORIDO = ZONA CLICAVEL. Reaproveita o gerador procedural
+   de predios do esboco colorido e acrescenta a interatividade do
+   Mapa do Campus (status, tooltip, clique para abrir a zona).
+   =================================================================== */
+function buildingGroup(z){
+  var g = el("g",{transform:"translate("+z.bx+","+z.by+")", class:"district "+z.status, style:"--zc:"+z.color, "data-zone":z.id});
+
+  var glowId = "glow-"+z.id;
+  if(!document.getElementById(glowId)){
+    var rad = el("radialGradient",{id:glowId, cx:"50%", cy:"55%", r:"65%"});
+    rad.appendChild(el("stop",{offset:"0%","stop-color":z.color,"stop-opacity":".28"}));
+    rad.appendChild(el("stop",{offset:"100%","stop-color":z.color,"stop-opacity":"0"}));
+    document.querySelector("defs").appendChild(rad);
+  }
+  g.appendChild(el("ellipse",{cx:z.bw/2, cy:z.bh*0.75, rx:z.bw*0.85, ry:z.bh*0.7, fill:"url(#"+glowId+")", class:"distGlowBg"}));
+
+  var towerCount = z.towers;
+  var baseW = z.bw/(towerCount*1.35);
+  for (var t=0;t<towerCount;t++){
+    var tw = baseW * 0.95;
+    var th = z.bh * (0.72) * (t===Math.floor(towerCount/2)?1.18:1);
+    var tx = (z.bw/towerCount)*t + (z.bw/towerCount - tw)/2;
+    var ty = z.bh - th;
+    g.appendChild(el("rect",{x:tx, y:ty, width:tw, height:th, rx:6, fill:"#0e1a30", stroke:z.color, "stroke-width":"2.2", class:"distBody"}));
+    g.appendChild(el("rect",{x:tx, y:ty, width:tw, height:th, rx:6, fill:"url(#winPattern)", opacity:".85", style:"color:"+z.color, class:"distGlass"}));
+    g.appendChild(el("rect",{x:tx, y:ty, width:tw, height:6, fill:z.color, opacity:".85", class:"distEdge"}));
+
+    if (z.roofStyle==="antenna"){
+      g.appendChild(el("line",{x1:tx+tw/2, y1:ty, x2:tx+tw/2, y2:ty-26, stroke:z.color, "stroke-width":"2.4"}));
+      var tip = el("circle",{cx:tx+tw/2, cy:ty-26, r:4, fill:z.color});
+      tip.appendChild(el("animate",{attributeName:"opacity", values:"1;.25;1", dur:(1.6+Math.random()).toFixed(1)+"s", repeatCount:"indefinite"}));
+      g.appendChild(tip);
+    } else if (z.roofStyle==="dome"){
+      g.appendChild(el("path",{d:"M"+tx+" "+ty+" Q"+(tx+tw/2)+" "+(ty-tw*0.42)+" "+(tx+tw)+" "+ty+" Z", fill:"#0e1a30", stroke:z.color, "stroke-width":"2"}));
+    } else if (z.roofStyle==="spire"){
+      g.appendChild(el("polygon",{points:(tx+tw*0.15)+","+ty+" "+(tx+tw/2)+","+(ty-tw*0.55)+" "+(tx+tw*0.85)+","+ty, fill:"#0e1a30", stroke:z.color, "stroke-width":"2"}));
+      var beacon = el("circle",{cx:tx+tw/2, cy:ty-tw*0.55, r:3.4, fill:z.color});
+      beacon.appendChild(el("animate",{attributeName:"opacity", values:".2;1;.2", dur:"1.4s", repeatCount:"indefinite"}));
+      g.appendChild(beacon);
+    }
+  }
+
+  var signW = Math.min(z.bw*0.86, z.label.length*10.5+30);
+  var sign = el("g",{transform:"translate("+(z.bw/2-signW/2)+","+(-30)+")", class:"distSign"});
+  sign.appendChild(el("rect",{x:0,y:-10,width:signW,height:24,rx:12,fill:"#070c17",stroke:z.color,"stroke-width":"1.6",opacity:".92"}));
+  var t1 = el("text",{x:signW/2, y:6.5, "text-anchor":"middle","font-family":"Orbitron, sans-serif","font-weight":"800","font-size":"11", fill:z.color});
+  t1.textContent = z.label;
+  sign.appendChild(t1);
+  g.appendChild(sign);
+  var t2 = el("text",{x:z.bw/2, y:-38, "text-anchor":"middle","font-family":"'JetBrains Mono', monospace","font-size":"9.5", fill:"#9fb2d4", opacity:".85", class:"distSign"});
+  t2.textContent = z.bsub;
+  g.appendChild(t2);
+
+  g.appendChild(el("rect",{x:-14, y:z.bh-4, width:z.bw+28, height:10, rx:5, fill:z.color, opacity:".22"}));
+
+  /* --------- status: chip, marcador "voce esta aqui", cadeado, check --------- */
+  var stats = zoneMissionStats(z.id);
+  var chip = el("g",{class:"statusChip", transform:"translate("+(z.bw/2)+","+(-58)+")"});
+  var chipText = statusLabel(z.status) + "  " + stats.done + "/" + stats.total;
+  var chipW = Math.max(80, chipText.length*7.3);
+  chip.appendChild(el("rect",{x:-chipW/2,y:-13,width:chipW,height:24,fill:"#0a1122",stroke:statusColor(z.status),"stroke-width":"1.4"}));
+  var ct = el("text",{x:0,y:1,"font-size":10.5,fill:statusColor(z.status)}); ct.textContent = chipText;
+  chip.appendChild(ct);
+  g.appendChild(chip);
+
+  if(z.status==="current"){
+    var here = el("g",{class:"hereMarker", transform:"translate("+(z.bw/2)+",-88)"});
+    var arrowText = el("text",{class:"arrow", y:0, "font-size":20, "text-anchor":"middle"}); arrowText.textContent = "▼";
+    here.appendChild(arrowText);
+    var hereLbl = el("text",{y:18,"font-size":10.5,"text-anchor":"middle"}); hereLbl.textContent = "VOCE ESTA AQUI";
+    here.appendChild(hereLbl);
+    g.appendChild(here);
+  }
+  if(z.status==="locked"){
+    var lockBadge = el("g",{class:"distLockBadge", transform:"translate("+(z.bw-16)+",-30)"});
+    lockBadge.appendChild(el("circle",{r:11,fill:"#0a1122",stroke:"var(--amber)","stroke-width":"1.4"}));
+    var lockIcon = iconNode("lock", 12, "var(--amber)");
+    lockBadge.appendChild(lockIcon);
+    g.appendChild(lockBadge);
+  }
+  if(z.status==="done"){
+    var doneBadge = el("g",{class:"distDoneBadge", transform:"translate("+(z.bw-16)+",-30)"});
+    doneBadge.appendChild(el("circle",{r:11,fill:"#0a1122",stroke:"var(--green)","stroke-width":"1.4"}));
+    var doneIcon = iconNode("check", 12, "var(--green)");
+    doneBadge.appendChild(doneIcon);
+    g.appendChild(doneBadge);
+  }
+
+  /* area de hover cobrindo todo o distrito (inclusive letreiros) —
+     apenas para o tooltip informativo; a abertura da zona agora e
+     feita exclusivamente pelo boneco (tecla E / botao do D-pad) */
+  var hit = el("rect",{x:-20,y:-100,width:z.bw+40,height:z.bh+120,fill:"transparent",class:"distHit"});
+  g.insertBefore(hit, g.firstChild);
+
+  g.addEventListener("mouseenter", function(ev){ showTip(ev, z); });
+  g.addEventListener("mousemove", function(ev){ moveTip(ev); });
+  g.addEventListener("mouseleave", hideTip);
+
+  return g;
+}
+
+/* desenha (ou redesenha) rotas + predios com base no status ATUAL —
+   chamada no carregamento e sempre que uma missao do campus e concluida */
+var routesLayer = document.getElementById("routesLayer");
+var signalsLayer = document.getElementById("signalsLayer");
+var buildingsLayer = document.getElementById("buildingsLayer");
+function rebuildCity(){
+  routesLayer.innerHTML = "";
+  signalsLayer.innerHTML = "";
+  buildingsLayer.innerHTML = "";
+
+  ROUTES.forEach(function(pair){
+    var a = zoneById[pair[0]], b = zoneById[pair[1]];
+    var mx = (a.x+b.x)/2, my = (a.y+b.y)/2 - 60;
+    var d = "M"+a.x+","+a.y+" Q"+mx+","+my+" "+b.x+","+b.y;
+    var unlocked = (a.status!=="locked") && (b.status!=="locked");
+    routesLayer.appendChild(el("path",{d:d,class:"route-glow"}));
+    routesLayer.appendChild(el("path",{d:d,class:"route"+(unlocked?" unlocked":"")}));
+    if(unlocked){
+      var sig = el("circle",{r:4,class:"signal"});
+      sig.appendChild(el("animateMotion",{dur:(4+Math.random()*3).toFixed(1)+"s",repeatCount:"indefinite",path:d}));
+      signalsLayer.appendChild(sig);
+    }
+  });
+
+  ZONES.forEach(function(z){ buildingsLayer.appendChild(buildingGroup(z)); });
+}
+
+rebuildCity();
+
+function goHub(){
+  if (typeof window.parent !== "undefined" && typeof window.parent.CA_switchTo === "function") {
+    window.parent.CA_switchTo("aluno");
+    return;
+  }
+  if (typeof window.parent !== "undefined" && typeof window.parent.CA_goHub === "function") {
+    window.parent.CA_goHub();
+    return;
+  }
+  try { window.parent.postMessage({type:"ca:go-hub"}, "*"); } catch(e){}
+}
+var hudHomeBtn = document.getElementById("hudHomeBtn");
+if (hudHomeBtn) hudHomeBtn.addEventListener("click", goHub);
+function goInitialScreen(){
+  if (typeof window.parent !== "undefined" && typeof window.parent.CA_switchTo === "function") {
+    window.parent.CA_switchTo("selecao");
+    return;
+  }
+  try { window.parent.postMessage({type:"ca:go-initial"}, "*"); } catch(e){}
+}
+var hudInitialBtn = document.getElementById("hudInitialBtn");
+if (hudInitialBtn) hudInitialBtn.addEventListener("click", goInitialScreen);
+
+
+var tip = document.getElementById("tip");
+function showTip(ev, z){
+  var stats = zoneMissionStats(z.id);
+  var pct = stats.total ? Math.round(stats.done/stats.total*100) : 0;
+  tip.innerHTML = "<b>"+z.name+"</b>"+z.sub+
+    "<div class='tipmeta'>Progresso do Campus: "+pct+"% · Missões: "+stats.done+"/"+stats.total+"</div>";
+  tip.style.display = "block";
+  moveTip(ev);
+}
+function moveTip(ev){
+  var x = ev.clientX+16, y = ev.clientY+16;
+  if(x+230>window.innerWidth) x = ev.clientX-240;
+  tip.style.left = x+"px"; tip.style.top = y+"px";
+}
+function hideTip(){ tip.style.display = "none"; }
+
+var secretPop = document.getElementById("secretPop");
+function showSecretPop(x,y,s){
+  secretPop.innerHTML = "<b>"+iconHTML(s.icon,14,"#b537f2")+" "+s.label+"</b>"+s.text;
+  var px = x+14, py = y+14;
+  if(px+260>window.innerWidth) px = x-270;
+  secretPop.style.left = px+"px"; secretPop.style.top = py+"px";
+  secretPop.style.display = "block";
+  setTimeout(function(){
+    document.addEventListener("click", closeSecretOnce);
+  },0);
+}
+function closeSecretOnce(){ secretPop.style.display="none"; document.removeEventListener("click", closeSecretOnce); }
+
+
+var MISSION_TYPE_META = {
+  investigation:{icon:"search", label:"Investigação"},
+  response:{icon:"alert", label:"Resposta a Incidente"},
+  terminal:{icon:"terminal", label:"Terminal Invadido"},
+  network:{icon:"antenna", label:"Rede do Campus"},
+  object:{icon:"box", label:"Objeto Suspeito"},
+  puzzle:{icon:"puzzle", label:"Desafio Ambiental"}
+};
+function missionTypeIcon(t){ return (MISSION_TYPE_META[t]||{}).icon || "search"; }
+function missionTypeLabel(t){ return (MISSION_TYPE_META[t]||{}).label || "Atividade"; }
+
+var currentZoneId = null;
+var missionOverlay = document.getElementById("missionOverlay");
+var mmKicker = document.getElementById("mmKicker");
+var mmIcon = document.getElementById("mmIcon");
+var mmTitleTxt = document.getElementById("mmTitleTxt");
+var mmScenario = document.getElementById("mmScenario");
+var mmClues = document.getElementById("mmClues");
+var mmCluesHint = document.getElementById("mmCluesHint");
+var mmGated = document.getElementById("mmGated");
+var mmQuestion = document.getElementById("mmQuestion");
+var mmOptions = document.getElementById("mmOptions");
+var mmFeedback = document.getElementById("mmFeedback");
+var mmFeedbackText = document.getElementById("mmFeedbackText");
+var mmRewardText = document.getElementById("mmRewardText");
+var mmNextBtn = document.getElementById("mmNextBtn");
+
+function openMission(m){
+  overlay.classList.remove("open");
+  var zc = zoneById[m.zoneId] ? zoneById[m.zoneId].color : "#00e5ff";
+  document.getElementById("missionModal").style.setProperty("--zc", zc);
+  mmKicker.textContent = missionTypeLabel(m.type).toUpperCase() + " · MAPA DE CAMPUS";
+  mmIcon.innerHTML = iconHTML(m.icon, 20);
+  mmTitleTxt.textContent = m.title;
+  mmScenario.textContent = m.scenario;
+  mmClues.innerHTML = "";
+  mmGated.classList.remove("unlocked");
+  var clueList = m.clues || [];
+  var revealedCount = 0;
+  function updateCluesHint(){
+    if(!clueList.length){ mmCluesHint.textContent = ""; return; }
+    mmCluesHint.textContent = revealedCount < clueList.length
+      ? "Examine as pistas para liberar a pergunta (" + revealedCount + "/" + clueList.length + ")"
+      : "Todas as pistas examinadas — pergunta liberada.";
+  }
+  clueList.forEach(function(c, idx){
+    var d = document.createElement("div");
+    d.className = "mm-clue mm-locked";
+    d.innerHTML = "<span class='mm-clue-lock'>" + iconHTML("search", 12) + "</span><span>Pista " + (idx+1) + " — clique para examinar</span>";
+    d.addEventListener("click", function(){
+      if(d.classList.contains("mm-locked")){
+        d.classList.remove("mm-locked");
+        d.classList.add("mm-revealed");
+        d.textContent = c;
+        revealedCount++;
+        updateCluesHint();
+        if(revealedCount >= clueList.length){ mmGated.classList.add("unlocked"); }
+      }
+    });
+    mmClues.appendChild(d);
+  });
+  updateCluesHint();
+  mmQuestion.textContent = m.question;
+  mmFeedback.className = "mm-feedback";
+  mmNextBtn.style.display = "none";
+
+  var alreadyDone = !!campusProgress.completedMissions[m.id];
+  mmOptions.innerHTML = "";
+  m.options.forEach(function(opt){
+    var b = document.createElement("button");
+    b.className = "mm-opt";
+    b.textContent = opt.text;
+    if(alreadyDone){
+      b.disabled = true;
+      if(opt.id===m.correctId) b.classList.add("correct-reveal");
+    } else {
+      b.addEventListener("click", function(){ answerMission(m, opt); });
+    }
+    mmOptions.appendChild(b);
+  });
+
+  if(alreadyDone){
+    mmFeedback.className = "mm-feedback right show";
+    mmFeedbackText.innerHTML = iconHTML("check",14,"#39ff9d") + " Missão já concluída. " + m.explain;
+    mmRewardText.textContent = "";
+    Array.prototype.forEach.call(mmClues.children, function(d, idx){
+      d.className = "mm-clue mm-revealed";
+      d.textContent = clueList[idx];
+    });
+    revealedCount = clueList.length;
+    updateCluesHint();
+    mmGated.classList.add("unlocked");
+  }
+
+  missionOverlay.classList.add("open");
+}
+
+function answerMission(m, chosen){
+  var correct = chosen.id === m.correctId;
+  Array.prototype.forEach.call(mmOptions.children, function(btn, i){
+    btn.disabled = true;
+    var opt = m.options[i];
+    if(opt.id===chosen.id) btn.classList.add("chosen", correct?"right":"wrong");
+    if(!correct && opt.id===m.correctId) btn.classList.add("correct-reveal");
+  });
+  mmFeedback.className = "mm-feedback show " + (correct?"right":"wrong");
+  mmFeedbackText.innerHTML = (correct ? iconHTML("check",14,"#39ff9d")+" Correto! " : iconHTML("x",14,"#ff3b5c")+" Quase — ") + m.explain;
+
+  if(correct && !campusProgress.completedMissions[m.id]){
+    campusProgress.completedMissions[m.id] = true;
+    awardReward(m.reward);
+    mmRewardText.innerHTML = "+"+(m.reward.coins||0)+" "+iconHTML("gift",13,"#ffb347")+"  ·  +"+(m.reward.xp||0)+" XP";
+    recomputeZoneStatuses();
+    rebuildCity();
+  } else if(!correct){
+    mmRewardText.textContent = "Você pode tentar de novo depois de rever as pistas.";
+  }
+  mmNextBtn.style.display = "inline-block";
+}
+document.getElementById("mmCloseBtn").addEventListener("click", function(){ missionOverlay.classList.remove("open"); });
+mmNextBtn.addEventListener("click", function(){
+  missionOverlay.classList.remove("open");
+  var z = zoneById[currentZoneId];
+  if(z) openZone(z);
+});
+missionOverlay.addEventListener("click", function(ev){ if(ev.target===missionOverlay) missionOverlay.classList.remove("open"); });
+
+
+function updateHud(){
+  var totalMissions = CAMPUS_MISSIONS.length;
+  var doneMissions = Object.keys(campusProgress.completedMissions).length;
+  document.getElementById("missionCount").textContent = doneMissions+"/"+totalMissions;
+  var totalSecrets = SECRETS.length;
+  var doneSecrets = Object.keys(campusProgress.foundSecrets).length;
+  document.getElementById("secretCount").textContent = doneSecrets+"/"+totalSecrets;
+
+  var shared = readSharedStudent();
+  var coins = shared ? (shared.coins||0) : campusProgress.localCoins;
+  document.getElementById("hudCoins").textContent = coins.toLocaleString("pt-BR");
+
+  var xp = shared ? (shared.xp||0) : campusProgress.localXp;
+  var level = Math.floor(xp/1000) + 1;
+  var xpIntoLevel = xp % 1000;
+  document.getElementById("xpTxt").textContent = xpIntoLevel + "/1000 XP";
+  document.getElementById("hudLevel").textContent = "NÍVEL " + level;
+  var xpPct = Math.min(100, Math.round(xpIntoLevel/10));
+  document.getElementById("xpFill").style.width = xpPct+"%";
+
+  var rep = CampusReputation.total();
+  var rank = CampusReputation.rankFor(rep);
+  var hudRankEl = document.getElementById("hudRank");
+  if(hudRankEl) hudRankEl.textContent = rank.name;
+}
+
+var overlay = document.getElementById("overlay");
+var zmIcon = document.getElementById("zmIcon");
+var zmTitle = document.getElementById("zmTitle");
+var zmSub = document.getElementById("zmSub");
+var zmStatus = document.getElementById("zmStatus");
+var zmDesc = document.getElementById("zmDesc");
+var zmBarFill = document.getElementById("zmBarFill");
+var zmPct = document.getElementById("zmPct");
+var zmMissions = document.getElementById("zmMissions");
+var zmLockMsg = document.getElementById("zmLockMsg");
+var zmEnterBtn = document.getElementById("zmEnterBtn");
+var zoneModal = document.getElementById("zoneModal");
+
+function openZone(z){
+  zoneModal.style.setProperty("--zc", z.color);
+  zmIcon.innerHTML = iconHTML(z.icon, 26, z.color);
+  zmIcon.style.setProperty("--zc", z.color);
+  zmTitle.textContent = z.name;
+  zmSub.textContent = z.sub;
+  zmStatus.textContent = statusLabel(z.status);
+  zmStatus.style.color = statusColor(z.status);
+  zmStatus.style.background = "color-mix(in srgb, "+statusColor(z.status)+" 18%, transparent)";
+  zmStatus.style.border = "1px solid "+statusColor(z.status);
+  zmDesc.textContent = z.desc;
+
+  /* briefing de incidente: substitui a sensacao de "abrir modulo" por
+     "chegar numa cena em andamento" — so aparece quando a zona ja
+     pode ser investigada (nao faz sentido revelar o incidente de uma
+     area ainda bloqueada) */
+  var zi = document.getElementById("zmIncident");
+  if(z.incident && z.status!=="locked"){
+    var resolved = z.status==="done";
+    zi.style.display = "block";
+    zi.classList.toggle("resolved", resolved);
+    document.getElementById("zmIncidentKicker").textContent = resolved ? "✅ INCIDENTE ENCERRADO" : "🚨 INCIDENTE ATIVO";
+    document.getElementById("zmIncidentTitle").textContent = z.incident.title;
+    document.getElementById("zmIncidentBrief").textContent = z.incident.brief;
+  } else {
+    zi.style.display = "none";
+  }
+
+  /* primeira visita a uma zona ja disponivel: avisa como um alerta de
+     campus chegando, nao como um item de menu sendo aberto */
+  if(z.incident && z.status!=="locked" && !campusProgress.visitedZones[z.id]){
+    campusProgress.visitedZones[z.id] = true;
+    saveCampusProgress();
+    showToast({accent:"red", icon:"🚨", title:"NOVO INCIDENTE DETECTADO", sub:z.incident.title});
+  }
+
+  var stats = zoneMissionStats(z.id);
+  var pct = stats.total ? Math.round(stats.done/stats.total*100) : 0;
+  zmBarFill.style.width = pct+"%";
+  zmPct.textContent = pct+"%";
+
+  currentZoneId = z.id;
+  zmMissions.innerHTML = "";
+  (missionsByZone[z.id]||[]).forEach(function(m){
+    var isDone = !!campusProgress.completedMissions[m.id];
+    var row = document.createElement("div");
+    row.className = "zm-mission"+(isDone?" done":"")+(z.status==="locked"?" is-locked":"");
+    row.innerHTML = "<span class='mk'>"+(isDone?iconHTML("check",14,"#39ff9d"):iconHTML(missionTypeIcon(m.type),14))+"</span>"+
+      "<span class='zm-mission-txt'><b>"+m.title+"</b><i>"+missionTypeLabel(m.type)+"</i></span>";
+    if(z.status!=="locked"){
+      row.addEventListener("click", function(){ openMission(m); });
+    }
+    zmMissions.appendChild(row);
+  });
+
+  if(z.status==="locked"){
+    zmLockMsg.style.display = "block";
+    zmLockMsg.innerHTML = iconHTML("lock",13,"#ffb347") + " Conclua as missões de uma zona vizinha para desbloquear esta área do campus.";
+    zmEnterBtn.disabled = true;
+    zmEnterBtn.textContent = "Bloqueado";
+  } else {
+    zmLockMsg.style.display = "none";
+    zmEnterBtn.disabled = false;
+    zmEnterBtn.textContent = z.status==="done" ? "Revisitar Investigação →" : "Investigar Incidente →";
+  }
+  overlay.classList.add("open");
+}
+document.getElementById("zmCloseBtn").addEventListener("click", function(){ overlay.classList.remove("open"); });
+overlay.addEventListener("click", function(ev){ if(ev.target===overlay) overlay.classList.remove("open"); });
+zmEnterBtn.addEventListener("click", function(){
+  var list = missionsByZone[currentZoneId]||[];
+  var next = list.find(function(m){ return !campusProgress.completedMissions[m.id]; });
+  if(next){ openMission(next); } else { overlay.classList.remove("open"); }
+});
+
+
+
+/* ===================== ZOOM / PAN ===================== */
+var stage = document.getElementById("stage");
+var world = document.getElementById("world");
+var scale = 1, panX = 0, panY = 0;
+var isMobile = window.innerWidth <= 640;
+var starsLayerEl = document.getElementById("starsLayer");
+var skylineLayerEl = document.getElementById("skylineLayer");
+// Fator de paralaxe: quanto menor, mais "longe" a camada parece estar (se move
+// menos que o mundo durante o pan/zoom). starsLayer e skylineLayer são filhas
+// do mesmo grupo transformado (#world), então para fazê-las andar mais devagar
+// é preciso um contra-deslocamento local, na proporção inversa da escala atual
+// — veja a dedução do cálculo abaixo.
+var PARALLAX = { sky: 0.25, skyline: 0.5 };
+function applyLayerParallax(layerEl, factor){
+  if(!layerEl) return;
+  // dx,dy = deslocamento local necessário para que o deslocamento final na tela
+  // seja (factor * panX, factor * panY) em vez do (panX, panY) herdado do pai.
+  var dx = (panX * (factor - 1)) / scale;
+  var dy = (panY * (factor - 1)) / scale;
+  layerEl.style.transform = "translate(" + dx + "px," + dy + "px)";
+}
+function applyTransform(){
+  world.style.transform = "translate("+panX+"px,"+panY+"px) scale("+scale+")";
+  applyLayerParallax(starsLayerEl, PARALLAX.sky);
+  applyLayerParallax(skylineLayerEl, PARALLAX.skyline);
+}
+document.getElementById("zoomIn").addEventListener("click", function(){ scale=Math.min(2,scale+0.15); applyTransform(); });
+document.getElementById("zoomOut").addEventListener("click", function(){ scale=Math.max(0.3,scale-0.15); applyTransform(); });
+document.getElementById("zoomCenter").addEventListener("click", function(){ centerOnPlayer(); });
+
+var dragging = false, sx=0, sy=0, spx=0, spy=0;
+function dragStart(x,y){ dragging=true; sx=x; sy=y; spx=panX; spy=panY; stage.classList.add("dragging"); world.classList.add("nodrag"); }
+function dragMove(x,y){ if(!dragging) return; panX = spx + (x-sx); panY = spy + (y-sy); applyTransform(); }
+function dragEnd(){ dragging=false; stage.classList.remove("dragging"); world.classList.remove("nodrag"); }
+
+stage.addEventListener("mousedown", function(e){ dragStart(e.clientX, e.clientY); });
+window.addEventListener("mousemove", function(e){ dragMove(e.clientX, e.clientY); });
+window.addEventListener("mouseup", dragEnd);
+
+stage.addEventListener("touchstart", function(e){ var t=e.touches[0]; dragStart(t.clientX,t.clientY); }, {passive:true});
+stage.addEventListener("touchmove", function(e){ var t=e.touches[0]; dragMove(t.clientX,t.clientY); }, {passive:true});
+stage.addEventListener("touchend", dragEnd);
+
+stage.addEventListener("wheel", function(e){
+  e.preventDefault();
+  scale = Math.max(0.3, Math.min(2, scale + (e.deltaY<0?0.08:-0.08)));
+  applyTransform();
+}, {passive:false});
+
+/* escala inicial (a tela e centralizada no boneco pelo PLAYER_JS,
+   logo apos o personagem ser criado) */
+scale = isMobile ? 0.42 : 0.62;
+
+/* ===================== HUD ===================== */
+updateHud();
+
+/* ===================== EVENTO ALEATORIO ===================== */
+var alertTicker = document.getElementById("alertTicker");
+var alertTxt = document.getElementById("alertTxt");
+setTimeout(function(){
+  alertTxt.textContent = ALERTS[Math.floor(Math.random()*ALERTS.length)];
+  alertTicker.style.display = "flex";
+  alertTicker.addEventListener("click", function(){ alertTicker.style.display="none"; });
+  setTimeout(function(){ alertTicker.style.display="none"; }, 9000);
+}, 2600);
+
+window.addEventListener("resize", function(){ isMobile = window.innerWidth<=640; });
+
+
+/* ===================================================================
+   PERSONAGEM CONTROLAVEL — um agente que o jogador move pela cidade
+   com as setas/WASD (teclado) ou o D-pad (toque). A camera acompanha
+   o personagem enquanto ele anda, e chegar perto de uma zona mostra
+   um aviso para abri-la com a tecla E (ou o botao central do D-pad).
+   =================================================================== */
+var WORLD_MIN_X=40, WORLD_MAX_X=1960, WORLD_MIN_Y=420, WORLD_MAX_Y=1320;
+var PLAYER_SPEED=6.5;
+var playerLayer = document.getElementById("playerLayer");
+var startZone = ZONES.find(function(z){return z.status==="current"}) || ZONES[0];
+var player = { x:startZone.x, y:startZone.y+50, facing:1 };
+
+var playerEl = el("g",{class:"player"});
+playerEl.appendChild(el("ellipse",{class:"pShadow", cx:0, cy:17, rx:14, ry:5}));
+playerEl.appendChild(el("circle",{class:"pGlow", cx:0, cy:0, r:19}));
+var pCharGroup = el("g",{class:"pCharGroup"});
+pCharGroup.appendChild(el("rect",{class:"pBody", x:-11, y:-2, width:22, height:24, rx:8}));
+pCharGroup.appendChild(el("circle",{class:"pHead", cx:0, cy:-14, r:11}));
+pCharGroup.appendChild(el("rect",{class:"pVisor", x:-7, y:-17, width:14, height:5, rx:2.5}));
+playerEl.appendChild(pCharGroup);
+playerLayer.appendChild(playerEl);
+
+function renderPlayer(){
+  playerEl.setAttribute("transform","translate("+player.x+","+player.y+")");
+  pCharGroup.setAttribute("transform","scale("+player.facing+",1)");
+}
+renderPlayer();
+
+function centerOnPlayer(){
+  panX = window.innerWidth/2 - player.x*scale;
+  panY = window.innerHeight/2 - player.y*scale;
+  applyTransform();
+}
+centerOnPlayer();
+
+var playerPrompt = document.getElementById("interactionPrompt");
+var playerPromptTitle = document.getElementById("promptTitle");
+var nearZone = null;
+
+function clamp(v,mn,mx){ return Math.max(mn, Math.min(mx, v)); }
+
+function updateNearZone(){
+  var found = null;
+  for (var i=0;i<ZONES.length;i++){
+    var z = ZONES[i];
+    if(player.x >= z.bx-30 && player.x <= z.bx+z.bw+30 && player.y >= z.by-30 && player.y <= z.by+z.bh+40){
+      found = z; break;
+    }
+  }
+  if(found !== nearZone){
+    nearZone = found;
+    if(nearZone){
+      playerPromptTitle.textContent = "Abrir " + nearZone.name.replace(/^Zona[^—]*—\s*/,"");
+      playerPrompt.classList.add("show");
+    } else {
+      playerPrompt.classList.remove("show");
+    }
+  }
+}
+
+function tryPlayerInteract(){
+  if(overlay.classList.contains("open") || missionOverlay.classList.contains("open")) return;
+  if(nearZone){ openZone(nearZone); }
+}
+
+var moveKeys = {};
+window.addEventListener("keydown", function(e){
+  var k = e.key.toLowerCase();
+  moveKeys[k] = true;
+  if(k==="e"){ tryPlayerInteract(); }
+});
+window.addEventListener("keyup", function(e){ moveKeys[e.key.toLowerCase()] = false; });
+
+document.querySelectorAll("#dpad button[data-key]").forEach(function(btn){
+  var k = btn.getAttribute("data-key");
+  function pressStart(ev){ ev.preventDefault(); moveKeys[k]=true; btn.classList.add("active"); }
+  function pressEnd(){ moveKeys[k]=false; btn.classList.remove("active"); }
+  btn.addEventListener("pointerdown", pressStart);
+  btn.addEventListener("pointerup", pressEnd);
+  btn.addEventListener("pointerleave", pressEnd);
+  btn.addEventListener("pointercancel", pressEnd);
+});
+document.getElementById("dpadInteract").addEventListener("click", tryPlayerInteract);
+
+function gameTick(){
+  if(overlay.classList.contains("open") || missionOverlay.classList.contains("open")){
+    requestAnimationFrame(gameTick);
+    return;
+  }
+  var dx=0, dy=0;
+  if(moveKeys["arrowup"]||moveKeys["w"]) dy -= 1;
+  if(moveKeys["arrowdown"]||moveKeys["s"]) dy += 1;
+  if(moveKeys["arrowleft"]||moveKeys["a"]) dx -= 1;
+  if(moveKeys["arrowright"]||moveKeys["d"]) dx += 1;
+  if(dx||dy){
+    var len = Math.sqrt(dx*dx+dy*dy);
+    dx/=len; dy/=len;
+    player.x = clamp(player.x + dx*PLAYER_SPEED, WORLD_MIN_X, WORLD_MAX_X);
+    player.y = clamp(player.y + dy*PLAYER_SPEED, WORLD_MIN_Y, WORLD_MAX_Y);
+    if(dx!==0) player.facing = dx<0 ? -1 : 1;
+    playerEl.classList.add("walking");
+    renderPlayer();
+    updateNearZone();
+    centerOnPlayer();
+  } else {
+    playerEl.classList.remove("walking");
+  }
+  requestAnimationFrame(gameTick);
+}
+requestAnimationFrame(gameTick);
+updateNearZone();
+
+
+})();
+
+/* ================================================================
+   PARTE 3 — INTERACOES DO MUNDO (NPCs, pontos interativos, minimapa)
+   ================================================================ */
+(function(){
+(function(){
+  var interactives=document.querySelectorAll('.world-interactive');
+  var prompt=document.getElementById('interactionPrompt'), promptTitle=document.getElementById('promptTitle');
+  var panel=document.getElementById('contextPanel'), cpTitle=document.getElementById('cpTitle'), cpDesc=document.getElementById('cpDesc'), cpTag=document.getElementById('cpTag');
+  var active=null;
+  function setActive(el){
+    active=el; promptTitle.textContent=el.getAttribute('data-title')||'Interagir'; prompt.classList.add('show');
+  }
+  function clearActive(){active=null; prompt.classList.remove('show');}
+  function openContext(el){
+    if(!el) return;
+    active=el; cpTitle.textContent=el.getAttribute('data-title')||'Ponto de interesse'; cpDesc.textContent=el.getAttribute('data-desc')||'Há algo interessante aqui.';
+    var type=el.getAttribute('data-type')||'point'; cpTag.textContent=({terminal:'TERMINAL • ATIVO',restricted:'SEGURANÇA • ACESSO',evidence:'EVIDÊNCIA • ENCONTRADA',signal:'COMUNICAÇÃO • DETECTADA'})[type]||'PONTO DE INTERESSE';
+    document.getElementById('cpAction').textContent='Investigar';
+    panel.classList.add('open');
+    if(window.CA2&&CA2.playSound) CA2.playSound(type==='signal'?'ALERT':'UI_CLICK');
+  }
+  var panelMode='point', npcLines=[], npcIndex=0;
+  interactives.forEach(function(el){
+    el.addEventListener('mouseenter',function(){setActive(el)});
+    el.addEventListener('mouseleave',function(){if(active!==el) clearActive()});
+    el.addEventListener('click',function(e){e.stopPropagation();panelMode='point';openContext(el)});
+    el.addEventListener('touchend',function(e){e.stopPropagation();panelMode='point';openContext(el)},{passive:false});
+  });
+  document.addEventListener('keydown',function(e){if((e.key==='e'||e.key==='E')&&active){panelMode='point';openContext(active)}});
+  document.getElementById('cpClose').addEventListener('click',function(){panel.classList.remove('open')});
+  document.getElementById('cpAction').addEventListener('click',function(){
+    if(panelMode==='npc'){
+      npcIndex++;
+      var btn=document.getElementById('cpAction');
+      if(npcIndex<npcLines.length){
+        cpDesc.textContent=npcLines[npcIndex];
+        btn.textContent = (npcIndex<npcLines.length-1) ? 'Continuar' : 'Encerrar conversa';
+      } else {
+        panel.classList.remove('open');
+      }
+      return;
+    }
+    var t=active&&active.getAttribute('data-type');
+    var custom=active&&active.getAttribute('data-msg');
+    var msg=custom||{terminal:'Você encontrou uma sessão deixada aberta. O arquivo foi marcado para investigação.',restricted:'A porta permanece bloqueada. Um log de acesso suspeito foi registrado.',evidence:'A caixa foi registrada como evidência. O identificador foi adicionado à investigação.',signal:'Transmissão detectada: pacote curto, origem desconhecida.'}[t]||'Ponto registrado no seu diário de exploração.';
+    if(window.CA2&&CA2.toast) CA2.toast({icon:'🔎',title:'EXPLORAÇÃO REGISTRADA',sub:msg,type:'success'});
+    panel.classList.remove('open');
+  });
+  /* NPCs com identidade própria — clicar abre um dialogo curto (2 falas)
+     no mesmo painel lateral usado pelos pontos interativos */
+  document.querySelectorAll('.npc').forEach(function(n){
+    n.addEventListener('click',function(e){
+      e.stopPropagation();
+      var name=n.getAttribute('data-npc')||'NPC';
+      var lines=(n.getAttribute('data-lines')||'').split('|').map(function(s){return s.trim();}).filter(Boolean);
+      if(!lines.length) lines=['Estado: ativo · disponível para interação no campus.'];
+      panelMode='npc'; npcLines=lines; npcIndex=0;
+      cpTag.textContent='NPC • CONVERSA';
+      cpTitle.textContent=name;
+      cpDesc.textContent=lines[0];
+      document.getElementById('cpAction').textContent = lines.length>1 ? 'Continuar' : 'Encerrar conversa';
+      panel.classList.add('open');
+      if(window.CA2&&CA2.playSound) CA2.playSound('UI_CLICK');
+    });
+  });
+  /* minimapa: tocar em qualquer ponto recente centraliza a região */
+  var mini=document.querySelector('#minimap svg');
+  mini.addEventListener('click',function(){document.getElementById('zoomCenter').click()});
+
+  /* minimapa: posiciona o ponto atual sobre a zona corrente */
+  try{
+    var cur=ZONES.find(function(z){return z.status==='current'})||ZONES[0], dot=document.getElementById('mmCurrent');
+    if(dot){dot.setAttribute('cx',cur.x);dot.setAttribute('cy',cur.y)}
+  }catch(e){}
+})();
+
+})();
+
+</script>
+</body>
+</html>

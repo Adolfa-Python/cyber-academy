@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#05070d}
+  .ca-view{display:none;position:fixed;inset:0}
+  .ca-view.active{display:block}
+  .ca-view iframe{width:100%;height:100%;border:0;display:block;background:#05070d}
+
+  :root{--void:#05070d;--panel:#0d1526;--panel-2:#111d38;--border:#1c2b4a;--cyan:#00e5ff;--purple:#b537f2;--green:#39ff9d;--muted:#91a7cf}
+
+  #ca-loader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 900px 500px at 15% -10%,rgba(181,55,242,.16),transparent 60%),radial-gradient(ellipse 900px 600px at 90% 5%,rgba(0,229,255,.14),transparent 55%),var(--void);opacity:0;visibility:hidden;transition:opacity .35s ease;font-family:Rajdhani,sans-serif}
+  #ca-loader.show{opacity:1;visibility:visible}
+  #ca-loader::before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,229,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.035) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse 90% 60% at 50% 50%,black,transparent 80%)}
+  #ca-loader::after{content:'';position:fixed;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.55),transparent);animation:ca-scan 2.4s linear infinite;opacity:.6}
+  @keyframes ca-scan{0%{top:0}100%{top:100%}}
+
+  .ca-loader-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
+
+  .ca-ring{position:relative;width:96px;height:96px}
+  .ca-ring i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+  .ca-ring i:nth-child(1){border-top-color:var(--cyan);border-right-color:var(--cyan);animation:ca-spin 1.1s linear infinite}
+  .ca-ring i:nth-child(2){inset:12px;border-bottom-color:var(--purple);border-left-color:var(--purple);animation:ca-spin-rev 1.5s linear infinite}
+  .ca-ring i:nth-child(3){inset:24px;border-top-color:var(--green);border-left-color:var(--green);animation:ca-spin 1.9s linear infinite}
+  .ca-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;font-weight:900;font-size:18px;color:var(--cyan);text-shadow:0 0 14px rgba(0,229,255,.7)}
+  @keyframes ca-spin{to{transform:rotate(360deg)}}
+  @keyframes ca-spin-rev{to{transform:rotate(-360deg)}}
+
+  .ca-loader-title{font-family:Orbitron,sans-serif;font-weight:800;font-size:15px;letter-spacing:5px;color:#e8f4ff;text-transform:uppercase}
+  .ca-loader-title span{background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .ca-loader-sub{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;min-height:16px}
+
+  .ca-bar{width:220px;height:3px;border-radius:2px;background:var(--panel-2);border:1px solid var(--border);overflow:hidden}
+  .ca-bar i{display:block;height:100%;width:35%;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--green));animation:ca-bar-move 1.2s ease-in-out infinite}
+  @keyframes ca-bar-move{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+</style>
+</head>
+<body>
+<div class="ca-view" id="view-selecao"><iframe id="frame-selecao" title="Cyber Academy - Selecao de Modelo"></iframe></div>
+<div class="ca-view active" id="view-login"><iframe id="frame-login" title="Cyber Academy - Login"></iframe></div>
+<div class="ca-view" id="view-aluno"><iframe id="frame-aluno" title="Cyber Academy - Aluno"></iframe></div>
+<div class="ca-view" id="view-cidade"><iframe id="frame-cidade" title="Cyber Academy - Mapa do Campus"></iframe></div>
+<div class="ca-view" id="view-professor"><iframe id="frame-professor" title="Cyber Academy - Painel do Professor"></iframe></div>
+
+<div id="ca-loader" aria-live="polite" aria-busy="true">
+  <div class="ca-loader-inner">
+    <div class="ca-ring"><i></i><i></i><i></i><b>CA</b></div>
+    <div class="ca-loader-title">CYBER<span>·</span>ACADEMY</div>
+    <div class="ca-loader-sub" id="ca-loader-sub">Carregando módulo…</div>
+    <div class="ca-bar"><i></i></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Cada "tela" (selecao, login, aluno, cidade) vive em seu proprio
+  // arquivo HTML dentro de views/, carregado sob demanda via fetch()
+  // e injetado no iframe via srcdoc. Um iframe com srcdoc herda a
+  // origem do documento pai, entao o localStorage (cyberAcademy.*)
+  // continua compartilhado normalmente entre as quatro telas.
+  // IMPORTANTE: como o carregamento usa fetch(), este site precisa
+  // ser servido por um servidor web (http/https) - não funciona
+  // abrindo o index.html direto como arquivo local (file://).
+  var VIEW_URLS = {
+    selecao: 'views/selecao.html',
+    login: 'views/login.html',
+    aluno: 'views/aluno.html',
+    cidade: 'views/cidade.html',
+    professor: 'views/professor.html'
+  };
+  var VIEW_CACHE = {};
+
+  function loadViewHTML(view){
+    if (VIEW_CACHE[view]) return Promise.resolve(VIEW_CACHE[view]);
+    return fetch(VIEW_URLS[view]).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' ao carregar ' + VIEW_URLS[view]);
+      return res.text();
+    }).then(function(text){
+      VIEW_CACHE[view] = text;
+      return text;
+    });
+  }
+
+
+
+  // Troca de "tela": mostra o iframe do app pedido e reatribui seu srcdoc,
+  // o que forca o navegador a recarregar aquele documento do zero (o
+  // script roda de novo e reavalia a sessao/sala atual no localStorage) -
+  // o mesmo efeito que o antigo location.href para outro arquivo .html.
+  var LOADER_LABEL = { selecao: 'Carregando…', login: 'Carregando login…', aluno: 'Carregando painel do aluno…', cidade: 'Carregando mapa do campus…', professor: 'Carregando painel do professor…' };
+  var loaderEl = document.getElementById('ca-loader');
+  var loaderSub = document.getElementById('ca-loader-sub');
+  var MIN_LOADER_MS = 1500; // evita "flash" em trocas muito rapidas
+
+  // ==================================================================
+  // PARTE 2 — UX / GAME FEEL / MICROINTERAÇÕES / MOTION / FEEDBACK
+  // ------------------------------------------------------------------
+  // Camada aditiva injetada dentro de cada iframe (login/aluno/cidade)
+  // depois do carregamento. Não mexe no Design System (cores, fontes,
+  // layout) já aplicado na Parte 1 — só adiciona comportamento e
+  // linguagem de movimento consistente por cima do que já existe.
+  // ==================================================================
+  var CA2_KIT_CSS = [
+    ':root{',
+    '  --ca2-blue: var(--blue, var(--cyan, #00e5ff));',
+    '  --ca2-green: var(--green, #39ff9d);',
+    '  --ca2-amber: var(--amber, #ffb347);',
+    '  --ca2-red: var(--red, #ff3b5c);',
+    '  --ca2-purple: var(--purple, #b537f2);',
+    '  --ca2-panel: var(--panel-2, #111d38);',
+    '  --ca2-border: var(--panel-border, var(--border, #1c2b4a));',
+    '  --ca2-text: var(--text, #e8f4ff);',
+    '  --ca2-text-dim: var(--text-dim, #91a7cf);',
+    '  --ca2-ease: cubic-bezier(.2,.7,.3,1);',
+    '}',
+    '/* ---- microinteracoes: hover leve, clique com compressao ---- */',
+    'button, .btn, .mc-btn, .module-card, .trail-node, .shop-item, .shop-buy,',
+    '.hopt, .vbtn, .teaser-card, .legis-card, .dd-choice-btn, .dd-cat-card,',
+    '.inbox-item, .glossary-card, .fps-swatch, .mode-option, .dd-evidence-card,',
+    '.dd-case-row, .fav-star-btn{',
+    '  transition: transform .16s var(--ca2-ease), box-shadow .16s var(--ca2-ease), border-color .16s var(--ca2-ease), filter .16s var(--ca2-ease) !important;',
+    '}',
+    'button:not(:disabled):hover, .btn:not(:disabled):hover, .mc-btn:not(:disabled):hover,',
+    '.shop-buy:not(:disabled):hover, .hopt:not(:disabled):hover, .vbtn:not(:disabled):hover,',
+    '.teaser-card:hover, .legis-card:hover, .dd-choice-btn:not(:disabled):hover, .dd-cat-card:hover,',
+    '.glossary-card:hover, .fps-swatch:hover, .mode-option:hover, .dd-evidence-card:not(.revealed):hover,',
+    '.dd-case-row:hover{ transform: translateY(-2px); }',
+    'button:not(:disabled):active, .btn:not(:disabled):active, .mc-btn:not(:disabled):active,',
+    '.shop-buy:not(:disabled):active, .hopt:not(:disabled):active, .vbtn:not(:disabled):active,',
+    '.teaser-card:active, .legis-card:active, .dd-choice-btn:not(:disabled):active, .dd-cat-card:active,',
+    '.fav-star-btn:active{ transform: scale(.96) !important; }',
+    '.module-card:not(.locked):hover{ transform: translateY(-4px) !important; }',
+    '.trail-node .tn-circle{ transition: transform .16s var(--ca2-ease), box-shadow .16s var(--ca2-ease), border-color .16s var(--ca2-ease); }',
+    '.trail-node:not(:disabled):active .tn-circle{ transform: scale(.9); }',
+    '.fav-star-btn.ca2-pop{ animation: ca2-pop .3s var(--ca2-ease); }',
+    '@keyframes ca2-pop{ 0%{transform:scale(1);} 45%{transform:scale(1.35);} 100%{transform:scale(1);} }',
+    '/* ---- linguagem de movimento: entrada/saida, modal, notificacao ---- */',
+    '@keyframes ca2-fadeInUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }',
+    '@keyframes ca2-modalIn{ from{opacity:0; transform:scale(.94) translateY(6px);} to{opacity:1; transform:scale(1) translateY(0);} }',
+    '@keyframes ca2-pulseShort{ 0%,100%{ box-shadow:0 0 0 0 rgba(0,229,255,0);} 40%{ box-shadow:0 0 0 8px rgba(0,229,255,.18);} }',
+    '@keyframes ca2-unlockPulse{ 0%{ transform:scale(1); filter:brightness(1);} 35%{ transform:scale(1.07); filter:brightness(1.35);} 100%{ transform:scale(1); filter:brightness(1);} }',
+    '@keyframes ca2-slideInRight{ from{opacity:0; transform:translateX(24px);} to{opacity:1; transform:translateX(0);} }',
+    '@keyframes ca2-slideOutRight{ from{opacity:1; transform:translateX(0);} to{opacity:0; transform:translateX(24px);} }',
+    '@keyframes ca2-xpFloat{ 0%{opacity:0; transform:translateY(4px) scale(.9);} 15%{opacity:1; transform:translateY(-2px) scale(1);} 75%{opacity:1; transform:translateY(-14px) scale(1);} 100%{opacity:0; transform:translateY(-26px) scale(.95);} }',
+    '@keyframes ca2-levelUpRing{ 0%{ transform:scale(.6); opacity:0;} 40%{ opacity:1;} 100%{ transform:scale(1.6); opacity:0;} }',
+    '.view.active, .step.active, .dd-scene{ animation: ca2-fadeInUp .32s var(--ca2-ease); }',
+    '.feedback.show, .dd-feedback{ animation: ca2-fadeInUp .3s var(--ca2-ease); }',
+    '.ca2-unlocking{ animation: ca2-unlockPulse .6s var(--ca2-ease); }',
+    '.ca2-modal-anim{ animation: ca2-modalIn .28s var(--ca2-ease); }',
+    '/* ---- sistema de toast (nao bloqueia a tela) ---- */',
+    '#ca2-toast-stack{ position:fixed; top:16px; right:16px; z-index:99998; display:flex; flex-direction:column; gap:10px; pointer-events:none; max-width:min(360px,90vw); }',
+    '.ca2-toast{ pointer-events:auto; display:flex; align-items:flex-start; gap:10px; background:linear-gradient(180deg, rgba(13,21,38,.97), rgba(9,14,26,.97)); border:1px solid var(--ca2-border); border-left:3px solid var(--ca2-blue); border-radius:12px; padding:12px 14px; box-shadow:0 18px 40px -18px rgba(0,0,0,.6); color:var(--ca2-text); font-family:Rajdhani, sans-serif; animation: ca2-slideInRight .28s var(--ca2-ease); }',
+    '.ca2-toast.leaving{ animation: ca2-slideOutRight .22s var(--ca2-ease) forwards; }',
+    '.ca2-toast.success{ border-left-color:var(--ca2-green); }',
+    '.ca2-toast.unlock{ border-left-color:var(--ca2-purple); }',
+    '.ca2-toast.achievement{ border-left-color:var(--ca2-amber); }',
+    '.ca2-toast .ca2-toast-icon{ font-size:1.3rem; line-height:1; flex-shrink:0; }',
+    '.ca2-toast .ca2-toast-body{ min-width:0; }',
+    '.ca2-toast .ca2-toast-title{ font-weight:800; font-size:.86rem; margin-bottom:2px; }',
+    '.ca2-toast .ca2-toast-sub{ font-size:.78rem; color:var(--ca2-text-dim); }',
+    '/* ---- XP flutuante ---- */',
+    '.ca2-xp-float{ position:fixed; z-index:99997; font-family:"JetBrains Mono", monospace; font-weight:800; font-size:.95rem; color:var(--ca2-amber); pointer-events:none; animation: ca2-xpFloat 1.1s var(--ca2-ease) forwards; text-shadow:0 0 12px rgba(255,179,71,.6); }',
+    '/* ---- LEVEL UP overlay curto ---- */',
+    '#ca2-levelup{ position:fixed; inset:0; z-index:99996; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; }',
+    '#ca2-levelup.show{ animation: ca2-fadeInUp .3s var(--ca2-ease); opacity:1; }',
+    '#ca2-levelup .ca2-lu-card{ position:relative; text-align:center; background:linear-gradient(180deg, rgba(13,21,38,.97), rgba(9,14,26,.97)); border:1px solid var(--ca2-amber); border-radius:18px; padding:26px 40px; box-shadow:0 30px 60px -20px rgba(0,0,0,.7); }',
+    '#ca2-levelup .ca2-lu-ring{ position:absolute; inset:-14px; border-radius:24px; border:2px solid var(--ca2-amber); animation: ca2-levelUpRing 1s var(--ca2-ease); }',
+    '#ca2-levelup .ca2-lu-kicker{ font-family:Orbitron,sans-serif; font-size:.72rem; letter-spacing:.2em; color:var(--ca2-amber); margin-bottom:6px; }',
+    '#ca2-levelup .ca2-lu-title{ font-family:Orbitron,sans-serif; font-size:1.6rem; font-weight:900; color:var(--ca2-text); }',
+    '/* ---- skeleton de carregamento ---- */',
+    '.ca2-skeleton{ position:relative; overflow:hidden; background:var(--ca2-panel); border-radius:10px; }',
+    '.ca2-skeleton::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); animation: ca2-skeletonSweep 1.3s ease-in-out infinite; }',
+    '@keyframes ca2-skeletonSweep{ from{ transform:translateX(-100%);} to{ transform:translateX(100%);} }',
+    '/* ---- reduced motion: respeita a preferencia do sistema ---- */',
+    '@media (prefers-reduced-motion: reduce){',
+    '  *, *::before, *::after{ animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important; }',
+    '}',
+    'body.ca2-static *, body.ca2-static *::before, body.ca2-static *::after{ animation:none !important; transition:none !important; }'
+  ].join('\n');
+
+  var CA2_KIT_JS = [
+    '(function(){',
+    '  if(window.CA2) return;',
+    '  var AUDIO_KEY="cyberAcademy.audioEnabled";',
+    '  function audioEnabled(){ try{ return localStorage.getItem(AUDIO_KEY)!=="0"; }catch(e){ return true; } }',
+    '  var actx=null;',
+    '  function beep(freq,dur,type){',
+    '    if(!audioEnabled()) return;',
+    '    try{',
+    '      actx = actx || new (window.AudioContext||window.webkitAudioContext)();',
+    '      var o=actx.createOscillator(), g=actx.createGain();',
+    '      o.type=type||"sine"; o.frequency.value=freq;',
+    '      g.gain.value=.06;',
+    '      o.connect(g); g.connect(actx.destination);',
+    '      o.start();',
+    '      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);',
+    '      o.stop(actx.currentTime+dur);',
+    '    }catch(e){}',
+    '  }',
+    '  var SOUND_MAP={',
+    '    UI_CLICK:function(){ beep(720,.06,"sine"); },',
+    '    MISSION_START:function(){ beep(440,.12,"triangle"); setTimeout(function(){beep(660,.12,"triangle");},110); },',
+    '    MISSION_COMPLETE:function(){ beep(523,.1,"sine"); setTimeout(function(){beep(659,.1,"sine");},100); setTimeout(function(){beep(784,.16,"sine");},200); },',
+    '    XP_GAIN:function(){ beep(880,.08,"square"); },',
+    '    LEVEL_UP:function(){ beep(523,.1); setTimeout(function(){beep(659,.1);},90); setTimeout(function(){beep(784,.1);},180); setTimeout(function(){beep(1046,.2);},270); },',
+    '    SECRET_FOUND:function(){ beep(988,.1,"triangle"); setTimeout(function(){beep(1318,.15,"triangle");},100); },',
+    '    ALERT:function(){ beep(220,.2,"sawtooth"); }',
+    '  };',
+    '  function ensureStack(){',
+    '    var s=document.getElementById("ca2-toast-stack");',
+    '    if(!s){ s=document.createElement("div"); s.id="ca2-toast-stack"; document.body.appendChild(s); }',
+    '    return s;',
+    '  }',
+    '  function toast(opts){',
+    '    opts = typeof opts==="string" ? {title:opts} : (opts||{});',
+    '    var stack=ensureStack();',
+    '    var el=document.createElement("div");',
+    '    el.className="ca2-toast"+(opts.type?(" "+opts.type):"");',
+    '    var iconDiv=document.createElement("div"); iconDiv.className="ca2-toast-icon"; iconDiv.textContent=opts.icon||"\u2713";',
+    '    var body=document.createElement("div"); body.className="ca2-toast-body";',
+    '    var titleDiv=document.createElement("div"); titleDiv.className="ca2-toast-title"; titleDiv.textContent=opts.title||"";',
+    '    body.appendChild(titleDiv);',
+    '    if(opts.sub){ var subDiv=document.createElement("div"); subDiv.className="ca2-toast-sub"; subDiv.textContent=opts.sub; body.appendChild(subDiv); }',
+    '    el.appendChild(iconDiv); el.appendChild(body);',
+    '    stack.appendChild(el);',
+    '    var life = opts.duration || 3200;',
+    '    setTimeout(function(){ el.classList.add("leaving"); setTimeout(function(){ el.remove(); }, 260); }, life);',
+    '    return el;',
+    '  }',
+    '  function xpFloat(amount, anchorEl){',
+    '    var rect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : {left:window.innerWidth-90, top:70};',
+    '    var el=document.createElement("div");',
+    '    el.className="ca2-xp-float";',
+    '    el.style.left=(rect.left)+"px";',
+    '    el.style.top=(rect.top)+"px";',
+    '    el.textContent=(amount>=0?"+":"")+amount+" XP";',
+    '    document.body.appendChild(el);',
+    '    setTimeout(function(){ el.remove(); }, 1150);',
+    '  }',
+    '  function levelUp(level){',
+    '    var el=document.getElementById("ca2-levelup");',
+    '    if(!el){ el=document.createElement("div"); el.id="ca2-levelup"; el.innerHTML=\'<div class="ca2-lu-card"><div class="ca2-lu-ring"></div><div class="ca2-lu-kicker">LEVEL UP</div><div class="ca2-lu-title"></div></div>\'; document.body.appendChild(el); }',
+    '    el.querySelector(".ca2-lu-title").textContent = level!=null ? ("N\u00cdVEL "+level) : "SUBIU DE N\u00cdVEL";',
+    '    el.classList.add("show");',
+    '    CA2.playSound("LEVEL_UP");',
+    '    setTimeout(function(){ el.classList.remove("show"); }, 1500);',
+    '  }',
+    '  window.CA2 = {',
+    '    toast: toast,',
+    '    xpFloat: xpFloat,',
+    '    levelUp: levelUp,',
+    '    playSound: function(name){ var fn=SOUND_MAP[name]; if(fn) fn(); },',
+    '    setAudioEnabled: function(v){ try{ localStorage.setItem(AUDIO_KEY, v?"1":"0"); }catch(e){} },',
+    '    isAudioEnabled: audioEnabled',
+    '  };',
+    '  document.addEventListener("click", function(e){',
+    '    var t = e.target.closest && e.target.closest("button, .btn, .mc-btn, .shop-buy, .vbtn, .hopt, .dd-choice-btn");',
+    '    if(t && !t.disabled){ CA2.playSound("UI_CLICK"); }',
+    '  }, true);',
+    '  function watchXpBadge(){',
+    '    var badge = document.getElementById("xpBadge");',
+    '    if(!badge) return;',
+    '    var last = badge.textContent;',
+    '    var mo = new MutationObserver(function(){',
+    '      var now = badge.textContent;',
+    '      if(now!==last){',
+    '        var prevMatch = last.match(/(-?\\d+)/), nowMatch = now.match(/(-?\\d+)/);',
+    '        if(prevMatch && nowMatch){',
+    '          var delta = parseInt(nowMatch[1],10) - parseInt(prevMatch[1],10);',
+    '          if(delta>0){',
+    '            badge.style.animation="none"; void badge.offsetWidth; badge.style.animation="ca2-pulseShort .5s ease";',
+    '            xpFloat(delta, badge);',
+    '            CA2.playSound("XP_GAIN");',
+    '          }',
+    '        }',
+    '        last = now;',
+    '      }',
+    '    });',
+    '    mo.observe(badge, {childList:true, characterData:true, subtree:true});',
+    '  }',
+    '  function watchUnlocks(){',
+    '    var seenLocked = new WeakSet();',
+    '    document.querySelectorAll(".module-card.locked, .trail-node.locked").forEach(function(el){ seenLocked.add(el); });',
+    '    var mo = new MutationObserver(function(muts){',
+    '      muts.forEach(function(m){',
+    '        if(m.type==="attributes" && m.attributeName==="class"){',
+    '          var el = m.target;',
+    '          var wasLocked = seenLocked.has(el);',
+    '          var isLocked = el.classList.contains("locked");',
+    '          if(wasLocked && !isLocked){',
+    '            el.classList.add("ca2-unlocking");',
+    '            setTimeout(function(){ el.classList.remove("ca2-unlocking"); }, 650);',
+    '            CA2.playSound("SECRET_FOUND");',
+    '            var titleEl = el.querySelector(".mc-title, .tn-label");',
+    '            toast({icon:"\ud83d\udd13", type:"unlock", title:"NOVA \u00c1REA DESBLOQUEADA", sub: titleEl?titleEl.textContent:""});',
+    '            seenLocked.delete(el);',
+    '          } else if(!wasLocked && isLocked){',
+    '            seenLocked.add(el);',
+    '          }',
+    '        }',
+    '      });',
+    '    });',
+    '    document.querySelectorAll(".module-card, .trail-node").forEach(function(el){',
+    '      mo.observe(el, {attributes:true, attributeFilter:["class"]});',
+    '    });',
+    '  }',
+    '  function boot(){ watchXpBadge(); watchUnlocks(); }',
+    '  if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", boot); } else { boot(); }',
+    '})();'
+  ].join('\n');
+
+  function CA2_injectEnhancements(doc){
+    if(!doc || !doc.head || !doc.body) return;
+    try{
+      if(!doc.getElementById('ca2-kit-style')){
+        var style = doc.createElement('style');
+        style.id = 'ca2-kit-style';
+        style.textContent = CA2_KIT_CSS;
+        doc.head.appendChild(style);
+      }
+      if(!doc.getElementById('ca2-kit-script')){
+        var script = doc.createElement('script');
+        script.id = 'ca2-kit-script';
+        script.textContent = CA2_KIT_JS;
+        doc.body.appendChild(script);
+      }
+    }catch(e){ /* silencioso: reforco visual e opcional, nunca deve travar o app */ }
+  }
+
+  // ==================================================================
+  // PARTE 3 — CA3: CAMADA DE CONSISTÊNCIA GLOBAL
+  // ------------------------------------------------------------------
+  // Injetada por cima do CA2, no MESMO ponto (toda vez que qualquer tela
+  // carrega), sem depender de nada específico de uma view. Resolve os 3
+  // itens priorizados nesta rodada, para TODAS as telas de uma vez só:
+  //
+  //   1) Design premium consistente -> microinterações de hover/press
+  //      aplicadas às classes REAIS de cada tela (inclusive cidade.html
+  //      e professor.html, que o CA2 não cobria).
+  //   2) Microinterações               -> mesmo item acima + feedback de clique.
+  //   3) Feedback audiovisual          -> widget único 🔊/🎵/🔔, com 3 canais
+  //      independentes (master / música / efeitos) compartilhados via
+  //      localStorage entre TODAS as telas (elas rodam em iframes
+  //      separados, mas no mesmo "origin", então localStorage é comum).
+  //
+  // Importante: nunca duplica som já coberto pelo CA2 (não repete os
+  // seletores .btn/.mc-btn/.shop-buy/.vbtn/.hopt/.dd-choice-btn) — só
+  // adiciona o que faltava, e faz o flag legado do CA2
+  // (cyberAcademy.audioEnabled) espelhar o novo estado unificado, para
+  // que os dois kits nunca fiquem dessincronizados.
+  // ==================================================================
+  var CA3_KIT_CSS = [
+    '#ca3-audio-widget{ position:fixed; bottom:16px; right:16px; z-index:99995; display:flex; gap:6px; padding:6px; border-radius:14px; background:rgba(6,9,16,.72); border:1px solid rgba(255,255,255,.09); backdrop-filter:blur(8px); box-shadow:0 10px 30px -14px rgba(0,0,0,.6); }',
+    '.ca3-audio-btn{ width:32px; height:32px; border-radius:9px; border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.045); color:#e8f4ff; font-size:14px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; transition:transform .15s cubic-bezier(.2,.7,.3,1), background .15s ease, opacity .15s ease, filter .15s ease; }',
+    '.ca3-audio-btn:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }',
+    '.ca3-audio-btn:active{ transform:scale(.9); }',
+    '.ca3-audio-btn.off{ opacity:.35; filter:grayscale(1); }',
+    '.ca3-audio-btn:focus-visible{ outline:2px solid #00e5ff; outline-offset:2px; }',
+    '@media (max-width:520px){ #ca3-audio-widget{ bottom:10px; right:10px; padding:5px; gap:4px; } .ca3-audio-btn{ width:28px; height:28px; font-size:12px; } }',
+    '/* ---- microinteracoes adicionais: cobre classes do Mapa do Campus e da Area do Professor,',
+    '   que o kit CA2 (focado no aluno/hub) ainda nao alcancava ---- */',
+    '.hud-btn, .tab-btn, .icon-btn, .collapse-btn, .menu-btn, .attn-card, .reco-card, .room-card, .rank-row{',
+    '  transition:transform .15s cubic-bezier(.2,.7,.3,1), box-shadow .15s ease, border-color .15s ease, filter .15s ease;',
+    '}',
+    '.hud-btn:hover, .tab-btn:hover, .icon-btn:hover, .collapse-btn:hover, .menu-btn:hover,',
+    '.attn-card:hover, .reco-card:hover, .room-card:hover{ transform:translateY(-2px); }',
+    '.hud-btn:active, .tab-btn:active, .icon-btn:active, .collapse-btn:active, .menu-btn:active{ transform:scale(.94); }',
+    '/* Prédios e NPCs do mapa sao <g> SVG posicionados via atributo transform=translate(x,y).',
+    '   CSS transform no hover substituiria esse atributo e "teleportaria" o elemento -',
+    '   por isso o destaque aqui e por filter (brilho), nunca por transform. */',
+    '.district, .npc{ transition:filter .15s ease; cursor:pointer; }',
+    '.district:hover, .npc:hover{ filter:brightness(1.15); }',
+    '@media (prefers-reduced-motion:reduce){',
+    '  #ca3-audio-widget, .ca3-audio-btn, .hud-btn, .tab-btn, .icon-btn, .collapse-btn, .menu-btn,',
+    '  .attn-card, .reco-card, .room-card, .rank-row, .district, .npc{ transition:none !important; animation:none !important; }',
+    '}'
+  ].join('\n');
+
+  var CA3_KIT_JS = [
+    '(function(){',
+    '  if(window.CA3) return;',
+    '  var KEYS = { master:"cyberAcademy.audio.master", music:"cyberAcademy.audio.music", sfx:"cyberAcademy.audio.sfx" };',
+    '  var LEGACY_KEY = "cyberAcademy.audioEnabled"; // flag original do CA2 (Parte 2)',
+    '  function readBool(key, def){',
+    '    try{ var v=localStorage.getItem(key); return v===null ? def : v!=="0"; }catch(e){ return def; }',
+    '  }',
+    '  function writeBool(key, val){ try{ localStorage.setItem(key, val?"1":"0"); }catch(e){} }',
+    '  // Migracao silenciosa: quem ja tinha desativado o som pelo kit antigo (CA2)',
+    '  // continua com o som desativado no novo widget, na primeira vez que ele aparecer.',
+    '  var legacyDefault = readBool(LEGACY_KEY, true);',
+    '  var state = {',
+    '    master: readBool(KEYS.master, legacyDefault),',
+    '    music: readBool(KEYS.music, true),',
+    '    sfx: readBool(KEYS.sfx, true)',
+    '  };',
+    '  function persistAll(){',
+    '    writeBool(KEYS.master, state.master); writeBool(KEYS.music, state.music); writeBool(KEYS.sfx, state.sfx);',
+    '    writeBool(LEGACY_KEY, state.master && state.sfx); // mantem o CA2 (beep de clique, XP, level-up) sincronizado',
+    '  }',
+    '  persistAll();',
+    '  function effSfx(){ return state.master && state.sfx; }',
+    '  function effMusic(){ return state.master && state.music; }',
+    '  function setChannel(ch, val){',
+    '    state[ch] = !!val; persistAll(); updateWidget();',
+    '    if(ch==="music" && !effMusic() && window.AmbientAudio && typeof window.AmbientAudio.stop==="function"){ window.AmbientAudio.stop(); }',
+    '  }',
+    '  window.CA3 = {',
+    '    isMasterOn:function(){ return state.master; },',
+    '    isMusicOn:effMusic,',
+    '    isSfxOn:effSfx,',
+    '    setMaster:function(v){ setChannel("master", v); },',
+    '    setMusic:function(v){ setChannel("music", v); },',
+    '    setSfx:function(v){ setChannel("sfx", v); }',
+    '  };',
+    '  var actx=null;',
+    '  function tick(){',
+    '    if(!effSfx()) return;',
+    '    try{',
+    '      actx = actx || new (window.AudioContext||window.webkitAudioContext)();',
+    '      var o=actx.createOscillator(), g=actx.createGain();',
+    '      o.type="sine"; o.frequency.value=640; g.gain.value=.05;',
+    '      o.connect(g); g.connect(actx.destination); o.start();',
+    '      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+.05);',
+    '      o.stop(actx.currentTime+.06);',
+    '    }catch(e){}',
+    '  }',
+    '  var LABELS = { master:["\ud83d\udd0a","Som geral"], music:["\ud83c\udfb5","M\u00fasica ambiente"], sfx:["\ud83d\udd14","Efeitos sonoros"] };',
+    '  function ensureWidget(){',
+    '    if(document.getElementById("ca3-audio-widget")) return;',
+    '    var wrap=document.createElement("div");',
+    '    wrap.id="ca3-audio-widget"; wrap.setAttribute("role","group"); wrap.setAttribute("aria-label","Controles de audio");',
+    '    ["master","music","sfx"].forEach(function(ch){',
+    '      var b=document.createElement("button");',
+    '      b.type="button"; b.className="ca3-audio-btn"; b.dataset.ca3Ch=ch;',
+    '      b.title=LABELS[ch][1]; b.setAttribute("aria-label",LABELS[ch][1]); b.textContent=LABELS[ch][0];',
+    '      b.addEventListener("click", function(){ setChannel(ch, !state[ch]); tick(); });',
+    '      wrap.appendChild(b);',
+    '    });',
+    '    document.body.appendChild(wrap);',
+    '    updateWidget();',
+    '  }',
+    '  function updateWidget(){',
+    '    var wrap=document.getElementById("ca3-audio-widget"); if(!wrap) return;',
+    '    Array.prototype.forEach.call(wrap.querySelectorAll(".ca3-audio-btn"), function(b){',
+    '      var ch=b.dataset.ca3Ch, on = ch==="master" ? state.master : (state.master && state[ch]);',
+    '      b.classList.toggle("off", !on);',
+    '      b.setAttribute("aria-pressed", on ? "true" : "false");',
+    '    });',
+    '  }',
+    '  document.addEventListener("click", function(e){',
+    '    var t = e.target.closest && e.target.closest(',
+    '      ".hud-btn, .district, .npc, .mm-area:not(.mm-gated), .zm-missions-label,' +
+      ' .tab-btn, .icon-btn, .collapse-btn, .menu-btn, .attn-card, .reco-card, .room-card, .rank-row, .filter-count"',
+    '    );',
+    '    if(t) tick();',
+    '  }, true);',
+    '  function boot(){ ensureWidget(); }',
+    '  if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", boot); } else { boot(); }',
+    '})();'
+  ].join('\n');
+
+  function CA3_injectEnhancements(doc){
+    if(!doc || !doc.head || !doc.body) return;
+    try{
+      if(!doc.getElementById('ca3-kit-style')){
+        var style = doc.createElement('style');
+        style.id = 'ca3-kit-style';
+        style.textContent = CA3_KIT_CSS;
+        doc.head.appendChild(style);
+      }
+      if(!doc.getElementById('ca3-kit-script')){
+        var script = doc.createElement('script');
+        script.id = 'ca3-kit-script';
+        script.textContent = CA3_KIT_JS;
+        doc.body.appendChild(script);
+      }
+    }catch(e){ /* silencioso: reforco visual e opcional, nunca deve travar o app */ }
+  }
+
+  function CA_showLoader(view){
+    loaderSub.textContent = LOADER_LABEL[view] || 'Carregando…';
+    loaderEl.classList.add('show');
+  }
+
+  function CA_hideLoader(){
+    loaderEl.classList.remove('show');
+  }
+
+  function CA_switchTo(view){
+    if (!VIEW_URLS.hasOwnProperty(view)) return;
+
+    CA_showLoader(view);
+
+    var startedAt = Date.now();
+    var iframe = document.getElementById('frame-' + view);
+
+    var onReady = function(){
+      ['selecao', 'login', 'aluno', 'cidade', 'professor'].forEach(function(v){
+        document.getElementById('view-' + v).classList.toggle('active', v === view);
+      });
+      CA2_injectEnhancements(iframe.contentDocument);
+      CA3_injectEnhancements(iframe.contentDocument);
+      var elapsed = Date.now() - startedAt;
+      var remaining = Math.max(0, MIN_LOADER_MS - elapsed);
+      setTimeout(CA_hideLoader, remaining);
+    };
+
+    loadViewHTML(view).then(function(html){
+      iframe.onload = onReady;
+      iframe.srcdoc = html;
+    }).catch(function(err){
+      CA_hideLoader();
+      loaderSub.textContent = 'Erro ao carregar esta tela.';
+      console.error('[CyberAcademy] Falha ao carregar view "' + view + '":', err);
+      alert('Não foi possível carregar esta tela (' + view + '). Este site precisa ser aberto por um servidor web (http/https), não direto como arquivo local. Detalhe técnico: ' + err.message);
+    });
+  }
+  window.CA_switchTo = CA_switchTo;
+  window.CA_goHub = function(){ CA_switchTo('aluno'); };
+
+  CA_switchTo('selecao');
+})();
+</script>
+</body>
+</html>

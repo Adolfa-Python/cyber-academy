@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Academy — Guia de Instalação</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--panel2:#10243b;--text:#eaf4ff;--muted:#9db2c8;--accent:#28d7c4;--accent2:#7c5cff;--ok:#55e58a;--warn:#ffd166}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 80% 0%,#172b4a 0,#07111f 45%);color:var(--text);line-height:1.6}
+header{padding:56px 22px 42px;border-bottom:1px solid #20354d;background:linear-gradient(135deg,#0b1930cc,#091421cc)}
+.wrap{max-width:1050px;margin:auto}.badge{display:inline-block;padding:7px 12px;border:1px solid #28506d;border-radius:999px;color:var(--accent);font-size:13px;background:#0b1b2b}
+h1{font-size:42px;line-height:1.1;margin:18px 0 10px}h2{margin-top:42px;font-size:26px}h3{margin-top:26px}.lead{color:var(--muted);font-size:18px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0}.card{background:linear-gradient(180deg,var(--panel),#0a1727);border:1px solid #1c344d;border-radius:18px;padding:22px;box-shadow:0 12px 30px #0003}.card strong{display:block;margin-bottom:7px}
+code,pre{font-family:Consolas,monospace}code{background:#06101d;border:1px solid #1a3046;padding:3px 7px;border-radius:7px;color:#bcecff}pre{background:#050d17;border:1px solid #1c344d;border-radius:14px;padding:17px;overflow:auto;color:#d8edff}
+.step{display:flex;gap:15px;align-items:flex-start;margin:18px 0}.num{flex:0 0 34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#04101b;font-weight:800}
+.note{border-left:4px solid var(--warn);background:#211d0d;padding:14px 17px;border-radius:10px;color:#ffe7a3}.success{border-left:4px solid var(--ok);background:#0d2118;padding:14px 17px;border-radius:10px;color:#bdf4ce}
+table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:12px;border-bottom:1px solid #1d344b}th{color:#bdefff}
+footer{margin-top:55px;padding:28px 0;color:var(--muted);border-top:1px solid #20354d}
+a{color:#72e9df}.pill{display:inline-block;margin:3px 5px 3px 0;padding:5px 9px;border-radius:8px;background:#10263c;color:#cdeaff}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">CYBER ACADEMY • GUIA OFICIAL</span>
+<h1>Guia de Instalação e Acesso</h1>
+<p class="lead">Manual rápido para instalar, iniciar e acessar o Cyber Academy no computador servidor e em outros computadores da mesma rede.</p>
+</div></header>
+<main class="wrap">
+<section>
+<h2>1. Requisitos</h2>
+<div class="grid">
+<div class="card"><strong>Windows</strong>Windows 10 ou 11 recomendado.</div>
+<div class="card"><strong>Node.js</strong>Node.js 22.5 ou superior. A versão 24.19.0 também é compatível.</div>
+<div class="card"><strong>Rede</strong>Para vários computadores, todos devem estar na mesma rede local.</div>
+</div>
+</section>
+
+<section>
+<h2>2. Instalação</h2>
+<div class="step"><div class="num">1</div><div>Extraia o ZIP do Cyber Academy em uma pasta simples, por exemplo <code>C:\Cyber-Academy</code>.</div></div>
+<div class="step"><div class="num">2</div><div>Abra a pasta extraída e localize <code>start-server.bat</code>.</div></div>
+<div class="step"><div class="num">3</div><div>Não abra o <code>index.html</code> com duplo clique. O projeto deve ser executado pelo servidor.</div></div>
+<div class="success"><b>Importante:</b> nesta versão não é necessário executar <code>npm install</code>.</div>
+</section>
+
+<section>
+<h2>3. Iniciar o servidor</h2>
+<p>Dê dois cliques em:</p>
+<pre>start-server.bat</pre>
+<p>Uma janela preta permanecerá aberta. Aguarde a mensagem indicando que o servidor está escutando na porta <code>3000</code>.</p>
+<pre>http://localhost:3000</pre>
+<div class="note"><b>Não feche a janela do servidor</b> enquanto o Cyber Academy estiver sendo usado. Para desligar corretamente, pressione <code>Ctrl + C</code>.</div>
+</section>
+
+<section>
+<h2>4. Acesso no computador servidor</h2>
+<p>No Chrome, Edge ou outro navegador, abra:</p>
+<pre>http://localhost:3000</pre>
+<p>Esse é o endereço para o próprio computador que está executando o servidor.</p>
+</section>
+
+<section>
+<h2>5. Acesso em outros computadores</h2>
+<p>Primeiro, todos os computadores precisam estar conectados à mesma rede.</p>
+<div class="step"><div class="num">1</div><div>No computador servidor, execute <code>allow-firewall-private.bat</code> se o Windows Firewall bloquear o acesso.</div></div>
+<div class="step"><div class="num">2</div><div>Execute <code>start-server.bat</code>.</div></div>
+<div class="step"><div class="num">3</div><div>Observe no terminal o endereço de rede local, normalmente parecido com <code>http://192.168.1.102:3000</code>.</div></div>
+<div class="step"><div class="num">4</div><div>No outro computador, abra exatamente esse endereço.</div></div>
+<div class="note"><b>Não use localhost no segundo computador.</b> <code>localhost</code> aponta para o próprio computador que está navegando.</div>
+</section>
+
+<section>
+<h2>6. Professor</h2>
+<p>O professor entra pelo <b>Painel do Professor</b> e pode criar e administrar suas turmas, atividades e acompanhamento.</p>
+<p>Para criar uma conta, use a opção <b>Criar conta de professor</b>. Cada professor pode escolher sua própria senha.</p>
+</section>
+
+<section>
+<h2>7. Criar uma turma</h2>
+<div class="step"><div class="num">1</div><div>Abra <b>Minhas salas</b>.</div></div>
+<div class="step"><div class="num">2</div><div>Crie uma nova sala/turma.</div></div>
+<div class="step"><div class="num">3</div><div>Gere o código da turma.</div></div>
+<div class="step"><div class="num">4</div><div>Compartilhe o código com os alunos.</div></div>
+<p>O código é armazenado no servidor/banco central. O aluno usa esse código para entrar na turma.</p>
+</section>
+
+<section>
+<h2>8. Aluno</h2>
+<p>O aluno informa:</p>
+<div class="grid">
+<div class="card"><strong>Nome</strong>Nome do aluno.</div>
+<div class="card"><strong>Código da turma</strong><b>Obrigatório.</b> É o código fornecido pelo professor.</div>
+<div class="card"><strong>Curso e ano</strong>Dados solicitados pela tela de entrada.</div>
+</div>
+<div class="success"><b>PIN de acesso:</b> não é utilizado neste fluxo. O código da turma é o identificador obrigatório para entrar na turma.</div>
+</section>
+
+<section>
+<h2>9. Banco de dados</h2>
+<p>Os dados do sistema ficam no banco SQLite do projeto, normalmente em:</p>
+<pre>data/cyber-academy.sqlite</pre>
+<p>Não apague esse arquivo se quiser preservar contas, turmas, alunos e progresso.</p>
+</section>
+
+<section>
+<h2>10. Backup e restauração</h2>
+<p>Para fazer backup, primeiro pare o servidor e execute:</p>
+<pre>backup-database.bat</pre>
+<p>Os backups ficam na pasta:</p>
+<pre>backups\</pre>
+<p>Para restaurar, com o servidor parado, execute:</p>
+<pre>restore-database.bat</pre>
+</section>
+
+<section>
+<h2>11. Problemas comuns</h2>
+<table>
+<tr><th>Problema</th><th>Solução</th></tr>
+<tr><td>Janela preta fecha</td><td>Abra o terminal na pasta do projeto e execute <code>start-server.bat</code> para visualizar a mensagem de erro.</td></tr>
+<tr><td>Outro PC não acessa</td><td>Confira se estão na mesma rede, se o servidor está aberto e se a porta 3000 foi liberada no firewall privado.</td></tr>
+<tr><td>“Failed to fetch”</td><td>Confirme que o site foi aberto por <code>http://localhost:3000</code> ou pelo IP do servidor, e não por duplo clique no HTML.</td></tr>
+<tr><td>Turma não encontrada</td><td>Confira o código fornecido pelo professor. O código da turma precisa existir no servidor.</td></tr>
+<tr><td>Dados desapareceram</td><td>Verifique se está usando a mesma pasta/banco <code>data/cyber-academy.sqlite</code>.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>12. Fluxo recomendado</h2>
+<pre>COMPUTADOR SERVIDOR
+    ↓
+Extrair projeto
+    ↓
+start-server.bat
+    ↓
+http://localhost:3000
+    ↓
+Professor cria turma
+    ↓
+Gera código
+    ↓
+Aluno informa nome + código
+    ↓
+Servidor valida a turma
+    ↓
+Aluno entra e utiliza o Cyber Academy</pre>
+</section>
+
+<section>
+<h2>13. Checklist rápido</h2>
+<p>
+<span class="pill">✓ Node.js instalado</span>
+<span class="pill">✓ ZIP extraído</span>
+<span class="pill">✓ start-server.bat executado</span>
+<span class="pill">✓ servidor na porta 3000</span>
+<span class="pill">✓ navegador em localhost:3000</span>
+<span class="pill">✓ firewall configurado para rede local</span>
+<span class="pill">✓ backup realizado</span>
+</p>
+</section>
+
+<footer>
+<div class="wrap">Cyber Academy — Guia de Instalação • Documento incluído no próprio projeto.</div>
+</footer>
+</main>
+</body>
+</html>
