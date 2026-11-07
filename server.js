@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
+const learning = require('./course-data/api');
 
 
 const ROOT = __dirname;
@@ -163,6 +164,8 @@ CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_user ON audit_log(user_id);
 `);
 
+learning.initialize(db);
+
 // Migration from Stage 3 databases: link students to accounts without breaking existing data.
 try { db.exec(`ALTER TABLE students ADD COLUMN user_id TEXT`); } catch (_) {}
 try { db.exec(`ALTER TABLE rooms ADD COLUMN teacher_user_id TEXT`); } catch (_) {}
@@ -296,6 +299,7 @@ db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now());
 
 async function api(req, res, url) {
   try {
+    if (url.pathname.startsWith('/api/learning/')) return learning.handle(req,res,url,{db,getAuth,readBody,json});
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, name: 'Cyber Academy', version: 'final-1.0', server: USE_HTTPS ? 'https' : 'http', network: HOST === '0.0.0.0', database: 'sqlite', auth: true, time: now() });
     if (req.method === 'GET' && url.pathname === '/professor-cadastro.html') {
       const file = path.join(ROOT, 'professor-cadastro.html');
