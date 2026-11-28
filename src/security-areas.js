@@ -1,0 +1,19 @@
+export const securityAreas = [
+ {id:'infraestrutura',icon:'network',title:'Áreas Técnicas e de Infraestrutura',description:'Tecnologias e controles que protegem sistemas, redes, dados e dispositivos.',topics:[
+  {icon:'wifi',title:'Segurança de Rede',summary:'Firewalls, VPNs e detecção de intrusão.',description:'Monitora e protege o tráfego de dados que entra e sai de uma rede corporativa, usando firewalls, VPNs e sistemas de detecção de intrusão (IDS).'},
+  {icon:'cloud',title:'Segurança de Nuvem',fullTitle:'Segurança de Nuvem (Cloud Security)',summary:'Proteção de dados e ambientes cloud.',description:'Focada em proteger dados, aplicações e infraestruturas hospedadas em provedores de nuvem, como AWS, Azure e Google Cloud.'},
+  {icon:'code',title:'Segurança de Aplicações',fullTitle:'Segurança de Aplicações (AppSec)',summary:'Desenvolvimento seguro e vulnerabilidades.',description:'Busca garantir que softwares e aplicativos móveis sejam desenvolvidos com segurança, prevenindo e corrigindo vulnerabilidades que possam ser exploradas por atacantes.'},
+  {icon:'device',title:'Segurança de Endpoint',summary:'Proteção de computadores e dispositivos.',description:'Protege os dispositivos finais que se conectam à rede, como computadores, notebooks, servidores e smartphones.'},
+  {icon:'cpu',title:'Segurança de IoT',fullTitle:'Segurança de IoT (Internet das Coisas)',summary:'Segurança de dispositivos inteligentes.',description:'Protege dispositivos inteligentes conectados, como câmeras, smart TVs, eletrodomésticos e sensores industriais, que costumam ter poucos recursos nativos de segurança.'},
+ ]},
+ {id:'operacoes',icon:'shield',title:'Áreas de Operações e Resposta',subtitle:'Red Team vs. Blue Team',description:'Operações de segurança, simulação de ataques, defesa e tratamento de incidentes.',topics:[
+  {icon:'target',title:'Segurança Ofensiva',fullTitle:'Segurança Ofensiva (Red Team / Pentesting)',summary:'Red Team e testes de invasão autorizados.',description:'Especialistas simulam ataques reais, com autorização e escopo definidos, para testar a resistência da organização e encontrar falhas antes dos criminosos.'},
+  {icon:'shield',title:'Segurança Defensiva',fullTitle:'Segurança Defensiva (Blue Team / SOC)',summary:'Blue Team, SOC e monitoramento.',description:'Equipes monitoram os sistemas em um Centro de Operações de Segurança (SOC), que pode operar 24 horas por dia, para detectar, bloquear e mitigar ataques em tempo real.'},
+  {icon:'layers',title:'Resposta a Incidentes e Computação Forense',summary:'Contenção, investigação e evidências digitais.',description:'Investigadores digitais entram em ação após um incidente para conter o dano, descobrir como o ataque aconteceu e coletar e preservar evidências digitais para análise e eventual uso legal.'},
+ ]},
+ {id:'gestao',icon:'users',title:'Áreas de Gestão, Estratégia e Humana',description:'Governança, gestão de riscos, identidade e o fator humano na segurança.',topics:[
+  {icon:'clipboard',title:'Governança, Risco e Conformidade (GRC)',summary:'Gestão de riscos, LGPD e ISO 27001.',description:'Alinha a segurança da organização às suas metas, aos riscos, às leis de proteção de dados, como a LGPD, e a normas internacionais de segurança, como a ISO 27001.'},
+  {icon:'fingerprint',title:'Gestão de Identidade e Acesso (IAM)',summary:'Permissões e privilégio mínimo.',description:'Controla quem tem direito de acessar o quê dentro de uma organização, aplicando o princípio do privilégio mínimo: cada pessoa recebe apenas os acessos necessários às suas atividades.'},
+  {icon:'student',title:'Conscientização e Fator Humano',summary:'Treinamento e prevenção de engenharia social.',description:'Área voltada para o treinamento de pessoas e a criação de uma cultura de segurança para reduzir riscos de engenharia social e erros humanos.'},
+ ]},
+];

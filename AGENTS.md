@@ -1,0 +1,146 @@
+# Prototype Instructions
+
+Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
+
+Before making substantial visual changes, use the Product Design plugin's `get-context` skill when the visual source is unclear or no longer matches the current goal. When the user gives durable prototype-specific design feedback, preferences, or decisions, record them in `AGENTS.md`.
+
+When implementing from a selected generated mock, treat that image as the source of truth for layout, component anatomy, density, spacing, color, typography, visible content, and hierarchy.
+
+Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts/prepare-sites-build.mjs`, and `tests/sites-worker.test.mjs` intact so the same local prototype can be handed to Sites. Before a Sites handoff, run `npm run build` and `npm run test:sites`; the build must leave `dist/client/index.html`, `dist/server/index.js`, and `dist/.openai/hosting.json`.
+
+## Cyber Academy — decisões permanentes
+
+- Esta etapa implementa o desktop dos rascunhos aprovados; a versão móvel dedicada fica para depois.
+- Azul claro, branco e azul-marinho; acesso em duas colunas; menu interno na lateral esquerda.
+- A apresentação é a página inicial e leva ao acesso. Alunos podem criar conta e entrar em uma turma depois.
+- Ordem dos módulos: Phishing por e-mail, Smishing/SMS, HTTPS, QR Code, redes sociais, Vishing/ligações.
+- Cada módulo tem níveis 1–2 fáceis, 3–4 médios, 5–6 difíceis e 7–8 Coringas opcionais. Concluir os seis principais libera o módulo seguinte.
+- Cada nível usa dez situações e aprovação de pelo menos 80%. Priorizar inéditas; oferecer rodada menor com as restantes; após esgotamento, revisão seguida de nova tentativa embaralhada.
+- Feedback e explicação ficam ao lado da simulação. Revisão abaixo do resultado, inicialmente recolhida. Sair/recarregar abandona a rodada, preservando progresso concluído.
+- Professor: Minhas turmas, acompanhamento detalhado somente dos módulos e comentários individuais. Campus independente e fora dessa avaliação.
+- Não introduzir loja, XP, notificações ou novas mecânicas sem necessidade definida pelo usuário.
+- Catálogo atual: 606 situações, com revisão editorial dos 600 cenários e seis novos. Não anunciar 1.440. Os conjuntos têm 30, dificuldade exata e avaliações equilibradas; há compartilhamento entre níveis. Consulte docs/revisao-conteudo.md.
+- Campus exportado para web, com salvamento por aluno. Campanha e ponte de salvamento têm testes automatizados. Não afirmar que gameplay web foi validado visualmente: o navegador de QA não oferece WebGL 2.
+- A implementação exige Node.js/SQLite. O worker estático fornecido pelo template não substitui essa API.
+- Não publicar a nova versão nem alterar o site anterior sem uma instrução de publicação.
+
+## Versão privada de prática
+- Autorizada pelo usuário para navegar e usar por link. Preservar acesso privado.
+- Persistência local, sem contas reais. Área do professor demonstrativa. Não apresentar isso como backend de produção.
+
+## Refinamento solicitado
+- Referências: Shimmer Button (Magic UI, encontrado no 21st.dev) e SpotlightCard (React Bits). Manter azul claro e movimento discreto.
+- Abertura de 2,5 segundos, somente ao abrir/recarregar, com opção de pular e respeito a movimento reduzido.
+- Minha conta nos três perfis. EXCLUIR confirma a remoção apenas dos dados locais da Cyber Academy, incluindo todos os perfis demonstrativos e Campus, nunca a conta ChatGPT.
+- Rascunhos interativos em #/rascunhos, sem operações destrutivas.
+
+## Cadastros e apresentação
+- Aluno: nome completo, apelido e e-mail apenas @gmail.com ou @aluno.ce.gov.br.
+- Professor: nome completo, e-mail de qualquer domínio e escola (escolha confirmada).
+- Nesta versão, cadastros são locais, sem senha ou verificação de e-mail, um por perfil; informar antes de salvar.
+- Setas dos seis módulos da apresentação expandem/recolhem explicações, inicialmente ocultas, com aria-expanded.
+
+## Refinamento de navegação e design
+- Separar Entrar e Criar conta em controles claros, sem exibir os dois fluxos simultaneamente.
+- Manter os perfis e cadastro local existentes; edição visual não altera autenticação.
+- Azul claro com seção Campus azul-marinho, resumos expansíveis e formulário compacto.
+
+## Modos da plataforma
+- Após entrar ou criar cadastro, mostrar seleção de modos para aluno e professor.
+- Modo Disciplina agrupa somente módulos/atividades; professor mantém acompanhamento em Minhas turmas. Mapa Campus é uma experiência separada para aluno e professor.
+- Modo Segurança foi substituído por Mapa Campus para aluno/professor. Tecnólogo em Segurança da Informação tem três áreas: infraestrutura; operações e resposta; gestão, estratégia e humana, com os 11 temas definidos pelo usuário. Atividades e práticas foram autorizadas na etapa de planos.
+- Trocar de modo usa a navegação existente, respeitando saída de rodada e salvamento do Campus. Campus segue independente da avaliação dos módulos.
+
+- Novo perfil de tecnólogo no acesso e cadastro local (nome completo e e-mail), abaixo de professor. Manter acesso demonstrativo sem cadastro.
+- Implementação e atualização do site privado autorizadas ao aprovar os três rascunhos e pedir para adicionar as alterações.
+
+## Planos de estudo
+- Cadastro do tecnólogo: Júnior (1 área), Pleno (3 áreas e IA educativa), Sênior (3 áreas, IA e laboratórios específicos). Sem preços nem cobrança definidos; preservar versão local privada.
+- Referências do usuário: currículo lateral, aula central e transcrição/suporte ao lado. Lazy loading ao rolar com alternativa por botão.
+- Sem integração de IA: sinalizar conexão pendente, nunca simular um chat de IA. Aulas visuais introdutórias sem áudio têm transcrição equivalente.
+
+## Oficinas interativas — etapa aprovada
+- Aprofundar atividades foi escolhido pelo usuário: investigação de e-mail, regras de rede, SOC e IAM. Manter identidade azul-claro e navegação existente.
+- Oficina de e-mail em Fator Humano, conforme acesso à área. Rede, SOC e IAM avançados são Sênior. Preservar as preparações e resultados anteriores.
+- Rascunhos são salvos explicitamente com aviso de saída sem salvar. Avaliar ações e evidências, sem simular serviços reais nem alterar sistemas externos.
+
+## Acesso unificado — 13/11/2026
+- Remover as opções aluno, professor e tecnólogo tanto de Entrar quanto de Criar conta. Manter as duas abas.
+- Entrada direta na jornada de planos e áreas de estudo, reutilizando internamente o perfil technologist para preservar progresso e contratos existentes. Não apagar dados anteriores. Cadastro sem seletor: plano, nome completo e e-mail.
+
+## Painéis de estudo
+- Painéis esquerdo (conteúdos) e direito (material de apoio) devem recolher e expandir separadamente por botões de seta visíveis e acessíveis. A aula ocupa o espaço liberado. Recolher não desmonta conteúdo nem apaga anotações em edição.
+
+## Identidade aprovada — 14/11/2026
+- Aplicar a marca aprovada: C em formato de escudo com livro aberto, azul-marinho e azul-claro; cyber em negrito, academy leve, com o lema Aprenda para se proteger. Usar o símbolo vetorial no site, abertura e favicon.
+
+## Atalhos das experiências — 13/11/2026
+- A conta unificada acessa Mapa Campus e Modo Disciplina por atalhos na tela de áreas e no menu lateral. Preservar plano, progresso e cadastro; não restaurar seleção de perfis. Módulos e Campus independem das áreas técnicas do plano.
+
+## Fases 1 e 2 — revisão local, 14/11/2026
+- Não publicar esta etapa sem autorização. Preservar baseline v12.
+- Vídeos anteriores estão inativos; slots vazios não podem conceder conclusão. Manter leituras, atividades, histórico e Campus.
+- Catálogo de 11 cursos; níveis futuros reservados não representam aulas completas. Não inventar 86 aulas: é limite planejado, não inventário existente.
+- Autenticação e isolamento reais ainda exigem integrar backend. Não anunciar o protótipo como produção.
+
+## Contas e publicação — 14/11/2026
+- O usuário autorizou concluir as pendências das Fases 1 e 2 e adicionar ao site. Publicar após validação; manter audiência existente.
+- Identificação da hospedagem via ChatGPT e persistência D1 por proprietário. A entrada de produção não intercepta fetch nem armazena aprendizagem em localStorage.
+- Preservar cópias locais antigas; importação explícita e identificada como prática não certificada. Não migrar perfis/turmas nem associar dados sem consentimento.
+- Planos permanecem de prática, sem cobrança; IA sem integração continua sinalizada como pendente. Não criar laboratórios novos nesta etapa.
+
+## Tutorial por solicitação — 18/11/2026
+- A bússola “Tutorial” abre um guia de uso apenas por clique explícito. Nunca abrir automaticamente no acesso, cadastro, navegação ou recarregamento.
+- O guia permite avançar, voltar, escolher assuntos e fechar sem navegar nem alterar progresso. Preservar foco acessível e fechamento por Esc.
+
+## Laboratórios aprofundados — 19/11/2026
+- O usuário solicita atividades específicas com modelos diferentes. Esta etapa autoriza novos laboratórios e atualização do site após testes, preservando sua audiência.
+- Sete oficinas em #/laboratorios: e-mail, firewall, SOC, IAM, nuvem, AppSec e forense. Preservar as três preparações antigas de decisões.
+- Nuvem é prática guiada vinculada ao acesso à infraestrutura. AppSec e forense são Sênior, assim como firewall, SOC e IAM. Planos continuam sem cobrança.
+- Cenários fictícios: sem execução de código livre, conexão a infraestrutura real ou ações contra terceiros.
+- Avaliação no servidor, todos os critérios necessários, tentativas livres, salvamento explícito de rascunho e confirmação de saída com alterações não salvas. Preservar conclusões anteriores em novas tentativas malsucedidas.
+- Catálogo e editores preservam autenticação, contas, Campus e regras dos seis módulos.
+
+## Cadastro e descoberta de áreas — 20/11/2026
+- A instrução atual substitui os campos e a ordem anteriores: criar conta pede somente e-mail, senha e confirmação; não pede nome, perfil ou plano.
+- Cadastro e login por e-mail/senha com persistência D1, scrypt e sessão HttpOnly. Preservar entrada ChatGPT explicitamente identificada para contas antigas, sem associar contas apenas pelo e-mail.
+- Após cadastro, apresentar as três áreas para descoberta, sem bloqueio por missões. Abrir a apresentação da área antes do botão “Quero participar”, que leva aos planos.
+- Retirar tabela “Uma jornada, três possibilidades”; manter os três planos, seleção e continuação. O plano Júnior utiliza a área escolhida na apresentação.
+- Recuperação/verificação por e-mail não estão integradas nesta etapa; não afirmar que estão disponíveis.
+
+## Áreas — rascunhos aprovados em 20/11/2026
+- Aplicar o catálogo com capa azul-clara, três cards ilustrados (Operações com capa azul-marinho), títulos curtos e atalhos Campus/Disciplina abaixo. Preservar a marca vetorial aprovada.
+- Apresentação de cada área: capa, resumo de formatos, navegação por seções, objetivos próprios, conteúdos expansíveis e painel “Da teoria à prática”. “Quero participar” leva aos planos; quem já tem acesso pode retomar os estudos.
+- Usar ilustrações vetoriais leves e distintas por área; manter os 11 temas reais. Sem depoimentos, certificados, avaliações ou estatísticas inventados. Vídeos e IA continuam sinalizados como pendentes.
+- Atualização do site autorizada; preservar audiência, autenticação e progresso.
+
+## Editor de conteúdos — 21/11/2026
+- Editor em #/editor, com entrada em Minha conta e na tela de acesso. Gerencia textos, videoaulas por link, questões de alternativa única e explicações dos 11 cursos das três áreas.
+- Restrição no servidor: somente identidade ChatGPT confiável cujo e-mail consta na variável de ambiente CONTENT_EDITOR_EMAILS. Cadastro por senha e e-mail não verificado nunca concede permissão editorial. Variável vazia bloqueia o editor.
+- Rascunho e versão publicada separados em D1, revisão otimista contra sobrescrita, prévia sem progresso, confirmação de publicação e aviso de saída sem salvar. Preservar IDs, conclusões e histórico existentes.
+- Vídeo aceita HTTPS de YouTube ou MP4/WebM hospedado; transcrição obrigatória ao publicar. Não afirmar que há upload de arquivos ou geração de videoaulas.
+- Questões novas/publicadas pelo editor têm correção no servidor e controle de versão. Não enviar gabaritos/explicações inéditas no catálogo ao aluno.
+- Edição dos modelos de laboratório e das 606 situações dos módulos não está incluída neste editor de cursos. Manter esses fluxos existentes.
+- Atualização do site autorizada; preservar audiência. Testes incluem tests/content-editor.test.mjs e regressões de contas, prática e hospedagem.
+
+## Recuperação e confirmação — 22/11/2026
+- Fluxos de recuperação por e-mail, redefinição e confirmação, com estado em Minha conta. Preservar estudos e IDs, revogar sessões antigas ao redefinir senha. Não bloquear contas existentes por confirmação pendente.
+- Envio HTTP via Resend: RESEND_API_KEY, AUTH_MAIL_FROM e AUTH_PUBLIC_ORIGIN, configurados no servidor. O usuário ainda não possui domínio/serviço: envio permanece inativo e explicitamente indicado, sem mensagens falsas de envio.
+- Tokens aleatórios de uso único, hashes no banco, 30 minutos para recuperação e 24 horas para confirmação; origem fixa, limite por IP/endereço e consumo atômico. Não consumir links ao abrir via GET.
+
+## Modelos aprovados — 22/11/2026
+- Adicionar Investigação de incidente (três cenários), Quem pode acessar? (matriz com testes) e Sala de decisão (consequências por etapa), preservando as sete oficinas existentes e as regras Sênior.
+- Preparação, salvamento explícito, painéis recolhíveis, revisão por critério e anotação pessoal sem avaliação de IA. Domínio e envio de e-mail ficam para depois.
+
+## Página de atividades — 22/11/2026
+- Atividades de questões abrem por “Iniciar atividade” em página dedicada (rota areas/:area/:unit/atividade), com 5 a 10 questões, rolagem, navegação numerada, rascunho e Salvar e sair.
+- Explicações somente após entrega, aviso de pendências, revisão e nova tentativa. Preservar conclusões anteriores e invalidar respostas de versões incompatíveis. Não transformar os laboratórios interativos ou os seis módulos em questionários.
+- Os 11 temas e três preparações de decisões têm cinco questões. Editor exige 5–10 para novas publicações; rascunhos podem ficar incompletos. Conteúdos já publicados pelo proprietário não são sobrescritos.
+- Render confirmado por leitura do My Workspace; esta publicação continua no ChatGPT Sites. Não migrar hospedagem sem solicitação.
+
+## Acesso ao Campus bloqueado — 26/11/2026
+- Por solicitação do usuário, bloquear o Mapa Campus para todos. Manter fontes e progresso salvo, sem excluir dados.
+- Interface mostra indisponibilidade. Worker de entrada campus-gate bloqueia /campus/* e /api/campus; build retira os arquivos do jogo da distribuição para evitar acesso direto aos assets. Não remover essa restrição sem solicitação.
+
+## Render demo — 28/11/2026
+User authorized free Render only, browser-local progress, no real accounts or database. Campus stays blocked. Sites edition remains separate.

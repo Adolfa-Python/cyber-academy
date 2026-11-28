@@ -1,0 +1,22 @@
+.tutorial-trigger{position:fixed;right:24px;bottom:84px;z-index:80;display:flex;align-items:center;gap:9px;min-height:48px;padding:11px 18px;border:1px solid #a9d9f5;border-radius:999px;background:#eaf7ff;color:#155d89;box-shadow:0 6px 24px #16344d18;font:600 14px Inter,sans-serif;cursor:pointer;transition:background .18s,box-shadow .18s}
+.tutorial-trigger:hover{background:#d5efff;box-shadow:0 8px 28px #16344d25}
+.tutorial-trigger:focus-visible,.tutorial-dialog button:focus-visible{outline:3px solid #1682bc;outline-offset:3px}
+.tutorial-dialog{width:min(920px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 40px);padding:0;border:1px solid #cfe3f0;border-radius:24px;background:#fff;color:#162e4a;box-shadow:0 24px 90px #10283d38;font-family:Inter,sans-serif;overflow:hidden}
+.tutorial-dialog[open]{display:flex;flex-direction:column}
+.tutorial-dialog::backdrop{background:#102b497a;backdrop-filter:blur(5px)}
+.tutorial-header{padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #e0ebf3;flex-shrink:0}
+.tutorial-header>div{display:flex;align-items:center;gap:14px}.tutorial-emblem{width:48px;height:48px;border-radius:15px;background:#e8f6ff;color:#247fad;display:grid;place-items:center;flex-shrink:0}
+.tutorial-eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:700;color:#477390}
+.tutorial-header h2{font-size:19px;letter-spacing:-.5px;margin:5px 0 0;line-height:1.35}
+.tutorial-close{display:grid;place-items:center;background:#f4f8fb;border:1px solid #e0ebf3;border-radius:12px;width:44px;height:44px;color:#365b76;cursor:pointer;flex-shrink:0}
+.tutorial-layout{display:grid;grid-template-columns:230px 1fr;min-height:0;overflow:hidden}
+.tutorial-nav{padding:22px 14px;background:#f5faff;border-right:1px solid #e0ebf3;overflow:auto}
+.tutorial-nav button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin-bottom:5px;text-align:left;border:1px solid transparent;border-radius:11px;background:transparent;color:#526d84;font:500 13px Inter,sans-serif;cursor:pointer}
+.tutorial-nav button>span{font-size:11px;color:#6589a3}.tutorial-nav button:hover{background:#eaf4fc}.tutorial-nav button[aria-current]{background:#e0f2ff;border-color:#b5dbf5;color:#126a9b;font-weight:700}
+.tutorial-body{overflow:auto;overscroll-behavior:contain;padding:30px 34px;min-height:0}
+.tutorial-step h3{font-size:27px;letter-spacing:-.9px;line-height:1.22;margin:12px 0}.tutorial-step>p{font-size:14px;line-height:1.7;color:#5a728b;margin:0 0 24px}
+.tutorial-step ol{list-style:none;margin:0;padding:0;display:grid;gap:22px}.tutorial-step li{display:flex;gap:13px}.tutorial-number{display:grid;place-items:center;width:26px;height:26px;flex-shrink:0;border-radius:50%;background:#ecf6fc;color:#28739f;font-size:12px;font-weight:600}.tutorial-step h4{font-size:14px;margin:3px 0 6px}.tutorial-step li p{font-size:13px;line-height:1.7;color:#536d84;margin:0}
+.tutorial-tip{display:flex;gap:11px;align-items:flex-start;background:#f0f8fd;border:1px solid #d9eaf5;border-radius:13px;padding:15px;margin-top:26px;color:#416780}.tutorial-tip svg{flex-shrink:0}.tutorial-tip p{font-size:12px;line-height:1.65;margin:0}
+.tutorial-footer{padding:18px 28px;border-top:1px solid #e0ebf3;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}.tutorial-footer>span{font-size:12px;color:#678096}.tutorial-footer>div{display:flex;gap:10px}.tutorial-footer button{min-height:44px;padding:10px 16px;display:flex;align-items:center;gap:9px;border-radius:10px;font:600 13px Inter,sans-serif;cursor:pointer}.tutorial-back{border:1px solid #d6e4ee;background:#fff;color:#365b76}.tutorial-back:disabled{opacity:.4;cursor:default}.tutorial-next{border:1px solid #8dcff8;background:#a1dfff;color:#123c58}.tutorial-next:hover{background:#86d3ff}
+@media(max-width:650px){.tutorial-trigger{right:16px;bottom:76px}.tutorial-header{padding:18px}.tutorial-header h2{font-size:16px}.tutorial-emblem{display:none}.tutorial-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.tutorial-nav{display:flex;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid #e0ebf3}.tutorial-nav button{width:auto;white-space:nowrap;margin:0;padding:10px}.tutorial-body{padding:22px}.tutorial-step h3{font-size:24px}.tutorial-footer{padding:14px 18px}.tutorial-footer>span{display:none}.tutorial-footer>div{width:100%;justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){.tutorial-trigger{transition:none}}

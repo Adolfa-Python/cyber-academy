@@ -1,0 +1,7 @@
+import React,{useEffect,useRef} from 'react';
+import {Icon,Logo} from './core.jsx';
+export const INTRO_DURATION=2500;
+export function BootSplash({preview=false,onSkip}){
+ const ref=useRef(null);useEffect(()=>{if(!preview)ref.current?.focus();},[preview]);
+ return <section ref={ref} tabIndex={-1} className={'boot-splash '+(preview?'boot-preview':'')} aria-label="Abertura da Cyber Academy" aria-busy={!preview}><div className="boot-top"><Logo/><span>APRENDA. PRATIQUE. PROTEJA.</span></div><div className="boot-center"><div className="boot-orbit" aria-hidden="true"><div className="orbit-ring ring-outer"/><div className="orbit-ring ring-inner"/><span className="orbit-dot dot-one"><Icon name="mail" size={20}/></span><span className="orbit-dot dot-two"><Icon name="lock" size={20}/></span><span className="orbit-dot dot-three"><Icon name="shield" size={20}/></span><div className="boot-emblem"><img src="/brand/cyber-academy-mark.svg" alt="" width="58" height="66"/></div></div><p className="eyebrow">UM CLIQUE MAIS CONSCIENTE</p><h1>Seu próximo passo<br/><span>começa aqui.</span></h1><p className="boot-status" role="status">Preparando sua jornada…</p><div className="boot-track" aria-hidden="true"><span/></div><div className="boot-steps" aria-hidden="true"><span>Aprender</span><span>Praticar</span><span>Explorar</span></div></div><div className="boot-bottom"><span>Cyber Academy · Segurança digital na prática</span>{onSkip&&<button className="text-button" onClick={onSkip}>Pular animação <Icon name="right" size={16}/></button>}</div></section>;
+}
