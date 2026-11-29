@@ -144,3 +144,6 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 
 ## Render demo — 28/11/2026
 User authorized free Render only, browser-local progress, no real accounts or database. Campus stays blocked. Sites edition remains separate.
+
+## Tela de aulas — 29/11/2026
+- Seguir referência em três colunas: navegação de conteúdos, leitura central azul-clara e material de apoio. Logo vetorial Cyber no cabeçalho, atalho destacado para laboratórios e ambos os painéis recolhíveis. Preservar conteúdo, progresso e bloqueio do Campus.
