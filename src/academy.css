@@ -37,3 +37,25 @@
 .lab-shortcut-icon svg{width:21px;height:21px}
 .curriculum-labs>svg{width:16px;color:#176bb0;flex-shrink:0}
 .curriculum-back:hover,.curriculum-labs:hover{border-color:#80bce4;background:#edf7ff}
+
+/* Approved refinements: compact navigation, formats, summary and lesson footer. */
+.course-accordion{border:1px solid #dce7f0;border-radius:10px;padding:0;margin:7px 0;overflow:hidden}
+.course-accordion>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:11px 9px;font-size:12px;font-weight:600;line-height:1.5}
+.course-accordion>summary::-webkit-details-marker{display:none}
+.course-accordion>summary>span{font-size:10px;color:#63849d}
+.course-accordion>summary>svg{margin-left:auto;flex-shrink:0;transition:transform .15s}
+.course-accordion[open]>summary{background:#eaf5ff}
+.course-accordion[open]>summary>svg{transform:rotate(90deg)}
+.curriculum-group button{position:relative}
+.curriculum-group button[aria-current=page]{background:#e5f2ff;box-shadow:inset 3px 0 #1386cf}
+.unit-format{display:table;font-size:9px;font-weight:500;line-height:1.4;border-radius:4px;padding:2px 5px;margin-top:5px;background:#eaf4ff;color:#1b6598}
+.format-video{background:#f0edff;color:#655193}.format-quiz{background:#edf7ef;color:#327044}.format-practical,.format-lab{background:#fff4e2;color:#855e22}
+.support-keypoints{padding-left:17px;margin:20px 0;list-style:disc}
+.support-keypoints li{padding-left:3px;margin:0 0 20px;font-size:12px;line-height:1.7}
+.support-keypoints li::marker{color:#1886c4}.support-keypoints strong{font-weight:600}.support-keypoints p{margin:6px 0 0}
+.lesson-footer{padding:18px;background:#fff;border:1px solid #dce7f0;border-radius:13px;gap:14px}
+.lesson-footer>span{flex-basis:100%}.lesson-footer>div{width:100%;justify-content:space-between;align-items:center}
+.lesson-storage{display:block;width:100%;text-align:center;font-size:10px;color:#648198}
+.academy-page button{transition:background-color .15s,border-color .15s}
+.course-accordion>summary:focus-visible{outline:3px solid #62b4e7;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.academy-page button,.course-accordion>summary>svg{transition:none}}
