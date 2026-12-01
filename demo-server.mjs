@@ -1,3 +1,5 @@
+import {makeServer} from './network-preview/server.mjs';
+const laboratory=makeServer();
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
@@ -6,6 +8,8 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 export const server=createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
  let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replaceAll('\\','/');}catch{res.writeHead(400);res.end();return;}
+ if(pathname==='/laboratorio-redes'){res.writeHead(302,{Location:'/laboratorio-redes/'});res.end();return;}
+ if(pathname.startsWith('/laboratorio-redes/')){req.url=req.url.replace('/laboratorio-redes','');laboratory.emit('request',req,res);return;}
  if(/^\/(?:api(?:\/|$)|campus(?:\/|$)|signin-with-chatgpt)/i.test(pathname)){res.writeHead(403,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end('Indisponível nesta demonstração. Mapa Campus bloqueado.');return;}
  if(pathname==='/healthz'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"ok":true,"mode":"browser-demo"}');return;}
  if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return;}
