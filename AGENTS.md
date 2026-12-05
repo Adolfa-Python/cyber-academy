@@ -147,3 +147,13 @@ User authorized free Render only, browser-local progress, no real accounts or da
 
 ## Tela de aulas — 29/11/2026
 - Seguir referência em três colunas: navegação de conteúdos, leitura central azul-clara e material de apoio. Logo vetorial Cyber no cabeçalho, atalho destacado para laboratórios e ambos os painéis recolhíveis. Preservar conteúdo, progresso e bloqueio do Campus.
+
+## Aprovação visual — 29/11/2026
+- Sempre mostrar rascunho e aguardar aprovação explícita antes de publicar alterações visuais no Render.
+- Aprovado: escala compacta original (título 32px, texto 14px, laterais 290/360px em desktop largo), logo Cyber, botão Voltar às áreas em pílula e cartão Todos os laboratórios compacto. Não ampliar fontes e colunas proporcionalmente à largura da tela.
+
+## Estrutura pedagógica aprovada — 02/12/2026
+- Cada assunto dos 11 cursos tem sete etapas: vídeo, leitura, atividade de 5 questões, vídeo, leitura, leitura, atividade de 10 questões. Grupos Fundamentos (1–3) e Aplicação e Aprofundamento (4–7).
+- Seções das leituras ficam dentro da página, sem expandir no menu esquerdo. A leitura 2 tem cinco seções; leituras 5 e 6 têm três cada.
+- Preservar IDs antigos, notas, tentativas, conclusões e conteúdo; novos slots permanecem em preparação sem conceder progresso. Laboratórios são complementares fora das sete etapas.
+- Rascunhos aprovados para implementação e publicação ao solicitar “implemente tudo ao site”. Manter dimensões compactas, marca e hospedagem gratuita existentes.

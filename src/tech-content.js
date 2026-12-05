@@ -38,9 +38,47 @@ export const labs=[
  {prompt:'Pessoa desligada',options:['Revogar acesso e sessões conforme o procedimento','Manter tudo ativo','Entregar a senha a um colega'],correct:0,explanation:'A revogação coordenada encerra o acesso enquanto preserva os dados e registros necessários.'}]}
 ];
 for(const lab of labs){lab.questions.push(...extraQuestions[{'lab-rede':'rede','lab-soc':'defensiva','lab-iam':'iam'}[lab.id]].slice(0,2));lab.contentVersion=3;}
-export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>['video','text','quiz'].map(type=>({id:topic.id+'-'+type,area,type,topic,level:'junior',status:type==='video'?'draft':'published',videoUrl:null,contentVersion:3,title:type==='video'?'Introdução ao tema':type==='text'?'Conceitos e aplicação':'Verifique seu entendimento'}))).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
+export const learningModules=[{id:1,title:'Fundamentos'},{id:2,title:'Aplicação e Aprofundamento'}];
+export const learningSteps=[
+ {step:1,module:1,suffix:'video',type:'video',title:'Introdução ao tema'},
+ {step:2,module:1,suffix:'text',type:'text',title:'Conceitos fundamentais'},
+ {step:3,module:1,suffix:'quiz',type:'quiz',title:'Verifique seu entendimento',questionCount:5},
+ {step:4,module:2,suffix:'video-pratica',type:'video',title:'Aplicação na prática'},
+ {step:5,module:2,suffix:'text-aprofundamento',type:'text',title:'Aprofundando o tema',sectionTitles:['Tipos e classificações','Características','Riscos e limitações']},
+ {step:6,module:2,suffix:'text-exemplos',type:'text',title:'Exemplos e situações práticas',sectionTitles:['Aplicações práticas','Exemplos reais','Boas práticas']},
+ {step:7,module:2,suffix:'quiz-aplicacao',type:'quiz',title:'Aplique seus conhecimentos',questionCount:10}
+];
+const definitions={
+ rede:'Segurança de rede reúne medidas para proteger conexões, dispositivos e os dados que circulam entre eles.',
+ nuvem:'Segurança de nuvem reúne medidas para proteger dados, aplicações e recursos em serviços de computação em nuvem.',
+ appsec:'Segurança de aplicações integra controles ao desenvolvimento e à manutenção de software para reduzir falhas exploráveis.',
+ endpoint:'Segurança de endpoint protege dispositivos finais, como computadores, notebooks e servidores.',
+ iot:'Segurança de IoT trata da proteção dos dispositivos conectados, de suas comunicações e dos dados que utilizam.',
+ ofensiva:'Segurança ofensiva utiliza testes autorizados e delimitados para identificar e demonstrar falhas de segurança.',
+ defensiva:'Segurança defensiva reúne monitoramento, análise e ações de proteção para detectar e tratar ameaças.',
+ incidentes:'Resposta a incidentes organiza a contenção, a investigação e a recuperação diante de eventos de segurança. A análise forense trabalha com evidências digitais preservadas.',
+ grc:'Governança, risco e conformidade conectam responsabilidades, análise de riscos e acompanhamento de requisitos aplicáveis à organização.',
+ iam:'Gestão de identidade e acesso administra identidades e permissões ao longo do vínculo de uma pessoa com a organização.',
+ humano:'Conscientização em segurança desenvolve conhecimentos e hábitos para reconhecer riscos, agir com cuidado e pedir ajuda.'
+};
+export function foundationSections(topic){return [
+ {title:'Introdução ao conteúdo',text:topic.summary},
+ {title:'O que é?',text:definitions[topic.id]},
+ {title:'Qual é a sua função?',text:'Orientar decisões e controles de proteção no contexto de '+topic.title.toLocaleLowerCase('pt-BR')+'. Os procedimentos precisam considerar as tarefas e os recursos envolvidos.'},
+ {title:'Qual é a sua importância?',text:'Ajuda a reduzir riscos e a proteger a confidencialidade, a integridade e a disponibilidade das informações. Os controles devem ser avaliados conforme o contexto.'},
+ {title:'Como funciona?',text:topic.sections.map(s=>s.title+'\n'+s.text).join('\n\n')}
+];}
+export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>({
+ ...step,id:topic.id+'-'+step.suffix,area,topic,level:'junior',
+ status:[2,3].includes(step.step)?'published':'draft',videoUrl:null,contentVersion:3,
+ ...(step.type==='text'?{sections:step.step===2?foundationSections(topic):step.sectionTitles.map(title=>({title,text:''}))}:{}),
+ ...(step.type==='quiz'?{questions:step.step===3?topic.questions:[]}:{})
+}))).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
+export const readingSections=u=>u.sections||u.topic?.sections||[];
+// A published editorial version keeps its identity and step while replacing its body.
+export function mergeLearningUnit(base,published){return {...base,...published,...(base.step?{step:base.step,module:base.module,questionCount:base.questionCount}:{}),...(published.type==='text'?{sections:published.sections||published.topic?.sections||[]}:{}),...(published.type==='quiz'?{questions:published.questions||published.topic?.questions||[]}:{})};}
 export const findUnit=id=>securityAreas.flatMap(a=>unitsFor(a.id)).find(u=>u.id===id);
-export const questionsFor=u=>u.type==='lab'?u.questions:u.type==='quiz'?u.topic.questions:[];
+export const questionsFor=u=>u.type==='lab'?u.questions:u.type==='quiz'?(u.questions||u.topic.questions):[];
 
 export const isAvailable=u=>!!u && (u.status||'published')==='published' && (u.type!=='video'||!!u.videoUrl);
 export const courseUnits=id=>{const t=topics.find(t=>t.id===id);return t?unitsFor(t.area).filter(u=>u.topic?.id===id||u.topicId===id):[];};
