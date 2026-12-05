@@ -157,3 +157,7 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Seções das leituras ficam dentro da página, sem expandir no menu esquerdo. A leitura 2 tem cinco seções; leituras 5 e 6 têm três cada.
 - Preservar IDs antigos, notas, tentativas, conclusões e conteúdo; novos slots permanecem em preparação sem conceder progresso. Laboratórios são complementares fora das sete etapas.
 - Rascunhos aprovados para implementação e publicação ao solicitar “implemente tudo ao site”. Manter dimensões compactas, marca e hospedagem gratuita existentes.
+
+## Hierarquia visual aprovada — 05/12/2026
+- Rascunho aprovado para site e Render: faixa compacta de área, assunto identificado, módulos separados com azul/violeta suave, etapa atual com selo e contador, cartão Você está em no apoio.
+- Manter escala compacta, logo existente, busca, notas, foco, temas, progresso e os sete IDs/etapas. Seções internas somente na leitura. Laboratórios permanecem complementares.
