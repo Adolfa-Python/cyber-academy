@@ -161,3 +161,5 @@ User authorized free Render only, browser-local progress, no real accounts or da
 ## Hierarquia visual aprovada — 05/12/2026
 - Rascunho aprovado para site e Render: faixa compacta de área, assunto identificado, módulos separados com azul/violeta suave, etapa atual com selo e contador, cartão Você está em no apoio.
 - Manter escala compacta, logo existente, busca, notas, foco, temas, progresso e os sete IDs/etapas. Seções internas somente na leitura. Laboratórios permanecem complementares.
+
+- Refinamento solicitado em 05/12/2026: aumentar a intensidade do azul/roxo dos cabeçalhos dos módulos e adicionar livro em Fundamentos e ferramentas em Aplicação e Aprofundamento, preservando a escala compacta.
