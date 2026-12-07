@@ -163,3 +163,6 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Manter escala compacta, logo existente, busca, notas, foco, temas, progresso e os sete IDs/etapas. Seções internas somente na leitura. Laboratórios permanecem complementares.
 
 - Refinamento solicitado em 05/12/2026: aumentar a intensidade do azul/roxo dos cabeçalhos dos módulos e adicionar livro em Fundamentos e ferramentas em Aplicação e Aprofundamento, preservando a escala compacta.
+
+## Efeitos de texto aprovados — 07/12/2026
+- Decrypted na apresentação, Split nos títulos das áreas, Gradient em um destaque e Shiny no título dos laboratórios. Animações breves e finitas, textos acessíveis estáveis e respeito a movimento reduzido. Sem animações nas leituras/menus nem Glitch nas atividades nesta etapa.
