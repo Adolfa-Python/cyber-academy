@@ -1,0 +1,28 @@
+export function learningProgress(units,completed=[]){
+ const available=units.filter(u=>(u.status||'published')==='published'&&(u.type!=='video'||!!u.videoUrl));
+ const done=new Set(completed);
+ return {total:units.length,available:available.length,pending:units.length-available.length,completed:available.filter(u=>done.has(u.id)).length};
+}
+
+export function lessonObjective(unit){
+ if(!unit.step)return null;
+ const topic=unit.topic.title;
+ const objectives={
+  1:`Reconhecer o contexto e os principais desafios de ${topic}.`,
+  2:`Explicar o que é ${topic}, sua finalidade e seu funcionamento básico.`,
+  3:`Verificar sua compreensão dos conceitos fundamentais de ${topic} em 5 questões.`,
+  4:`Observar como os conceitos de ${topic} se aplicam a uma situação prática.`,
+  5:`Comparar os tipos, as características e as limitações de ${topic}.`,
+  6:`Relacionar ${topic} a situações de trabalho e justificar escolhas seguras.`,
+  7:`Analisar situações e aplicar os conhecimentos dos dois módulos em 10 questões.`
+ };
+ if(unit.topic.id==='rede')Object.assign(objectives,{
+  5:'Diferenciar firewall, segmentação, VPN e IDS; analisar regras e reconhecer seus limites.',
+  6:'Definir os fluxos de uma clínica fictícia e testar o que deve ser permitido ou bloqueado.',
+  7:'Tomar decisões sobre regras, acessos remotos e alertas em 10 situações de rede.'
+ });
+ return objectives[unit.step];
+}
+
+// Existing workshops only. Their plan checks still run on the destination page.
+export const relatedLabs={rede:['oficina-rede'],nuvem:['oficina-nuvem'],appsec:['oficina-appsec'],defensiva:['oficina-soc'],iam:['oficina-iam'],humano:['oficina-email']};

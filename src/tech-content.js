@@ -1,3 +1,4 @@
+import {networkReadings,networkApplicationQuestions} from './network-learning.js';
 import {extraQuestions} from './course-questions.js';
 import {practicalUnits} from './practical-content.js';
 import {securityAreas} from './security-areas.js';
@@ -70,9 +71,9 @@ export function foundationSections(topic){return [
 ];}
 export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>({
  ...step,id:topic.id+'-'+step.suffix,area,topic,level:'junior',
- status:[2,3].includes(step.step)?'published':'draft',videoUrl:null,contentVersion:3,
- ...(step.type==='text'?{sections:step.step===2?foundationSections(topic):step.sectionTitles.map(title=>({title,text:''}))}:{}),
- ...(step.type==='quiz'?{questions:step.step===3?topic.questions:[]}:{})
+ status:([2,3].includes(step.step)||(topic.id==='rede'&&[5,6,7].includes(step.step)))?'published':'draft',videoUrl:null,contentVersion:3,
+ ...(step.type==='text'?{sections:step.step===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.step]:step.sectionTitles.map(title=>({title,text:''}))}:{}),
+ ...(step.type==='quiz'?{questions:step.step===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:[]}:{})
 }))).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
 export const readingSections=u=>u.sections||u.topic?.sections||[];
 // A published editorial version keeps its identity and step while replacing its body.

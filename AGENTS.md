@@ -166,3 +166,9 @@ User authorized free Render only, browser-local progress, no real accounts or da
 
 ## Efeitos de texto aprovados — 07/12/2026
 - Decrypted na apresentação, Split nos títulos das áreas, Gradient em um destaque e Shiny no título dos laboratórios. Animações breves e finitas, textos acessíveis estáveis e respeito a movimento reduzido. Sem animações nas leituras/menus nem Glitch nas atividades nesta etapa.
+
+## Orientação de aprendizagem e conteúdo — 10/12/2026
+- Aprovação das melhorias: Segurança de Rede é o primeiro assunto com etapas 5, 6 e 7 preenchidas (duas leituras e exatamente dez questões inéditas com explicações). Os vídeos permanecem reservados e os demais assuntos mantêm seus conteúdos atuais.
+- Progresso por módulo distingue etapas concluídas, disponíveis e em preparação. Objetivos breves, índice de leitura ativo e etapa atual visível no menu, preservando escala compacta e temas.
+- Tabelas didáticas e casos fictícios nas leituras de rede; atalhos para oficinas existentes respeitam acesso do plano. Não criar novas etapas nem misturar laboratórios à sequência obrigatória.
+- Preservar IDs, versão 3 dos conteúdos existentes, anotações e conclusões. Conteúdo editorial publicado prevalece sobre a base; os complementos visuais estáticos não aparecem sobre leituras editadas.
