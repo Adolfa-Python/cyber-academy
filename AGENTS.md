@@ -181,3 +181,8 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Usuário autorizou ampliar os fundamentos e preencher/publicar as leituras 5 e 6 de todos os assuntos. Preservar vídeos reservados, avaliações, IDs, notas e progresso. Casos didáticos fictícios devem ser identificados.
 
 - Ampliação adicional autorizada: aprofundar todas as 33 leituras com distinções técnicas, critérios verificáveis e casos fictícios comentados; manter estrutura e progresso.
+
+## Prévia fiel ao projeto — 11/12/2026
+- Usuário exige prévias construídas no projeto real, sem imagens geradas fingindo ser a interface. Começar por AppSec/Fundamentos conforme referência, preservando textos, identidade e escala. Aguardar aprovação da prévia antes de publicar esta alteração visual.
+- Refinamento da prévia: usuário considera letras mornas; aumentar contraste do corpo e peso dos títulos, sem aumentar a escala da interface. Ainda não publicar a prévia sem aprovação.
+- Prévia real aprovada pelo usuário: publicar no Render o refinamento de AppSec e o contraste mais forte da tipografia, preservando dimensões e conteúdo.

@@ -1,3 +1,4 @@
+import AppSecReadingVisual,{AppSecSpot} from './AppSecReadingVisual.jsx';
 import React from 'react';
 import {IconShieldCheck,IconCloud,IconCode,IconDevices,IconCpu,IconTarget,IconRadar,IconFingerprint,IconScale,IconKey,IconUsers,IconBulb,IconAlertTriangle,IconLock,IconDatabase,IconClock} from '@tabler/icons-react';
 import {readingSections,isAvailable} from '../tech-content.js';
@@ -7,15 +8,17 @@ const contexts={rede:'Ao conectar visitantes e funcionários, uma organização 
 function ReadingIllustration({topic}){const Symbol=icons[topic]||IconShieldCheck;return <div className="reading-illustration" aria-hidden="true"><div className="illustration-orbit"/><div className="illustration-screen"><div className="screen-dots"><i/><i/><i/></div><Symbol size={66} stroke={1.4}/></div><span className="illustration-shield"><IconShieldCheck size={36} stroke={1.7}/></span><div className="illustration-base"/></div>;}
 function Paragraphs({text}){return String(text||'Conteúdo em preparação.').split(/\n\n/).map((p,i)=><p key={i} style={{whiteSpace:'pre-line'}}>{p}</p>);}
 export default function ReadingExperience({unit}){
+ const appsec=unit.topic?.id==='appsec'&&unit.step===2&&!unit.managed;
  const topic=unit.topic,enhanced=!unit.managed&&isAvailable(unit),foundation=unit.step===2,question=topic?.questions?.[0];
  return <article className={'study-paper reading-paper editorial-reading'+(!isAvailable(unit)?' reading-draft':'')}>
  {!isAvailable(unit)&&<p className="preparation-notice" role="status">Leitura em preparação. A estrutura está pronta; o conteúdo será publicado depois.</p>}
  {readingSections(unit).map((s,i)=><section id={'reading-section-'+i} tabIndex={-1} key={i}>
- <div className="reading-section-heading"><span className="reading-number">{String(i+1).padStart(2,'0')}</span><h2>{s.title}</h2></div>
- {enhanced&&i===0?<><div className="reading-introduction"><div><Paragraphs text={s.text}/>{foundation&&<p>{contexts[topic.id]}</p>}</div><ReadingIllustration topic={topic.id}/></div>{foundation&&<aside className="reading-callout"><IconBulb size={22}/><div><strong>Imagine esta situação</strong><p>{question?.prompt||contexts[topic.id]}</p></div></aside>}</>:enhanced&&foundation&&i===4?<Paragraphs text={s.text}/>:<Paragraphs text={s.text}/>}
+ {appsec&&[2,3].includes(i)&&<div className="appsec-side-spot"><AppSecSpot kind={i===3?'data':'process'}/></div>}<div className="reading-section-heading"><span className="reading-number">{String(i+1).padStart(2,'0')}</span><h2>{s.title}</h2></div>
+ {enhanced&&i===0?<><div className="reading-introduction"><div><Paragraphs text={s.text}/>{foundation&&<p>{contexts[topic.id]}</p>}</div>{appsec?<AppSecSpot/>:<ReadingIllustration topic={topic.id}/>}</div>{foundation&&<aside className="reading-callout"><IconBulb size={22}/><div><strong>Imagine esta situação</strong><p>{question?.prompt||contexts[topic.id]}</p></div></aside>}</>:enhanced&&foundation&&i===4?<Paragraphs text={s.text}/>:<Paragraphs text={s.text}/>}
  {enhanced&&foundation&&i===1&&<aside className="reading-keyidea"><IconBulb size={20}/><p><strong>Conceito em foco</strong><br/>{topic.summary}</p></aside>}
  {enhanced&&foundation&&i===2&&<div className="reading-functions">{topic.sections.map((item,n)=>{const Symbol=[IconTarget,IconShieldCheck,IconRadar][n];return <div key={item.title}><Symbol size={23} stroke={1.6}/><strong>{item.title}</strong><p>{item.text.split(/(?<=[.!?])\s/)[0]}</p></div>;})}</div>}
  {enhanced&&foundation&&i===3&&<><div className="reading-pillars">{[[IconLock,'Confidencialidade','Acesso somente por quem tem autorização.'],[IconDatabase,'Integridade','Proteção contra alterações indevidas.'],[IconClock,'Disponibilidade','Informações e serviços acessíveis quando necessários.']].map(([Symbol,title,text])=><div key={title}><Symbol size={22}/><strong>{title}</strong><p>{text}</p></div>)}</div><aside className="reading-caution"><IconAlertTriangle size={22}/><p><strong>Atenção:</strong> os controles se complementam. Uma única ferramenta não elimina todos os riscos.</p></aside></>}
+ {appsec&&<AppSecReadingVisual index={i}/>}
  {enhanced&&topic?.id==='rede'&&<NetworkReadingVisual step={unit.step} index={i}/>}
  </section>)}
  {enhanced&&foundation&&question?.explanation&&<aside className="reading-reflection"><IconBulb size={26}/><div><strong>Pense na prática</strong><p>{question.prompt}</p><details><summary>Ver explicação</summary><p>{question.explanation}</p></details></div></aside>}
