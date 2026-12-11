@@ -179,3 +179,5 @@ User authorized free Render only, browser-local progress, no real accounts or da
 
 ## Leituras completas — 11/12/2026
 - Usuário autorizou ampliar os fundamentos e preencher/publicar as leituras 5 e 6 de todos os assuntos. Preservar vídeos reservados, avaliações, IDs, notas e progresso. Casos didáticos fictícios devem ser identificados.
+
+- Ampliação adicional autorizada: aprofundar todas as 33 leituras com distinções técnicas, critérios verificáveis e casos fictícios comentados; manter estrutura e progresso.
