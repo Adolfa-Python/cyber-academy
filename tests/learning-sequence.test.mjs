@@ -14,6 +14,8 @@ test('editor preserves step metadata and publishes ten-question final activity w
 test('old progress and notes survive; reserved lessons never grant completion or accept answers',async()=>{
  const state={role:'technologist',rounds:[],seen:{},techEnrollment:{plan:'pleno'},techProgress:{completed:['rede-text','rede-quiz'],notes:{'rede-text':'Minha anotação'},attempts:{'rede-quiz':{score:5,total:5,contentVersion:3}},resume:{unit:'rede-text',area:'infraestrutura'}}};
  const m=new Map([['cyber-academy-render-demo-v1',JSON.stringify(state)]]),storage={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};const api=createPractice(storage);const progress=await(await api('/tech/progress',undefined,false)).json();assert.deepEqual(progress.completed,state.techProgress.completed);assert.equal(progress.notes['rede-text'],'Minha anotação');assert.equal(progress.attempts['rede-quiz'].score,5);
- for(const suffix of ['video','video-pratica','text-aprofundamento','text-exemplos','quiz-aplicacao'])assert.equal((await api('/tech/complete',{unit:'nuvem-'+suffix},true)).status,409);
+ for(const suffix of ['video','video-pratica','quiz-aplicacao'])assert.equal((await api('/tech/complete',{unit:'nuvem-'+suffix},true)).status,409);
  assert.equal((await api('/tech/answer',{unit:'nuvem-quiz-aplicacao',answers:[]},true)).status,409);
 });
+
+test('all 33 readings are published and contain substantive sections',()=>{for(const t of topics){for(const u of courseUnits(t.id).filter(u=>u.type==='text')){assert.ok(isAvailable(u));for(const s of readingSections(u)){assert.ok(s.text.length>180);assert.ok(!s.text.includes('Conteúdo em preparação'));}}}});

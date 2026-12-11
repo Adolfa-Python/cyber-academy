@@ -176,3 +176,6 @@ User authorized free Render only, browser-local progress, no real accounts or da
 ## Leituras ilustradas aprovadas — 11/12/2026
 - Aplicar os modelos aprovados às leituras com introdução ilustrada por assunto, destaques didáticos, exemplos e reflexão recolhida. Preservar escala compacta, índice, temas, ajuste de texto, notas e progresso.
 - Manter conteúdos em preparação identificados e respeitar as publicações do editor. A mudança de apresentação não publica automaticamente conteúdos reservados nem altera as sete etapas.
+
+## Leituras completas — 11/12/2026
+- Usuário autorizou ampliar os fundamentos e preencher/publicar as leituras 5 e 6 de todos os assuntos. Preservar vídeos reservados, avaliações, IDs, notas e progresso. Casos didáticos fictícios devem ser identificados.

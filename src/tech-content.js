@@ -1,3 +1,4 @@
+import {expandedFoundation,expandedReading} from './expanded-readings.js';
 import {networkReadings,networkApplicationQuestions} from './network-learning.js';
 import {extraQuestions} from './course-questions.js';
 import {practicalUnits} from './practical-content.js';
@@ -62,17 +63,17 @@ const definitions={
  iam:'Gestão de identidade e acesso administra identidades e permissões ao longo do vínculo de uma pessoa com a organização.',
  humano:'Conscientização em segurança desenvolve conhecimentos e hábitos para reconhecer riscos, agir com cuidado e pedir ajuda.'
 };
-export function foundationSections(topic){return [
+export function foundationSections(topic){return expandedFoundation(topic, [
  {title:'Introdução ao conteúdo',text:topic.summary},
  {title:'O que é?',text:definitions[topic.id]},
  {title:'Qual é a sua função?',text:'Orientar decisões e controles de proteção no contexto de '+topic.title.toLocaleLowerCase('pt-BR')+'. Os procedimentos precisam considerar as tarefas e os recursos envolvidos.'},
  {title:'Qual é a sua importância?',text:'Ajuda a reduzir riscos e a proteger a confidencialidade, a integridade e a disponibilidade das informações. Os controles devem ser avaliados conforme o contexto.'},
  {title:'Como funciona?',text:topic.sections.map(s=>s.title+'\n'+s.text).join('\n\n')}
-];}
+]);}
 export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>({
  ...step,id:topic.id+'-'+step.suffix,area,topic,level:'junior',
- status:([2,3].includes(step.step)||(topic.id==='rede'&&[5,6,7].includes(step.step)))?'published':'draft',videoUrl:null,contentVersion:3,
- ...(step.type==='text'?{sections:step.step===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.step]:step.sectionTitles.map(title=>({title,text:''}))}:{}),
+ status:([2,3,5,6].includes(step.step)||(topic.id==='rede'&&[5,6,7].includes(step.step)))?'published':'draft',videoUrl:null,contentVersion:3,
+ ...(step.type==='text'?{sections:step.step===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.step]:expandedReading(topic,step.step)}:{}),
  ...(step.type==='quiz'?{questions:step.step===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:[]}:{})
 }))).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
 export const readingSections=u=>u.sections||u.topic?.sections||[];
