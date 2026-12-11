@@ -172,3 +172,7 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Progresso por módulo distingue etapas concluídas, disponíveis e em preparação. Objetivos breves, índice de leitura ativo e etapa atual visível no menu, preservando escala compacta e temas.
 - Tabelas didáticas e casos fictícios nas leituras de rede; atalhos para oficinas existentes respeitam acesso do plano. Não criar novas etapas nem misturar laboratórios à sequência obrigatória.
 - Preservar IDs, versão 3 dos conteúdos existentes, anotações e conclusões. Conteúdo editorial publicado prevalece sobre a base; os complementos visuais estáticos não aparecem sobre leituras editadas.
+
+## Leituras ilustradas aprovadas — 11/12/2026
+- Aplicar os modelos aprovados às leituras com introdução ilustrada por assunto, destaques didáticos, exemplos e reflexão recolhida. Preservar escala compacta, índice, temas, ajuste de texto, notas e progresso.
+- Manter conteúdos em preparação identificados e respeitar as publicações do editor. A mudança de apresentação não publica automaticamente conteúdos reservados nem altera as sete etapas.
