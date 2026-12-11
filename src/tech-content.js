@@ -1,3 +1,4 @@
+import {applicationActivities} from './aligned-activities.js';
 import {deepenReadings} from './reading-depth.js';
 import {expandedFoundation,expandedReading} from './expanded-readings.js';
 import {networkReadings,networkApplicationQuestions} from './network-learning.js';
@@ -73,9 +74,9 @@ export function foundationSections(topic){return expandedFoundation(topic, [
 ]);}
 export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>({
  ...step,id:topic.id+'-'+step.suffix,area,topic,level:'junior',
- status:([2,3,5,6].includes(step.step)||(topic.id==='rede'&&[5,6,7].includes(step.step)))?'published':'draft',videoUrl:null,contentVersion:3,
+ status:([2,3,5,6,7].includes(step.step))?'published':'draft',videoUrl:null,contentVersion:3,
  ...(step.type==='text'?{sections:deepenReadings(topic,step.step,step.step===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.step]:expandedReading(topic,step.step))}:{}),
- ...(step.type==='quiz'?{questions:step.step===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:[]}:{})
+ ...(step.type==='quiz'?{questions:(step.step===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:applicationActivities[topic.id]).map(q=>({...q,studyReference:q.studyReference||{unit:topic.id+(step.step===3?'-text':'-text-aprofundamento'),label:step.step===3?'Conceitos fundamentais':'Aprofundando o tema'}}))}:{})
 }))).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
 export const readingSections=u=>u.sections||u.topic?.sections||[];
 // A published editorial version keeps its identity and step while replacing its body.

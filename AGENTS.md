@@ -186,3 +186,6 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Usuário exige prévias construídas no projeto real, sem imagens geradas fingindo ser a interface. Começar por AppSec/Fundamentos conforme referência, preservando textos, identidade e escala. Aguardar aprovação da prévia antes de publicar esta alteração visual.
 - Refinamento da prévia: usuário considera letras mornas; aumentar contraste do corpo e peso dos títulos, sem aumentar a escala da interface. Ainda não publicar a prévia sem aprovação.
 - Prévia real aprovada pelo usuário: publicar no Render o refinamento de AppSec e o contraste mais forte da tipografia, preservando dimensões e conteúdo.
+
+## Atividades alinhadas — 11/12/2026
+- Todas as 22 atividades estão disponíveis: 5 questões de fundamentos e 10 de aplicação por assunto. As 100 novas questões finais complementam as 10 de Rede existentes; preservar as 55 questões fundamentais, IDs e versão 3 para manter tentativas. Cada questão inclui referência a uma leitura do mesmo assunto, exibida após a entrega. Publicações do editor continuam prevalecendo.
