@@ -145,3 +145,9 @@
 .academy-page[data-theme=dark] .editorial-reading :is(h2,h3,strong){color:#f1f7ff}
 .academy-page[data-theme=dark] .editorial-reading :is(.reading-callout,.reading-keyidea,.reading-reflection) p{color:#d7ecff}
 .academy-page[data-theme=dark] .editorial-reading .reading-caution p{color:#ffe0a1}
+/* Keep reading hierarchy without exposing the authoring template. */
+.natural-reading .reading-section-heading {margin-bottom:12px}
+.natural-reading .reading-section-heading h2 {line-height:1.35}
+.natural-reading > section p {max-width:90ch}
+.question-interactions label {display:flex;flex-direction:column;gap:8px;margin-block:12px}
+.question-interactions select {padding:10px;max-width:100%;font:inherit}

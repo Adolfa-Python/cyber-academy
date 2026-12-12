@@ -1,0 +1,5 @@
+import React from 'react';
+export default function QuestionInput({question:q,value,onChange,name}){
+ if(['association','ordering','simulation'].includes(q.format))return <div className="question-interactions">{(q.items||q.steps).map((item,i)=>{const options=q.format==='simulation'?q.steps[i].options:q.format==='ordering'?q.items:q.options;return <label key={i}>{q.format==='ordering'?`Posição ${i+1}`:typeof item==='string'?item:item.title}<select value={value?.[i]??''} onChange={e=>{const next=Array.isArray(value)?[...value]:Array((q.items||q.steps).length).fill(null);next[i]=e.target.value===''?null:Number(e.target.value);onChange(next);}}><option value="">Selecione</option>{options.map((o,j)=><option key={j} value={j}>{o}</option>)}</select></label>;})}</div>;
+ return <>{q.image&&<figure><img src={q.image.src} alt={q.image.alt} style={{maxWidth:'100%'}}/>{q.image.caption&&<figcaption>{q.image.caption}</figcaption>}</figure>}{q.context&&<p>{q.context}</p>}{q.options.map((o,j)=><label key={j} className={value===j?'selected':''}><input type="radio" name={name} checked={value===j} onChange={()=>onChange(j)}/><span>{o}</span></label>)}</>;
+}

@@ -195,3 +195,9 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Cada um dos 11 assuntos agora tem 19 etapas: 9 em Fundamentos e 10 em Aplicação e Aprofundamento. Cada módulo recebe dois ciclos vídeo/leitura/atividade adicionais após seus itens originais. A regra anterior de exatamente sete etapas foi substituída por este pedido.
 - Os 132 novos espaços permanecem em rascunho, sem conceder progresso: 44 leituras, 44 vídeos e 44 atividades. Atividades novas exigem 5 questões no módulo 1 e 10 no módulo 2 ao publicar.
 - Preservar IDs, textos, questões, versões e publicações existentes. step é posição de navegação; contentStep identifica o modelo original para objetivos/ilustrações. Não indexar conteúdo por números de exibição. Contadores devem ser dinâmicos; laboratórios continuam independentes.
+
+## Metodologia interna — revisão pendente, 12/12/2026
+- Prompt completo recebido em upload/Texto colado.txt. Usuário confirmou manter demonstração; contas reais e editor administrativo ficam para outra etapa.
+- Implementados em revisão: títulos contextuais nas 33 leituras, ocultação de seções vazias, guia interno por etapa, favoritos, registro de início, histórico de novas tentativas com preservação do registro anterior, percentual/erros e glossário por assunto.
+- Preparados componentes opcionais de blocos didáticos e respostas por associação, ordenação e sequência de decisões, sem preencher rascunhos nem alterar gabaritos existentes. Estes formatos ainda precisam de validação interativa completa e de integração com o futuro editor; não declarar implantação completa do prompt.
+- Build e 22 testes passaram. Prévia local foi bloqueada pela política do navegador em 12/12/2026; não contornar o bloqueio. Render permanece na versão d754476b49ff46f8b276fc76d2b9cfc6fb63fa70 até validação real e aprovação visual conforme fluxo existente.
