@@ -5,27 +5,27 @@ import {learningProgress,lessonObjective,relatedLabs} from '../src/learning-guid
 import {documentFromUnit,validateDocument,unitFromDocument} from '../src/editor-model.js';
 import {createPractice} from '../src/practice-api.js';
 
-test('network model publishes only the new readings and final activity; every final question is distinct',()=>{
+test('network model preserves published readings and final activity; every final question is distinct',()=>{
  const steps=courseUnits('rede').filter(u=>u.step);
- assert.deepEqual(steps.filter(isAvailable).map(u=>u.step),[2,3,5,6,7]);
- for(const unit of steps.filter(u=>[5,6].includes(u.step))){
+ assert.deepEqual(steps.filter(isAvailable).map(u=>u.contentStep),[2,3,5,6,7]);
+ for(const unit of steps.filter(u=>[5,6].includes(u.contentStep))){
   assert.equal(readingSections(unit).length,3);
   assert.ok(readingSections(unit).every(s=>s.text.length>100));
   const edited=unitFromDocument(validateDocument(documentFromUnit(unit),true),4);
   assert.deepEqual(readingSections(edited),readingSections(unit));
  }
- const qs=questionsFor(steps[6]),old=new Set(questionsFor(steps[2]).map(q=>q.prompt));
+ const qs=questionsFor(findUnit('rede-quiz-aplicacao')),old=new Set(questionsFor(steps[2]).map(q=>q.prompt));
  assert.equal(qs.length,10);assert.equal(new Set(qs.map(q=>q.prompt)).size,10);
  assert.ok(qs.every(q=>!old.has(q.prompt)&&q.explanation.length>50&&q.options[q.correct]));
- assert.equal(validateDocument(documentFromUnit(steps[6]),true).questions.length,10);
+ assert.equal(validateDocument(documentFromUnit(findUnit('rede-quiz-aplicacao')),true).questions.length,10);
  for(const topic of topics)for(const u of courseUnits(topic.id).filter(u=>u.step))assert.ok(lessonObjective(u));
  for(const ids of Object.values(relatedLabs))for(const id of ids)assert.equal(findUnit(id).type,'practical');
 });
 
 test('module progress excludes reserved content, duplicate completions and other subjects',()=>{
  const steps=courseUnits('rede').filter(u=>u.step),completed=['rede-text','rede-text','rede-video','nuvem-text','rede-text-exemplos'];
- assert.deepEqual(learningProgress(steps.filter(u=>u.module===1),completed),{total:3,available:2,pending:1,completed:1});
- assert.deepEqual(learningProgress(steps.filter(u=>u.module===2),completed),{total:4,available:3,pending:1,completed:1});
+ assert.deepEqual(learningProgress(steps.filter(u=>u.module===1),completed),{total:9,available:2,pending:7,completed:1});
+ assert.deepEqual(learningProgress(steps.filter(u=>u.module===2),completed),{total:10,available:3,pending:7,completed:1});
  assert.deepEqual(learningProgress([],completed),{total:0,available:0,pending:0,completed:0});
 });
 

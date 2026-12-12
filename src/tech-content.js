@@ -43,7 +43,7 @@ export const labs=[
 ];
 for(const lab of labs){lab.questions.push(...extraQuestions[{'lab-rede':'rede','lab-soc':'defensiva','lab-iam':'iam'}[lab.id]].slice(0,2));lab.contentVersion=3;}
 export const learningModules=[{id:1,title:'Fundamentos'},{id:2,title:'Aplicação e Aprofundamento'}];
-export const learningSteps=[
+const originalSteps=[
  {step:1,module:1,suffix:'video',type:'video',title:'Introdução ao tema'},
  {step:2,module:1,suffix:'text',type:'text',title:'Conceitos fundamentais'},
  {step:3,module:1,suffix:'quiz',type:'quiz',title:'Verifique seu entendimento',questionCount:5},
@@ -52,6 +52,19 @@ export const learningSteps=[
  {step:6,module:2,suffix:'text-exemplos',type:'text',title:'Exemplos e situações práticas',sectionTitles:['Aplicações práticas','Exemplos reais','Boas práticas']},
  {step:7,module:2,suffix:'quiz-aplicacao',type:'quiz',title:'Aplique seus conhecimentos',questionCount:10}
 ];
+// Stable suffixes identify saved content. Step numbers only describe its current position.
+const additionalSteps=(module)=>[
+ {module,suffix:`video-m${module}-demonstracao`,type:'video',title:module===1?'Conceitos em demonstração':'Análise de um caso',extension:true},
+ {module,suffix:`text-m${module}-criterios`,type:'text',title:module===1?'Elementos e critérios essenciais':'Planejamento e tomada de decisão',extension:true,sectionTitles:['Contexto e objetivos','Critérios de análise','Pontos para revisar']},
+ {module,suffix:`quiz-m${module}-criterios`,type:'quiz',title:module===1?'Reconheça os conceitos':'Analise e decida',extension:true,questionCount:module===1?5:10},
+ {module,suffix:`video-m${module}-revisao`,type:'video',title:module===1?'Revisão guiada dos fundamentos':'Demonstração comentada',extension:true},
+ {module,suffix:`text-m${module}-revisao`,type:'text',title:module===1?'Relações e dúvidas frequentes':'Validação e melhoria contínua',extension:true,sectionTitles:['Situação de estudo','Análise orientada','Síntese e próximos passos']},
+ {module,suffix:`quiz-m${module}-revisao`,type:'quiz',title:module===1?'Consolide os fundamentos':'Resolva novos cenários',extension:true,questionCount:module===1?5:10}
+];
+export const learningSteps=learningModules.flatMap(module=>[
+ ...originalSteps.filter(step=>step.module===module.id).map(step=>({...step,contentStep:step.step})),
+ ...additionalSteps(module.id)
+]).map((step,index)=>({...step,step:index+1}));
 const definitions={
  rede:'Segurança de rede reúne medidas para proteger conexões, dispositivos e os dados que circulam entre eles.',
  nuvem:'Segurança de nuvem reúne medidas para proteger dados, aplicações e recursos em serviços de computação em nuvem.',
@@ -74,13 +87,13 @@ export function foundationSections(topic){return expandedFoundation(topic, [
 ]);}
 export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>({
  ...step,id:topic.id+'-'+step.suffix,area,topic,level:'junior',
- status:([2,3,5,6,7].includes(step.step))?'published':'draft',videoUrl:null,contentVersion:3,
- ...(step.type==='text'?{sections:deepenReadings(topic,step.step,step.step===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.step]:expandedReading(topic,step.step))}:{}),
- ...(step.type==='quiz'?{questions:(step.step===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:applicationActivities[topic.id]).map(q=>({...q,studyReference:q.studyReference||{unit:topic.id+(step.step===3?'-text':'-text-aprofundamento'),label:step.step===3?'Conceitos fundamentais':'Aprofundando o tema'}}))}:{})
+ status:(!step.extension&&[2,3,5,6,7].includes(step.contentStep))?'published':'draft',videoUrl:null,contentVersion:3,
+ ...(step.type==='text'?{sections:step.extension?step.sectionTitles.map(title=>({title,text:''})):deepenReadings(topic,step.contentStep,step.contentStep===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.contentStep]:expandedReading(topic,step.contentStep))}:{}),
+ ...(step.type==='quiz'?{questions:(step.extension?[]:step.contentStep===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:applicationActivities[topic.id]).map(q=>({...q,studyReference:q.studyReference||{unit:topic.id+(step.contentStep===3?'-text':'-text-aprofundamento'),label:step.contentStep===3?'Conceitos fundamentais':'Aprofundando o tema'}}))}:{})
 }))).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
 export const readingSections=u=>u.sections||u.topic?.sections||[];
 // A published editorial version keeps its identity and step while replacing its body.
-export function mergeLearningUnit(base,published){return {...base,...published,...(base.step?{step:base.step,module:base.module,questionCount:base.questionCount}:{}),...(published.type==='text'?{sections:published.sections||published.topic?.sections||[]}:{}),...(published.type==='quiz'?{questions:published.questions||published.topic?.questions||[]}:{})};}
+export function mergeLearningUnit(base,published){return {...base,...published,...(base.step?{step:base.step,contentStep:base.contentStep,extension:base.extension,module:base.module,questionCount:base.questionCount}:{}),...(published.type==='text'?{sections:published.sections||published.topic?.sections||[]}:{}),...(published.type==='quiz'?{questions:published.questions||published.topic?.questions||[]}:{})};}
 export const findUnit=id=>securityAreas.flatMap(a=>unitsFor(a.id)).find(u=>u.id===id);
 export const questionsFor=u=>u.type==='lab'?u.questions:u.type==='quiz'?(u.questions||u.topic.questions):[];
 

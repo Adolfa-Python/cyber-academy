@@ -189,3 +189,9 @@ User authorized free Render only, browser-local progress, no real accounts or da
 
 ## Atividades alinhadas — 11/12/2026
 - Todas as 22 atividades estão disponíveis: 5 questões de fundamentos e 10 de aplicação por assunto. As 100 novas questões finais complementam as 10 de Rede existentes; preservar as 55 questões fundamentais, IDs e versão 3 para manter tentativas. Cada questão inclui referência a uma leitura do mesmo assunto, exibida após a entrega. Publicações do editor continuam prevalecendo.
+
+## Ampliação dos módulos — 12/12/2026
+- Usuário solicitou mais duas leituras, dois vídeos e duas atividades em cada módulo de cada assunto, confirmando que os novos espaços ficam preparados para preencher depois.
+- Cada um dos 11 assuntos agora tem 19 etapas: 9 em Fundamentos e 10 em Aplicação e Aprofundamento. Cada módulo recebe dois ciclos vídeo/leitura/atividade adicionais após seus itens originais. A regra anterior de exatamente sete etapas foi substituída por este pedido.
+- Os 132 novos espaços permanecem em rascunho, sem conceder progresso: 44 leituras, 44 vídeos e 44 atividades. Atividades novas exigem 5 questões no módulo 1 e 10 no módulo 2 ao publicar.
+- Preservar IDs, textos, questões, versões e publicações existentes. step é posição de navegação; contentStep identifica o modelo original para objetivos/ilustrações. Não indexar conteúdo por números de exibição. Contadores devem ser dinâmicos; laboratórios continuam independentes.

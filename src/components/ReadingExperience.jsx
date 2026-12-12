@@ -19,9 +19,9 @@ export default function ReadingExperience({unit}){
  {enhanced&&foundation&&i===2&&<div className="reading-functions">{topic.sections.map((item,n)=>{const Symbol=[IconTarget,IconShieldCheck,IconRadar][n];return <div key={item.title}><Symbol size={23} stroke={1.6}/><strong>{item.title}</strong><p>{item.text.split(/(?<=[.!?])\s/)[0]}</p></div>;})}</div>}
  {enhanced&&foundation&&i===3&&<><div className="reading-pillars">{[[IconLock,'Confidencialidade','Acesso somente por quem tem autorização.'],[IconDatabase,'Integridade','Proteção contra alterações indevidas.'],[IconClock,'Disponibilidade','Informações e serviços acessíveis quando necessários.']].map(([Symbol,title,text])=><div key={title}><Symbol size={22}/><strong>{title}</strong><p>{text}</p></div>)}</div><aside className="reading-caution"><IconAlertTriangle size={22}/><p><strong>Atenção:</strong> os controles se complementam. Uma única ferramenta não elimina todos os riscos.</p></aside></>}
  {appsec&&<AppSecReadingVisual index={i}/>}
- {enhanced&&topic?.id==='rede'&&<NetworkReadingVisual step={unit.step} index={i}/>}
+ {enhanced&&topic?.id==='rede'&&<NetworkReadingVisual step={unit.contentStep} index={i}/>}
  </section>)}
  {enhanced&&foundation&&question?.explanation&&<aside className="reading-reflection"><IconBulb size={26}/><div><strong>Pense na prática</strong><p>{question.prompt}</p><details><summary>Ver explicação</summary><p>{question.explanation}</p></details></div></aside>}
- {enhanced&&topic?.id==='rede'&&[5,6].includes(unit.step)&&<NetworkReferences/>}
+ {enhanced&&topic?.id==='rede'&&[5,6].includes(unit.contentStep)&&<NetworkReferences/>}
  </article>;
 }

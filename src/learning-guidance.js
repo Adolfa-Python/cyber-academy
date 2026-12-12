@@ -21,7 +21,11 @@ export function lessonObjective(unit){
   6:'Definir os fluxos de uma clínica fictícia e testar o que deve ser permitido ou bloqueado.',
   7:'Tomar decisões sobre regras, acessos remotos e alertas em 10 situações de rede.'
  });
- return objectives[unit.step];
+ if(unit.extension){
+  if(unit.type==='quiz')return `Revisar ${topic} em ${unit.questionCount} questões relacionadas às leituras do módulo ${unit.module}.`;
+  return `${unit.title}: ampliar o estudo de ${topic} no módulo ${unit.module}.`;
+ }
+ return objectives[unit.contentStep||unit.step];
 }
 
 // Existing workshops only. Their plan checks still run on the destination page.
