@@ -1,7 +1,9 @@
+export const isRequiredLesson=unit=>['text','quiz'].includes(unit.type);
 export function learningProgress(units,completed=[]){
- const available=units.filter(u=>(u.status||'published')==='published'&&(u.type!=='video'||!!u.videoUrl));
- const done=new Set(completed);
- return {total:units.length,available:available.length,pending:units.length-available.length,completed:available.filter(u=>done.has(u.id)).length};
+ const required=units.filter(isRequiredLesson);
+ const available=required.filter(u=>(u.status||'published')==='published');
+ const done=new Set(completed),count=available.filter(u=>done.has(u.id)).length;
+ return {total:required.length,available:available.length,pending:required.length-available.length,completed:count,finished:required.length>0&&count===required.length};
 }
 
 export function lessonObjective(unit){

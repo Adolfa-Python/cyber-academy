@@ -4,7 +4,7 @@ import {networkSources} from '../network-learning.js';
 
 export function ModuleProgress({units,completed}){
  const progress=learningProgress(units,completed);
- return <div className="module-progress"><strong>{progress.completed} de {progress.total} etapas concluídas</strong><progress value={progress.completed} max={progress.total||1} aria-label="Etapas concluídas neste módulo"/><small>{progress.available} disponíveis{progress.pending>0?` · ${progress.pending} em preparação`:''}</small></div>;
+ return <div className="module-progress"><strong>{progress.completed} de {progress.total} etapas obrigatórias concluídas</strong><progress value={progress.completed} max={progress.total||1} aria-label="Etapas obrigatórias concluídas neste módulo"/><small>{progress.available} disponíveis{progress.pending>0?` · ${progress.pending} em preparação`:''}</small></div>;
 }
 
 // Scroll only the curriculum container, without moving the lesson or keyboard focus.

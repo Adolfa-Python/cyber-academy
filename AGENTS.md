@@ -201,3 +201,7 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Implementados em revisão: títulos contextuais nas 33 leituras, ocultação de seções vazias, guia interno por etapa, favoritos, registro de início, histórico de novas tentativas com preservação do registro anterior, percentual/erros e glossário por assunto.
 - Preparados componentes opcionais de blocos didáticos e respostas por associação, ordenação e sequência de decisões, sem preencher rascunhos nem alterar gabaritos existentes. Estes formatos ainda precisam de validação interativa completa e de integração com o futuro editor; não declarar implantação completa do prompt.
 - Build e 22 testes passaram. Prévia local foi bloqueada pela política do navegador em 12/12/2026; não contornar o bloqueio. Render permanece na versão d754476b49ff46f8b276fc76d2b9cfc6fb63fa70 até validação real e aprovação visual conforme fluxo existente.
+
+## Conclusão e navegação — 21/12/2026
+- Concluir um curso exige todas as leituras e atividades; vídeos e laboratórios são opcionais. Rascunhos obrigatórios permanecem pendentes e não concedem conclusão. Preservar registros existentes.
+- Remover os atalhos Meus cursos e Laboratórios do cabeçalho das áreas e manter somente o tema claro na leitura, conforme solicitado.

@@ -24,9 +24,9 @@ test('network model preserves published readings and final activity; every final
 
 test('module progress excludes reserved content, duplicate completions and other subjects',()=>{
  const steps=courseUnits('rede').filter(u=>u.step),completed=['rede-text','rede-text','rede-video','nuvem-text','rede-text-exemplos'];
- assert.deepEqual(learningProgress(steps.filter(u=>u.module===1),completed),{total:9,available:2,pending:7,completed:1});
- assert.deepEqual(learningProgress(steps.filter(u=>u.module===2),completed),{total:10,available:3,pending:7,completed:1});
- assert.deepEqual(learningProgress([],completed),{total:0,available:0,pending:0,completed:0});
+ assert.deepEqual(learningProgress(steps.filter(u=>u.module===1),completed),{total:6,available:2,pending:4,completed:1,finished:false});
+ assert.deepEqual(learningProgress(steps.filter(u=>u.module===2),completed),{total:7,available:3,pending:4,completed:1,finished:false});
+ assert.deepEqual(learningProgress([],completed),{total:0,available:0,pending:0,completed:0,finished:false});
 });
 
 test('ten-question submission, drafts, completion and old learner data survive reload',async()=>{
