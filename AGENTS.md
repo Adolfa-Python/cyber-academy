@@ -205,3 +205,5 @@ User authorized free Render only, browser-local progress, no real accounts or da
 ## Conclusão e navegação — 21/12/2026
 - Concluir um curso exige todas as leituras e atividades; vídeos e laboratórios são opcionais. Rascunhos obrigatórios permanecem pendentes e não concedem conclusão. Preservar registros existentes.
 - Remover os atalhos Meus cursos e Laboratórios do cabeçalho das áreas e manter somente o tema claro na leitura, conforme solicitado.
+
+- 22/12/2026: apresentação de cursos aprovada: seção Três áreas para explorar, três cards ilustrados com os 11 assuntos reais e detalhes acessíveis antes do login. GRC é um assunto único.
