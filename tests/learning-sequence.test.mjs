@@ -14,7 +14,7 @@ test('all eleven subjects have 19 stable steps with two extra items of each type
   for(const module of [1,2]){
    const group=units.filter(u=>u.module===module);assert.equal(group.length,module===1?9:10);
    for(const type of ['text','video','quiz'])assert.equal(group.filter(u=>u.extension&&u.type===type).length,2);
-   for(const u of group.filter(u=>u.extension)){assert.equal(isAvailable(u),false);if(u.type==='quiz'){assert.equal(u.questionCount,module===1?5:10);assert.deepEqual(questionsFor(u),[]);}if(u.type==='text')assert.ok(readingSections(u).every(s=>s.title&&!s.text));}
+   for(const u of group.filter(u=>u.extension)){assert.equal(isAvailable(u),u.type!=='video');if(u.type==='quiz'){assert.equal(u.questionCount,module===1?5:10);assert.equal(questionsFor(u).length,u.questionCount);}if(u.type==='text')assert.ok(readingSections(u).every(s=>s.title&&s.text));}
   }
   for(const section of t.sections)assert.ok(readingSections(old[1]).some(s=>s.text.includes(section.text)));
  }
@@ -30,7 +30,7 @@ test('old progress and notes survive; reserved lessons never grant completion or
  assert.equal((await api('/tech/answer',{unit:'nuvem-quiz-aplicacao',answers:[]},true)).status,400);
 });
 
-test('all 33 readings are published and contain substantive sections',()=>{for(const t of topics){for(const u of courseUnits(t.id).filter(u=>u.type==='text'&&!u.extension)){assert.ok(isAvailable(u));for(const s of readingSections(u)){assert.ok(s.text.length>180);assert.ok(!s.text.includes('Conteúdo em preparação'));}}}});
+test('original 33 readings are published and contain substantive sections',()=>{for(const t of topics){for(const u of courseUnits(t.id).filter(u=>u.type==='text'&&!u.extension)){assert.ok(isAvailable(u));for(const s of readingSections(u)){assert.ok(s.text.length>180);assert.ok(!s.text.includes('Conteúdo em preparação'));}}}});
 
 test('all activities link to published readings in the same subject and submit correctly',async()=>{
  const state={role:'technologist',rounds:[],seen:{},techEnrollment:{plan:'pleno'},techProgress:{completed:['rede-text'],notes:{'rede-text':'Preservar'},attempts:{}}};
@@ -38,19 +38,19 @@ test('all activities link to published readings in the same subject and submit c
  for(const topic of topics){const quizzes=courseUnits(topic.id).filter(u=>u.type==='quiz'&&isAvailable(u));const fundamentals=new Set(questionsFor(quizzes[0]).map(q=>q.prompt));
  for(const unit of quizzes){const qs=questionsFor(unit);total+=qs.length;for(const q of qs){assert.ok(q.options[q.correct]);assert.ok(q.explanation.length>30);const ref=findUnit(q.studyReference.unit);assert.equal(ref.type,'text');assert.equal(ref.area,unit.area);assert.ok(ref.id.startsWith(topic.id+'-'));assert.ok(isAvailable(ref));if(unit.contentStep===7)assert.ok(!fundamentals.has(q.prompt));}
  const response=await api('/tech/answer',{unit:unit.id,answers:qs.map(q=>q.correct),contentVersion:unit.contentVersion},true);assert.equal(response.status,200);const result=await response.json();assert.equal(result.score,qs.length);assert.equal(result.review.length,qs.length);
- }}assert.equal(total,165);const progress=await(await api('/tech/progress',undefined,false)).json();assert.ok(progress.completed.includes('rede-text'));assert.equal(progress.notes['rede-text'],'Preservar');
+ }}assert.equal(total,495);const progress=await(await api('/tech/progress',undefined,false)).json();assert.ok(progress.completed.includes('rede-text'));assert.equal(progress.notes['rede-text'],'Preservar');
 });
 
-test('new slots cannot grant progress and the editor can publish them without changing IDs',async()=>{
- const m=new Map(),storage={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};const api=createPractice(storage);
- await api('/login',{role:'technologist'},true);await api('/tech/enrollment',{plan:'pleno'},true);
+test('extended readings grant progress, quizzes require submission and videos stay reserved',async()=>{
+ const m=new Map(),storage={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)};
+ const api=createPractice(storage);
+ await api('/login',{role:'technologist'},true);
+ await api('/tech/enrollment',{plan:'pleno'},true);
  for(const topic of topics)for(const unit of courseUnits(topic.id).filter(u=>u.extension)){
-  assert.equal((await api('/tech/complete',{unit:unit.id},true)).status,409);
-  const draft=documentFromUnit(unit);assert.doesNotThrow(()=>validateDocument(draft,false));assert.throws(()=>validateDocument(draft,true));
-  if(unit.type==='quiz'){
-   assert.equal((await api('/tech/answer',{unit:unit.id,answers:Array(unit.questionCount).fill(0)},true)).status,409);
-   draft.questions=questionsFor(findUnit(topic.id+(unit.module===1?'-quiz':'-quiz-aplicacao')));
-   const published=unitFromDocument(validateDocument(draft,true),4);assert.equal(published.step,unit.step);assert.equal(published.module,unit.module);assert.equal(published.id,unit.id);assert.ok(isAvailable(published));
-  }
+  const response=await api('/tech/complete',{unit:unit.id},true);
+  assert.equal(response.status,unit.type==='video'?409:unit.type==='quiz'?400:200);
+  const doc=documentFromUnit(unit);
+  if(unit.type==='video')assert.throws(()=>validateDocument(doc,true));
+  else assert.equal(unitFromDocument(validateDocument(doc,true),4).id,unit.id);
  }
 });

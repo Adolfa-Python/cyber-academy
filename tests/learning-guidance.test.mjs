@@ -7,7 +7,7 @@ import {createPractice} from '../src/practice-api.js';
 
 test('network model preserves published readings and final activity; every final question is distinct',()=>{
  const steps=courseUnits('rede').filter(u=>u.step);
- assert.deepEqual(steps.filter(isAvailable).map(u=>u.contentStep),[2,3,5,6,7]);
+ assert.deepEqual(steps.filter(isAvailable).map(u=>u.step),[2,3,5,6,8,9,11,12,13,15,16,18,19]);
  for(const unit of steps.filter(u=>[5,6].includes(u.contentStep))){
   assert.equal(readingSections(unit).length,3);
   assert.ok(readingSections(unit).every(s=>s.text.length>100));
@@ -24,8 +24,8 @@ test('network model preserves published readings and final activity; every final
 
 test('module progress excludes reserved content, duplicate completions and other subjects',()=>{
  const steps=courseUnits('rede').filter(u=>u.step),completed=['rede-text','rede-text','rede-video','nuvem-text','rede-text-exemplos'];
- assert.deepEqual(learningProgress(steps.filter(u=>u.module===1),completed),{total:6,available:2,pending:4,completed:1,finished:false});
- assert.deepEqual(learningProgress(steps.filter(u=>u.module===2),completed),{total:7,available:3,pending:4,completed:1,finished:false});
+ assert.deepEqual(learningProgress(steps.filter(u=>u.module===1),completed),{total:6,available:6,pending:0,completed:1,finished:false});
+ assert.deepEqual(learningProgress(steps.filter(u=>u.module===2),completed),{total:7,available:7,pending:0,completed:1,finished:false});
  assert.deepEqual(learningProgress([],completed),{total:0,available:0,pending:0,completed:0,finished:false});
 });
 

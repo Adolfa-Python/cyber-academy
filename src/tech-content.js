@@ -1,3 +1,4 @@
+import {material} from './course-material.js';
 import {presentReading} from './reading-methodology.js';
 import {applicationActivities} from './aligned-activities.js';
 import {deepenReadings} from './reading-depth.js';
@@ -86,12 +87,17 @@ export function foundationSections(topic){return expandedFoundation(topic, [
  {title:'Qual é a sua importância?',text:'Ajuda a reduzir riscos e a proteger a confidencialidade, a integridade e a disponibilidade das informações. Os controles devem ser avaliados conforme o contexto.'},
  {title:'Como funciona?',text:topic.sections.map(s=>s.title+'\n'+s.text).join('\n\n')}
 ]);}
-export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>({
- ...step,id:topic.id+'-'+step.suffix,area,topic,level:'junior',
- status:(!step.extension&&[2,3,5,6,7].includes(step.contentStep))?'published':'draft',videoUrl:null,contentVersion:3,
- ...(step.type==='text'?{sections:step.extension?step.sectionTitles.map(title=>({title,text:''})):deepenReadings(topic,step.contentStep,step.contentStep===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.contentStep]:expandedReading(topic,step.contentStep))}:{}),
- ...(step.type==='quiz'?{questions:(step.extension?[]:step.contentStep===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:applicationActivities[topic.id]).map(q=>({...q,format:q.format||'choice',difficulty:q.difficulty||(step.module===1?'Fácil':'Média'),competency:q.competency||topic.title+' · '+(step.module===1?'Reconhecer os conceitos essenciais':'Analisar situações e justificar decisões'),studyReference:q.studyReference||{unit:topic.id+(step.contentStep===3?'-text':'-text-aprofundamento'),label:step.contentStep===3?'Conceitos fundamentais':'Aprofundando o tema'}}))}:{})
-}))).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
+export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>{
+ const id=topic.id+'-'+step.suffix;
+ const lesson=material[id];
+ const ready=step.type==='text' ? !step.extension || !!lesson?.sections?.length :
+   step.type==='quiz' && (!step.extension || lesson?.questions?.length===step.questionCount);
+ return {
+ ...step,id,title:lesson?.title||step.title,area,topic,level:'junior',
+ status:ready?'published':'draft',videoUrl:null,contentVersion:3,
+ ...(step.type==='text'?{sections:step.extension?(lesson?.sections||[]):deepenReadings(topic,step.contentStep,step.contentStep===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.contentStep]:expandedReading(topic,step.contentStep))}:{}),
+ ...(step.type==='quiz'?{questions:(step.extension?(lesson?.questions||[]):step.contentStep===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:applicationActivities[topic.id]).map(q=>({...q,format:q.format||'choice',difficulty:q.difficulty||(step.module===1?'Fácil':'Média'),competency:q.competency||topic.title+' · '+(step.module===1?'Reconhecer os conceitos essenciais':'Analisar situações e justificar decisões'),studyReference:q.studyReference||{unit:topic.id+(step.contentStep===3?'-text':'-text-aprofundamento'),label:material[topic.id+(step.contentStep===3?'-text':'-text-aprofundamento')].title}}))}:{})
+};})).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
 export const readingSections=u=>presentReading(u,u.sections||u.topic?.sections||[]);
 // A published editorial version keeps its identity and step while replacing its body.
 export function mergeLearningUnit(base,published){return {...base,...published,...(base.step?{step:base.step,contentStep:base.contentStep,extension:base.extension,module:base.module,questionCount:base.questionCount}:{}),...(published.type==='text'?{sections:published.sections||published.topic?.sections||[]}:{}),...(published.type==='quiz'?{questions:published.questions||published.topic?.questions||[]}:{})};}
