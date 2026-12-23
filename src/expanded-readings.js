@@ -66,20 +66,23 @@ const details={
     "Uma pessoa recebe um pedido urgente de alteração bancária. Em vez de usar o contato da mensagem, confirma por um canal já conhecido e comunica a suspeita. Se já tiver agido, relata rapidamente o que fez para permitir uma resposta adequada."
   ]
 };
-export function expandedFoundation(topic, base){
- const [intro,types,risks,example]=details[topic.id];
- return base.map((section,i)=>({...section,text:section.text+'\n\n'+[intro,types,'Na prática, o trabalho envolve três decisões: '+topic.sections.map(s=>s.title.toLocaleLowerCase('pt-BR')).join('; ')+'. Cada decisão deve ter um responsável e uma forma de verificar o resultado.\n\n'+example,risks,'Antes de alterar o ambiente, registre a situação inicial e o resultado esperado. Aplique a mudança em condições controladas e verifique se a necessidade foi atendida sem ampliar acessos indevidos.\n\n'+example][i]}));
+export function expandedFoundation(topic,base){
+ const [intro,,risks,example]=details[topic.id];
+ const paragraphs=[intro,base[1].text,example,risks,base[4].text];
+ return base.map((section,i)=>({...section,text:paragraphs[i]}));
 }
 export function expandedReading(topic,step){
- const [intro,types,risks,example]=details[topic.id];
- const practice=topic.sections.map(s=>s.title+'\n'+s.text).join('\n\n');
- return step===5?[
- {title:'Tipos e classificações',text:types+'\n\n'+intro},
- {title:'Características',text:practice+'\n\nCompare as opções pela finalidade, pelos recursos necessários e pelas evidências que permitem verificar o resultado. Escolher um controle exige entender o ambiente em que ele será utilizado.'},
- {title:'Riscos e limitações',text:risks+'\n\nCaso para análise: '+example+'\n\nPergunte: qual falha ainda seria possível após essa medida? Qual sinal permitiria percebê-la? Registre também como desfazer uma mudança que provoque um efeito inesperado.'}
+ const [,types]=details[topic.id];
+ const review=q=>q.prompt+'\n'+q.options[q.correct].replace(/[.]$/,'')+'. '+q.explanation;
+ const question=topic.questions[0];
+ const rows=step===5?[
+  ['Tipos e classificações',types],
+  ['Características',''],
+  ['Riscos e limitações',review(topic.questions[1])]
  ]:[
- {title:'Aplicações práticas',text:intro+'\n\nRoteiro de aplicação\n'+practice},
- {title:'Exemplos reais',text:'Cenário didático fictício, inspirado em situações de trabalho:\n'+example+'\n\nAnalise o cenário em três partes: o que precisa ser protegido, qual decisão reduz a exposição e como verificar o resultado. Não basta concluir que a situação ficou segura; procure uma evidência observável.\n\nPergunta de reflexão: '+topic.questions[0].prompt+'\n\nComentário: '+topic.questions[0].explanation},
- {title:'Boas práticas',text:practice+'\n\nAntes: identifique o responsável, a finalidade e os limites da ação. Durante: registre decisões e preserve informações necessárias para revisão. Depois: verifique o resultado, documente pendências e combine quando o controle será reavaliado.\n\nEvite este erro: '+risks}
+  ['Aplicações práticas',review(topic.questions[2])],
+  ['Exemplos reais',''],
+  ['Boas práticas','Para pensar: '+review(question)]
  ];
+ return rows.map(([title,text])=>({title,text}));
 }
