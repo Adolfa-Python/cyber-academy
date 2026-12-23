@@ -210,3 +210,4 @@ User authorized free Render only, browser-local progress, no real accounts or da
 
 - Laboratórios opcionais dentro de Aplicação e Aprofundamento do assunto correspondente, fora da contagem de etapas.
 - Cada área tem uma única Prova Final (20 questões de quatro alternativas sobre todos os assuntos) e um único Laboratório Final em preparação. Os dois cards ficam após os assuntos.
+- Entregar a prova final completa libera o certificado demonstrativo da área sem nota mínima. Manter a primeira data de entrega e o nome digitado apenas na memória da tela. A conclusão das demais atividades continua independente.

@@ -49,3 +49,27 @@ test('area exam drafts and grades are shared within the area only',async()=>{
  assert.equal(p.attempts['final-infraestrutura'],undefined);
  assert.equal((await call('/tech/answer',body('infraestrutura'))).data.score,20);
 });
+
+test('only a complete final submission grants completion, independent of score, preserving the first date', async()=>{
+ const {call}=setup();
+ await call('/login',{role:'technologist'});
+ await call('/tech/enrollment',{plan:'senior'});
+ for(const area of ['infraestrutura','operacoes','gestao']){
+  const unit='final-'+area,qs=questionsFor(findUnit(unit));
+  const body={unit,contentVersion:1,answers:qs.map(q=>(q.correct+1)%4)};
+  await call('/tech/activity/draft',body);
+  assert.ok(!(await call('/tech/progress')).data.attemptHistory?.[unit]);
+  const first=await call('/tech/answer',body);
+  assert.equal(first.data.score,0);
+  assert.equal(first.data.passed,true);
+  const date=(await call('/tech/progress')).data.attemptHistory[unit][0].submitted;
+  assert.ok(date);
+  await call('/tech/answer',{...body,answers:qs.map(q=>q.correct)});
+  const data=(await call('/tech/progress')).data;
+  assert.equal(data.attemptHistory[unit][0].submitted,date);
+  assert.ok(data.completed.includes(unit));
+ }
+ const quiz=findUnit('rede-quiz');
+ const ordinary=await call('/tech/answer',{unit:quiz.id,contentVersion:quiz.contentVersion,answers:questionsFor(quiz).map(q=>(q.correct+1)%3)});
+ assert.equal(ordinary.data.passed,false);
+});
