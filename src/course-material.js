@@ -3,7 +3,39 @@ export const material = {
     "title": "Introdução à segurança de redes"
   },
   "rede-text": {
-    "title": "Fundamentos da proteção de redes"
+    "title": "Fundamentos da proteção de redes",
+    "sections": [
+      {
+        "title": "Introdução à segurança de redes",
+        "text": "A segurança de redes reúne medidas para proteger os dispositivos conectados e os dados que circulam entre eles. Uma das primeiras decisões é definir quais serviços cada grupo de usuários precisa acessar.\n\nNa sala de espera de uma clínica, uma paciente usa o Wi-Fi de visitantes para confirmar uma consulta no site público. Na recepção, uma funcionária usa a rede interna para registrar a chegada da paciente. Os dois dispositivos precisam de conexão, mas apenas o computador da recepção precisa acessar o sistema de atendimento.\n\nComo a clínica faz essa distinção? Ela separa a rede de visitantes da rede da equipe e configura o firewall para controlar quais conexões podem passar de uma rede para outra. Assim, a paciente consegue abrir o site público, mas não pode se conectar ao sistema interno. Já a funcionária precisa entrar com sua conta, e o próprio sistema verifica quais informações ela pode consultar ou alterar.\n\nA rede controla quais serviços o dispositivo consegue alcançar. O sistema controla o que a pessoa pode fazer dentro deles.\n\nEssa distinção também vale quando duas pessoas usam o mesmo computador em turnos diferentes. A conexão continua partindo da mesma máquina, mas as permissões no portal mudam conforme a conta. Encerrar a sessão anterior é o que permite aplicar os direitos da próxima pessoa."
+      },
+      {
+        "title": "Arquitetura de defesa em profundidade",
+        "text": "Defesa em profundidade significa combinar medidas que protegem pontos diferentes do mesmo caminho. Se uma delas falhar, as demais ainda podem limitar o dano.\n\nNa clínica, a segmentação separa visitantes e funcionários. O firewall filtra as conexões entre os ambientes. Por fim, o portal exige uma conta autorizada. Mesmo que um visitante consiga alcançar a página de entrada por engano, ainda precisa comprovar sua identidade e ter as permissões exigidas.\n\nA independência das camadas importa. Se duas portas dependem da mesma chave e alguém a perde, as duas ficam comprometidas. Na clínica, uma regra de rede incorreta não deveria desativar a verificação de identidade no portal."
+      },
+      {
+        "title": "Princípio do menor privilégio e controle de acesso",
+        "text": "O princípio do menor privilégio limita cada acesso ao que a tarefa exige. Para registrar uma chegada, a recepcionista precisa consultar a agenda e atualizar o status do atendimento. Ela não precisa, por esse motivo, ler o histórico clínico.\n\nA equipe traduz essa necessidade em duas regras. A rede permite que a estação se conecte ao portal, sem acesso direto ao banco de dados. O portal libera as funções de recepção e restringe as informações clínicas.\n\nHá também uma dimensão de tempo. Uma funcionária que cobre férias pode precisar da agenda de outra unidade por duas semanas. Programar o fim dessa autorização evita que uma tarefa temporária se transforme em privilégio permanente."
+      },
+      {
+        "title": "Os três pilares da segurança da informação",
+        "text": "Confidencialidade significa que apenas pessoas autorizadas podem consultar os dados. Integridade significa protegê-los contra alterações indevidas. Disponibilidade significa garantir que estejam acessíveis quando necessários.\n\nSe um paciente vê o exame de outro, a falha é de confidencialidade. Se o resultado muda sem autorização, o problema é de integridade. Se o médico não consegue abrir o exame durante a consulta, a disponibilidade foi afetada. Uma mesma ocorrência pode comprometer mais de um desses pilares.\n\nConsidere uma troca acidental de laudos entre dois pacientes. Cada um recebe um documento que não deveria ver e passa a ter um resultado incorreto associado ao próprio cadastro. A equipe precisa tratar tanto a exposição dos dados quanto a correção dos registros."
+      },
+      {
+        "title": "Mapeamento e validação de fluxos de rede",
+        "text": "Um fluxo de rede descreve uma comunicação entre uma origem e um destino. Para documentá-lo, registre quem inicia a conexão, qual serviço recebe o pedido e qual tarefa justifica o acesso.\n\nNa clínica, o computador da recepção consulta o portal, e o portal consulta o banco. São dois fluxos distintos. A equipe valida o desenho ao confirmar que a recepção consegue registrar a chegada e que a rede de visitantes continua sem acesso ao portal interno.\n\nPara conferir o mapa, leia cada seta como uma frase. “A recepção consulta o portal para registrar chegadas” explica uma necessidade. Já “a recepção acessa a rede” deixa em aberto o destino, a função e o limite da permissão."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Visitantes precisam de internet, mas não de prontuários. Qual regra adotar?",
+      "options": [
+        "Acesso a todos os servidores",
+        "Somente internet, sem acesso à rede de prontuários",
+        "Desligar os registros de conexão"
+      ],
+      "correct": 1,
+      "explanation": "Separar o acesso dos visitantes atende à necessidade sem expor os sistemas internos."
+    }
   },
   "rede-quiz": {
     "title": "Teste seus conhecimentos sobre redes"
@@ -15,22 +47,32 @@ export const material = {
     "title": "Protocolos, portas e serviços de comunicação",
     "sections": [
       {
-        "title": "Do nome ao endereço",
-        "text": "Uma aplicação depende de vários componentes para se comunicar. O DNS converte nomes em informações de resolução, como endereços IP. O IP encaminha pacotes entre redes, enquanto uma porta de transporte identifica um serviço ou ponto de comunicação em um equipamento. Um mesmo servidor pode hospedar serviços diferentes em portas distintas. Conhecer essa diferença facilita a descrição de regras precisas."
+        "title": "Resolução de nomes com DNS",
+        "text": "Quando você digita o nome de um site, o navegador precisa descobrir para onde enviar o pedido. O Sistema de Nomes de Domínio (DNS) ajuda a localizar o endereço IP correspondente. Se essa consulta falha, o site pode parecer indisponível mesmo com o servidor funcionando.\n\nO navegador e o sistema operacional podem guardar respostas anteriores por um período. Por isso, após a troca do endereço de um serviço, dois computadores podem receber respostas diferentes por algum tempo. A data da mudança ajuda a interpretar a diferença."
       },
       {
-        "title": "TCP, UDP e serviços",
-        "text": "TCP estabelece uma comunicação confiável e ordenada entre os pontos; UDP envia datagramas sem oferecer essa mesma garantia no transporte. DNS tradicional utiliza porta 53 em UDP e TCP; HTTP geralmente utiliza TCP 80 e HTTPS, TCP 443, embora HTTP/3 utilize QUIC sobre UDP. A porta habitual ajuda a interpretar o fluxo, mas não comprova o conteúdo nem a identidade do serviço."
+        "title": "Protocolos de transporte e portas de serviço",
+        "text": "O endereço IP indica o destino na rede. A porta ajuda a identificar qual serviço deve receber a comunicação. O TCP entrega os dados em ordem e retransmite o que se perdeu; o UDP deixa essas garantias a cargo da aplicação quando fazem falta.\n\nPor isso, mencionar apenas a porta é insuficiente. O DNS tradicional usa a porta 53 com UDP e também com TCP. Já o HTTPS pode usar TCP ou, no HTTP/3, QUIC sobre UDP.\n\nPense em uma chamada de voz ao vivo. Um trecho de áudio que chega muito tarde pode já ter perdido a utilidade. Na transferência de um documento, por outro lado, a falta de um trecho pode inutilizar o arquivo. O requisito da aplicação orienta a escolha do transporte."
       },
       {
-        "title": "Mapa de uma requisição",
-        "text": "Em um escritório fictício, o navegador resolve portal.example pelo DNS autorizado, estabelece comunicação com o aplicativo e valida o certificado TLS. O HTTPS protege o canal e permite verificar a identidade apresentada pelo servidor, mas não decide se a pessoa pode abrir um documento. Essa decisão pertence à autorização do aplicativo."
+        "title": "Percurso de uma requisição HTTPS",
+        "text": "Ao abrir o portal, o navegador localiza o servidor, estabelece uma conexão protegida e verifica o certificado apresentado para aquele nome. Só então envia o pedido pela conexão HTTPS. Esse canal protege a comunicação, mas a autorização para consultar uma ficha continua sendo responsabilidade do portal.\n\nO certificado ajuda a confirmar que a conexão corresponde ao nome acessado. Se a pessoa digitou um endereço diferente do pretendido, a conexão pode estar protegida até esse outro endereço. Conferir o nome do site continua sendo importante."
       },
       {
-        "title": "Aprendendo com um registro",
-        "text": "Registro didático: 10.0.1.12 → 10.0.2.8, TCP, destino 443, permitido. Os campos informam a origem, o destino, o protocolo, a porta de destino e a decisão. Uma conexão permitida não indica por si só que a página foi carregada; ainda podem existir falhas de DNS, TLS ou na aplicação. Compare o registro com o fluxo previsto antes de ampliar permissões."
+        "title": "Interpretação de um registro de conexão",
+        "text": "Leia este registro da esquerda para a direita: “10.0.1.12 → 10.0.2.8 · TCP · porta de destino 443 · permitido”. Ele mostra que o firewall autorizou o tráfego da primeira máquina para a segunda. Não informa se a pessoa entrou no portal ou conseguiu consultar um documento. Para descobrir isso, seria preciso consultar os registros da aplicação.\n\nA porta 443 costuma estar associada ao HTTPS, mas o número isolado não identifica o conteúdo transmitido. Ao investigar uma reclamação, relacione o horário da conexão ao horário do erro apresentado pelo portal."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual componente consulta informações associadas a portal.example?",
+      "options": [
+        "DNS",
+        "Firewall de host",
+        "Controle de autorização"
+      ],
+      "correct": 0,
+      "explanation": "O DNS resolve o nome; a filtragem e a autorização desempenham outras funções."
+    }
   },
   "rede-quiz-m1-criterios": {
     "title": "Identifique conexões e serviços",
@@ -129,22 +171,32 @@ export const material = {
     "title": "Segmentação de rede e controle de acesso",
     "sections": [
       {
-        "title": "Zonas e comunicação necessária",
-        "text": "Uma rede plana permite que muitos dispositivos estejam próximos do ponto de vista lógico. Separar visitantes, estações, servidores e administração reduz caminhos desnecessários. VLANs ajudam a separar domínios de camada 2, mas o isolamento entre segmentos depende das políticas de encaminhamento e filtragem. Um mapa de rede precisa mostrar também as conexões entre as zonas."
+        "title": "Segmentação por zonas de confiança",
+        "text": "Uma zona reúne equipamentos com necessidades semelhantes. Numa escola, os celulares dos visitantes precisam de internet; os computadores da secretaria precisam também do sistema de matrícula. A separação só produz o efeito desejado quando existem regras que controlam o tráfego entre essas zonas.\n\nDois nomes de Wi-Fi diferentes não comprovam que os ambientes estão isolados. Eles podem levar ao mesmo conjunto de recursos. A evidência está no comportamento das conexões e nas políticas que regulam o tráfego entre os grupos."
       },
       {
-        "title": "Política de acesso",
-        "text": "Defina a necessidade antes da regra: recepção consulta aplicação por HTTPS; aplicação consulta banco em porta definida; visitantes acessam a internet. Uma política de menor privilégio autoriza somente os fluxos justificados e nega os restantes. A comunicação de retorno de conexões autorizadas depende do estado e da configuração do firewall."
+        "title": "Critérios de permissão entre redes",
+        "text": "Uma permissão entre redes começa com uma tarefa. Se a secretaria consulta o portal por HTTPS, a regra deve indicar a rede de origem, o destino e o serviço autorizado. O acesso do portal ao banco exige outra regra, pois quem inicia essa segunda conexão é o servidor da aplicação.\n\nUma forma de descobrir permissões excessivas é perguntar o que deixaria de funcionar se determinada conexão fosse retirada. Se ninguém souber responder, procure o responsável e observe as dependências antes de mudar a regra."
       },
       {
-        "title": "Acesso remoto",
-        "text": "Uma VPN estabelece um canal protegido entre pontos. Ela pode permitir o acesso remoto por uma rede não confiável, mas o túnel não autoriza automaticamente todos os destinos. Combine identidade, autenticação reforçada, regras por serviço e prazo de acesso. Uma conta de manutenção temporária não precisa de privilégios permanentes."
+        "title": "Acesso remoto por VPN e limites de autorização",
+        "text": "Uma rede privada virtual (VPN) cria um canal protegido entre pontos da rede. Uma professora pode usar esse canal para trabalhar de casa e, ainda assim, ter acesso apenas ao diário das próprias turmas. A VPN protege o trajeto; as permissões continuam limitando o destino e as operações.\n\nTambém é possível que o túnel esteja funcionando e o diário esteja fora do ar. Um diagnóstico útil distingue três resultados: conexão à VPN, comunicação com o portal e autorização para abrir a turma."
       },
       {
-        "title": "Verificação",
-        "text": "Em uma rede fictícia da escola Horizonte, a equipe verifica que um professor consegue acessar o portal e que um visitante não consegue chegar ao servidor. Testes positivos e negativos são complementares. Registre resultados e confirme que não existe um caminho alternativo por outra interface ou regra ampla."
+        "title": "Validação dos acessos de professores e visitantes",
+        "text": "Na Escola Horizonte, a equipe confirma que o professor abre o diário e que um visitante acessa um site público. Depois verifica se o visitante permanece impedido de alcançar o diário interno. O site público serve como comparação: se ele também falhar, a falta de conexão pode estar mascarando o resultado.\n\nA equipe registra quatro dados para cada teste: perfil utilizado, destino, resultado esperado e resultado observado. Quando algum resultado diverge, o registro indica qual parte da política precisa ser revista."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Duas VLANs possuem nomes diferentes, mas seus dispositivos se acessam livremente. Qual controle ainda precisa ser revisto?",
+      "options": [
+        "O certificado do portal",
+        "O nome do DNS",
+        "As políticas entre os segmentos"
+      ],
+      "correct": 2,
+      "explanation": "VLANs separam domínios, mas políticas entre elas determinam o tráfego autorizado."
+    }
   },
   "rede-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de rede",
@@ -240,10 +292,60 @@ export const material = {
     "title": "Protegendo uma rede corporativa"
   },
   "rede-text-aprofundamento": {
-    "title": "Firewalls, VPNs e sistemas de detecção"
+    "title": "Firewalls, VPNs e sistemas de detecção",
+    "sections": [
+      {
+        "title": "Funções do firewall, da segmentação, da VPN e do IDS",
+        "text": "A segmentação organiza os ambientes; o firewall decide quais conexões podem atravessá-los; a VPN protege um trajeto remoto; e o sistema de detecção de intrusões (IDS) sinaliza comportamentos que merecem investigação.\n\nQuando uma médica acessa a clínica de casa, essas funções se complementam. Um alerta do IDS indica algo a investigar, mas não significa, por si só, que a conexão foi bloqueada.\n\nUma forma de memorizar a diferença é acompanhar uma única conexão. Ela sai de uma zona, percorre um canal, passa por uma política de acesso e pode ser observada por um sensor. Nenhum desses componentes conhece sozinho toda a história da operação."
+      },
+      {
+        "title": "Critérios de avaliação de regras de firewall",
+        "text": "Compare “equipe → qualquer servidor” com “recepção → portal de atendimento → HTTPS”. As duas regras podem fazer a tela abrir. A segunda limita o alcance à tarefa documentada. Ao revisar a configuração, procure também permissões mais amplas que possam anular essa restrição.\n\nImagine que a regra abrangente tenha sido criada para uma mudança de fim de semana. Se ela continuar ativa na segunda-feira, a nova regra específica pode dar uma falsa impressão de restrição. Toda exceção precisa de uma data de revisão."
+      },
+      {
+        "title": "Limites da proteção na camada de rede",
+        "text": "O firewall informa “permitido”, mas o portal responde “acesso negado”. Os dois registros podem estar certos. A comunicação chegou ao servidor, que recusou a operação porque a conta não tinha permissão. Nesse caso, ampliar o acesso de rede não resolveria a causa da recusa.\n\nA mensagem exibida também orienta a investigação. Uma resposta do próprio portal indica que houve comunicação com algum componente do serviço. Já um tempo de espera esgotado admite outras causas, como indisponibilidade do servidor ou interrupção do trajeto."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um prestador se conecta por VPN para manter um servidor específico. Qual decisão respeita essa finalidade?",
+      "options": [
+        "Permitir somente os destinos e serviços aprovados, pelo período necessário",
+        "Conceder administração de toda a rede porque a conexão é protegida",
+        "Desativar a autorização nos aplicativos durante a manutenção",
+        "Manter o acesso permanente para evitar novos pedidos"
+      ],
+      "correct": 0,
+      "explanation": "A VPN protege a comunicação conforme sua configuração, mas não define sozinha o que o prestador pode acessar. Escopo e duração continuam necessários."
+    }
   },
   "rede-text-exemplos": {
-    "title": "Configuração de fluxos de comunicação"
+    "title": "Configuração de fluxos de comunicação",
+    "sections": [
+      {
+        "title": "Fluxos entre visitantes, recepção e prontuários",
+        "text": "Na Clínica Aurora, visitantes consultam horários no site público, a recepção registra chegadas e a equipe clínica consulta prontuários. O mapa de comunicação precisa distinguir essas três tarefas. Se duas funções usam o mesmo portal, cabe à aplicação separar o que cada perfil pode visualizar.\n\nPara conferir a divisão de responsabilidades, acompanhe uma consulta desde o agendamento até o atendimento. O visitante precisa ver horários livres, a recepção precisa confirmar presença e a médica precisa consultar informações clínicas. Exibir o prontuário nas três telas seria uma exposição desnecessária."
+      },
+      {
+        "title": "Dependências de impressão na Clínica Aurora",
+        "text": "Depois de uma mudança, o portal abre, mas a recepção não consegue imprimir etiquetas. O mapa registrava a comunicação com o portal e omitia a fila de impressão. A equipe confirma qual servidor atende a recepção, autoriza esse fluxo específico e testa a emissão de uma etiqueta de demonstração.\n\nHá uma diferença entre imprimir uma página de teste e concluir o atendimento. A primeira confirma parte da comunicação com a impressora. A segunda também verifica se o portal consegue gerar a etiqueta correta e encaminhá-la para a fila certa."
+      },
+      {
+        "title": "Testes de conectividade e bloqueio",
+        "text": "Um teste positivo confirma que uma tarefa legítima funciona. Um teste negativo confirma que uma ação proibida é recusada pelo controle esperado. Na clínica, a equipe verifica tanto a emissão da etiqueta quanto o bloqueio do acesso de visitantes ao serviço de impressão. Os registros ajudam a distinguir bloqueio intencional de falha técnica.\n\nQuando o resultado esperado é uma recusa, registre onde ela ocorreu. Uma mensagem de senha incorreta demonstra que o serviço respondeu. Ela não comprova que o firewall impediu a comunicação com aquele serviço."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Na Clínica Aurora, a recepção usa um aplicativo por HTTPS. O banco de dados é acessado pelo servidor do aplicativo. Qual permissão atende à tarefa da recepção?",
+      "options": [
+        "Recepção → todos os servidores, em qualquer porta",
+        "Recepção → aplicativo por HTTPS, sem acesso direto ao banco",
+        "Recepção → banco de dados, mesmo sem necessidade",
+        "Visitantes → aplicativo, para facilitar o suporte"
+      ],
+      "correct": 1,
+      "explanation": "A permissão acompanha a tarefa descrita: consultar o aplicativo por HTTPS. A conexão direta ao banco e os outros acessos não são necessários."
+    }
   },
   "rede-quiz-aplicacao": {
     "title": "Análise de cenários de segurança de rede"
@@ -255,26 +357,36 @@ export const material = {
     "title": "Planejamento de regras de firewall",
     "sections": [
       {
-        "title": "Matriz de comunicação",
-        "text": "A regra começa em uma matriz com origem, destino, protocolo, porta, ação, justificativa e responsável. Para o cenário fictício de uma clínica: visitantes → internet HTTPS; recepção → aplicativo HTTPS; aplicativo → banco TCP 5432; administração → servidores por canal restrito. Cada serviço pode ter dependências adicionais, que precisam ser levantadas e aprovadas."
+        "title": "Matriz de origem, destino e serviço",
+        "text": "Uma matriz de comunicação organiza os fluxos em linhas. Uma linha da clínica poderia indicar “recepção → portal → TCP 443 → permitir”, seguida da finalidade e do responsável. O banco de dados fica em outra linha, com o portal como origem. Essa diferença evita confundir o usuário da informação com o serviço que a consulta.\n\nUma boa matriz também indica a direção da iniciativa. Se o portal consulta um serviço de agenda, isso não significa que o serviço de agenda precise iniciar qualquer operação no portal. Analise os dois sentidos de acordo com a tarefa."
       },
       {
-        "title": "Ordem de avaliação",
-        "text": "Considere um firewall didático que decide pela primeira regra correspondente. Se a primeira regra permite visitantes → qualquer destino e a segunda bloqueia visitantes → prontuários, a primeira domina. A correção consiste em remover a permissão excessiva e formular permissões específicas antes da negação padrão. Produtos reais podem usar semânticas diferentes; consulte sua configuração."
+        "title": "Precedência das regras de firewall",
+        "text": "Em um firewall que aplica a primeira regra correspondente, uma permissão geral antes de uma restrição específica pode tornar a restrição inútil. Se a primeira regra já aceita qualquer destino, a seguinte nem chega a ser avaliada. Confira o modelo de decisão do equipamento antes de interpretar a ordem das regras.\n\nNa leitura de uma política, procure primeiro as condições que se sobrepõem. Duas regras podem mencionar o mesmo destino, mas tratar grupos ou horários diferentes. Entender essa interseção evita concluir que uma delas é redundante apenas pela aparência."
       },
       {
-        "title": "Mudança controlada",
-        "text": "Antes de publicar uma mudança, identifique o impacto, obtenha autorização, registre a configuração anterior e defina uma janela e um critério de reversão. Teste a política em ambiente controlado. Durante a mudança, confirme o serviço legítimo e os bloqueios. Se houver falha crítica, siga o plano de reversão."
+        "title": "Planejamento e reversão de mudanças",
+        "text": "Uma mudança controlada precisa de um resultado esperado e de uma condição para voltar atrás. Se a nova política interromper o atendimento, quem pode restaurar a configuração anterior? A equipe resolve essa dúvida antes da janela de manutenção, registra a versão anterior e combina quais tarefas serão verificadas.\n\nDefina como medir a recuperação depois de uma reversão. Uma configuração restaurada ainda precisa permitir o uso do sistema. Na clínica, a referência poderia ser abrir a agenda e registrar uma chegada fictícia sem erro."
       },
       {
-        "title": "Diagnóstico de uma falha",
-        "text": "A recepção relata que o prontuário ficou indisponível. O firewall registra negação a 10.0.2.8:443. Compare a regra, a origem e o destino com a matriz. Examine dependências como DNS e a saúde do serviço. Se a política precisa de ajuste, conceda apenas o fluxo aprovado."
+        "title": "Diagnóstico de interrupções de acesso",
+        "text": "A recepção perdeu o acesso ao portal e o registro mostra uma conexão negada para 10.0.2.8 na porta 443. Antes de mudar a regra, confira se esse ainda é o endereço do portal e se a estação pertence ao grupo previsto. Um endereço desatualizado e uma estação mal classificada exigem correções diferentes.\n\nO alcance da falha também é uma pista. Se apenas uma recepção perdeu o acesso, compare o que mudou naquela unidade. Se todas as unidades pararam juntas, investigue os componentes que elas compartilham."
       },
       {
-        "title": "Evidência e manutenção",
-        "text": "A configuração deve ter proprietário, motivo, identificação de mudança e revisão. Exceções temporárias devem expirar. Logs e testes de fluxos mostram se as regras funcionam; a existência da regra não prova sua eficácia. Revise as permissões quando houver mudança de fornecedor, aplicativo ou equipe."
+        "title": "Registro e revisão das regras autorizadas",
+        "text": "Cada regra precisa de uma justificativa que continue válida depois da instalação. Uma exceção para manutenção deve indicar quando termina e quem confirma sua retirada. Na revisão seguinte, o responsável compara a regra com a necessidade atual do serviço e documenta a decisão de mantê-la ou removê-la.\n\nUma revisão útil deixa um histórico curto: quem solicitou, quem aprovou, o que mudou e como o resultado foi conferido. Esse histórico evita que a equipe precise reconstruir o motivo da configuração a cada troca de turno."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual coluna explica por que o tráfego deve ser autorizado?",
+      "options": [
+        "Justificativa",
+        "Número da linha",
+        "Cor da zona"
+      ],
+      "correct": 0,
+      "explanation": "A justificativa relaciona a permissão à necessidade operacional."
+    }
   },
   "rede-quiz-m2-criterios": {
     "title": "Tome decisões sobre o tráfego de rede",
@@ -458,26 +570,36 @@ export const material = {
     "title": "Monitoramento e revisão de regras",
     "sections": [
       {
-        "title": "Telemetria e interpretação",
-        "text": "Um registro de firewall permite conhecer a decisão, direção, origem, destino e serviço quando esses campos estão disponíveis. Um monitor de tráfego pode mostrar volume, protocolos e horários. Use filtros para observar um segmento ou janela. A criptografia pode impedir a leitura do conteúdo; metadados não provam o que foi transmitido."
+        "title": "Interpretação da telemetria de rede",
+        "text": "Telemetria é o conjunto de informações que os sistemas produzem sobre o próprio funcionamento. O firewall registra a decisão sobre uma conexão, enquanto o portal registra a operação solicitada. Comparar horários e identificadores permite relacionar as duas informações sem atribuir ao firewall uma conclusão que ele não registrou.\n\nAntes de juntar duas linhas de registro, confirme a unidade de tempo e o fuso. Uma ocorrência registrada em UTC pode parecer posterior a outra anotada no horário de Fortaleza, mesmo que as duas tenham acontecido no mesmo instante."
       },
       {
-        "title": "Normalidade e anomalia",
-        "text": "Uma rotina de backup pode aumentar o tráfego em determinado horário. Um IDS sinaliza padrões suspeitos, mas a equipe correlaciona a ocorrência com o inventário, a agenda de mudanças e fontes independentes. Uma atividade prevista não explica eventos diferentes apenas por coincidir no horário."
+        "title": "Padrões de tráfego e desvios",
+        "text": "Um aumento de tráfego às duas da manhã pode ser normal durante uma cópia de segurança. Para interpretar o desvio, compare horário, origem, destino e volume com execuções anteriores. O mesmo volume enviado por outro equipamento para um destino desconhecido merece uma avaliação diferente.\n\nO padrão esperado também muda com o calendário. Um sistema escolar pode receber muito mais acessos na semana de matrículas. Comparar essa semana com outro período de matrículas pode ser mais informativo que compará-la com as férias."
       },
       {
-        "title": "Cobertura",
-        "text": "Ausência de alertas não é prova de segurança. Uma fonte pode estar desligada, sem sincronização de horário ou sem permissão para enviar eventos. Verifique a continuidade dos registros, a cobertura dos dispositivos críticos e a retenção adequada. Proteja o acesso aos logs."
+        "title": "Lacunas na coleta de registros",
+        "text": "Um painel sem alertas pode indicar uma rotina tranquila ou uma coleta interrompida. Confira quando cada fonte enviou o último registro e se os relógios estão sincronizados. Se uma fonte ficou horas sem transmitir, registre esse intervalo como uma lacuna na observação.\n\nUma medida simples é acompanhar o intervalo desde a última mensagem de cada fonte. Dez minutos de silêncio têm significados diferentes para um equipamento que transmite a cada minuto e para outro que envia um resumo por hora."
       },
       {
-        "title": "Caso: clínica Aurora",
-        "text": "A Clínica Aurora observa um aumento às 02h no servidor de backup e um acesso à administração vindo da rede de visitantes às 02h17. Há backup aprovado, mas não manutenção administrativa. Examine cada fluxo separadamente, preserve os registros e verifique a regra de visitantes. A correção deve manter o backup autorizado e impedir a administração indevida."
+        "title": "Clínica Aurora: backup noturno ou acesso indevido?",
+        "text": "A Clínica Aurora observa dois eventos às 2h: o servidor de cópias movimenta muitos dados e um dispositivo da rede de visitantes tenta alcançar a administração. A rotina programada pode explicar o primeiro evento. Para esclarecer o segundo, a equipe verifica a decisão do firewall e procura sinais de acesso efetivo no serviço.\n\nMesmo que o acesso da rede de visitantes tenha sido recusado, o registro ainda merece contexto. A equipe verifica se houve erro de configuração ou uso de um endereço antigo antes de concluir que existiu uma tentativa intencional de acesso."
       },
       {
-        "title": "Ciclo contínuo",
-        "text": "Uma revisão periódica reúne inventário, regras sem finalidade, exceções expiradas, alertas e testes. Para cada desvio, registre responsável, ação, prazo e resultado esperado. Após o ajuste, confirme o comportamento e acompanhe recorrências. Métricas úteis incluem fontes ativas, exceções pendentes e resultados de testes, não apenas quantidade de alertas."
+        "title": "Revisão contínua da política de rede",
+        "text": "Quando a clínica substitui o portal, as regras antigas podem continuar autorizando um servidor que já perdeu sua função. A revisão compara o inventário atual com os fluxos autorizados, identifica quem ainda depende de cada regra e registra os testes feitos após a mudança.\n\nAo final da revisão, compare o mapa atualizado com o funcionamento observado. Se o novo portal depende de um serviço que não aparece no desenho, inclua essa dependência agora. O próximo diagnóstico começará com uma referência mais confiável."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual campo permite saber qual serviço de transporte foi solicitado?",
+      "options": [
+        "Volume total do dia",
+        "Porta de destino e protocolo",
+        "Nome do operador do SOC"
+      ],
+      "correct": 1,
+      "explanation": "A identificação do fluxo inclui protocolo e porta."
+    }
   },
   "rede-quiz-m2-revisao": {
     "title": "Avaliação prática de segurança de rede",
@@ -658,7 +780,39 @@ export const material = {
     "title": "Introdução à segurança na nuvem"
   },
   "nuvem-text": {
-    "title": "Fundamentos da proteção de serviços em nuvem"
+    "title": "Fundamentos da proteção de serviços em nuvem",
+    "sections": [
+      {
+        "title": "Introdução à segurança na nuvem",
+        "text": "Na computação em nuvem, a organização usa recursos de um provedor para armazenar dados ou executar serviços. Proteger esses recursos envolve decidir quem pode acessá-los, quais ações cada pessoa pode realizar e como recuperar informações perdidas.\n\nUma professora salva a lista de presença na nuvem. Se qualquer pessoa com o link puder abrir o arquivo, encaminhar a mensagem basta para ampliar o público. Restringir a leitura às contas da coordenação evita que o link, sozinho, dê acesso à lista.\n\nHá uma diferença entre enviar um convite para uma conta e distribuir um link aberto. No primeiro caso, o serviço pode exigir que a pessoa comprove sua identidade. No segundo, quem receber uma cópia do endereço também poderá consultar o documento enquanto o link continuar válido."
+      },
+      {
+        "title": "Responsabilidade compartilhada entre cliente e provedor",
+        "text": "A responsabilidade compartilhada define quais tarefas cabem ao provedor e quais continuam com o cliente. Num editor on-line, o fornecedor mantém o aplicativo, enquanto a escola administra usuários e compartilhamentos. Se contratar uma máquina virtual, a escola normalmente também assume a manutenção do sistema operacional instalado.\n\nUma pergunta útil para a escola é quem resolve cada tipo de problema. A indisponibilidade da infraestrutura pode exigir suporte do provedor, enquanto corrigir um compartilhamento indevido costuma depender de quem administra os arquivos."
+      },
+      {
+        "title": "Permissões de leitura, edição e administração",
+        "text": "Ler, editar e administrar são permissões distintas. A coordenação pode precisar consultar uma turma, a professora pode registrar presenças e a secretaria pode incluir novos docentes. Separar essas ações evita que alguém autorizado apenas a consultar a lista também consiga mudar quem tem acesso a ela.\n\nA escolha depende do trabalho, não do cargo mais alto. Uma diretora que apenas acompanha resultados pode precisar de menos permissões na planilha que a professora responsável por registrar a frequência."
+      },
+      {
+        "title": "Disponibilidade do serviço e recuperação de dados",
+        "text": "Disponibilidade indica se o serviço está acessível. Recuperação é a capacidade de restabelecer os dados e as operações após uma perda. Se uma planilha foi sobrescrita, o serviço pode continuar funcionando perfeitamente. O que a escola precisa é localizar a versão correta e preservar as alterações legítimas posteriores.\n\nImagine que a turma preencheu dez linhas novas depois da última cópia. Substituir o arquivo atual pela cópia recupera a parte perdida, mas também pode apagar essas linhas. Compare as versões antes de escolher como combinar os registros."
+      },
+      {
+        "title": "Rastreabilidade de alterações em arquivos",
+        "text": "O histórico de versões mostra como o documento mudou. Já o registro de auditoria pode indicar quem o compartilhou e quando. Para investigar uma exposição, a escola precisa saber quais eventos o serviço registra: recuperar o arquivo de ontem não explica, por si só, quem recebeu o link.\n\nUm evento de compartilhamento confirma que uma autorização foi concedida. Para saber se o arquivo chegou a ser consultado, procure registros de leitura, quando disponíveis. Sem essa informação, diferencie acesso possível de acesso comprovado."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Quatro analistas precisam consultar relatórios internos. Como compartilhar?",
+      "options": [
+        "Link aberto na internet",
+        "Permissão de edição para qualquer pessoa",
+        "Acesso autenticado para o grupo de analistas"
+      ],
+      "correct": 2,
+      "explanation": "O grupo limita o acesso às pessoas que precisam dos relatórios e facilita a revisão das permissões."
+    }
   },
   "nuvem-quiz": {
     "title": "Teste seus conhecimentos sobre nuvem"
@@ -670,22 +824,32 @@ export const material = {
     "title": "Identidades, permissões e armazenamento",
     "sections": [
       {
-        "title": "Identidade na nuvem",
-        "text": "Usuários e serviços precisam de uma identidade verificável. Uma função de serviço pode receber credenciais temporárias em vez de uma chave permanente. Políticas determinam quais ações podem ser executadas e em quais recursos. Separar identidades humanas de identidades de aplicações facilita revisão e auditoria."
+        "title": "Identidades de usuários e serviços",
+        "text": "Uma identidade permite atribuir uma ação a uma pessoa ou a um serviço. O programa que gera relatórios deve usar uma identidade própria, com acesso aos dados necessários. Se usar a conta pessoal de uma funcionária, o processamento poderá parar quando ela sair da equipe.\n\nUma rotina automática pode precisar trabalhar quando ninguém está conectado. Vincular sua identidade a um responsável facilita descobrir quem deve autorizar mudanças quando o relatório passar a incluir novas informações."
       },
       {
-        "title": "Acesso ao armazenamento",
-        "text": "Um repositório pode ser privado, compartilhado com grupos autenticados ou exposto por uma política pública. Uma URL conhecida não é controle de acesso. Para dados internos, conceda leitura ou edição conforme a necessidade e examine também permissões herdadas. Avalie os links de compartilhamento e sua expiração."
+        "title": "Permissões em repositórios de dados",
+        "text": "Em um repositório de arquivos, a permissão para consultar um relatório não precisa incluir a exclusão da pasta. Revise as ações concedidas diretamente e as herdadas dos grupos. O que importa é o conjunto de operações que cada pessoa consegue realizar no fim dessa combinação.\n\nConsidere um grupo de edição com acesso a toda uma pasta. Enviar a um membro um convite individual de leitura não garante que os direitos de edição herdados do grupo tenham desaparecido."
       },
       {
-        "title": "Segredos e identidades de trabalho",
-        "text": "Tokens, chaves e senhas não devem ser gravados em código distribuído ao navegador ou em repositórios. Prefira mecanismos de gestão de segredos com acesso restrito e rotação. Se a credencial for exposta, revogue-a conforme o procedimento e investigue seu uso."
+        "title": "Proteção de segredos de aplicações",
+        "text": "Aplicações usam credenciais, como chaves e tokens, para acessar outros serviços. Guardar esses segredos no código pode expô-los a quem consulta o projeto. Um serviço de gestão de segredos permite restringir a leitura e substituir uma credencial sem precisar redistribuí-la manualmente a toda a equipe.\n\nPense na troca de uma chave usada por três aplicações. Se apenas duas receberem a nova credencial, a terceira poderá parar. Um inventário de dependências ajuda a organizar a substituição e confirmar o retorno de cada serviço."
       },
       {
-        "title": "Responsabilidade compartilhada",
-        "text": "O provedor opera partes da infraestrutura, mas a organização configura os acessos aos recursos que controla. Em um SaaS, o cliente pode não administrar servidores, mas ainda precisa gerenciar usuários e compartilhamentos. Em IaaS, também assume tarefas como configuração e atualização dos sistemas sob sua gestão."
+        "title": "Divisão de responsabilidades por serviço",
+        "text": "A divisão de tarefas varia conforme o serviço contratado. Antes de confiar a recuperação de arquivos ao provedor, confirme se o contrato prevê versões anteriores, por quanto tempo elas ficam disponíveis e quem pode restaurá-las. Se faltar alguma dessas condições, a organização precisa planejar uma alternativa.\n\nDocumente também os limites de suporte. Uma equipe pode conseguir restaurar a pasta inteira, mas não uma versão específica de uma planilha. Essa diferença muda o procedimento diante de uma exclusão acidental."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma aplicação precisa ler apenas um repositório. Qual política escolher?",
+      "options": [
+        "Administração da conta inteira",
+        "Leitura no repositório necessário",
+        "Edição de todos os repositórios"
+      ],
+      "correct": 1,
+      "explanation": "O privilégio corresponde à ação e ao recurso exigidos."
+    }
   },
   "nuvem-quiz-m1-criterios": {
     "title": "Identifique responsabilidades e riscos",
@@ -784,22 +948,32 @@ export const material = {
     "title": "Criptografia, registros e cópias de segurança",
     "sections": [
       {
-        "title": "Proteção de dados",
-        "text": "Criptografia em trânsito protege a comunicação entre pontos; criptografia em repouso protege os dados armazenados conforme o modelo implementado. As duas não substituem autorização. Uma pessoa com acesso legítimo à função de leitura pode receber dados decifrados, portanto é necessário controlar identidades e ações."
+        "title": "Criptografia em trânsito e em repouso",
+        "text": "A criptografia em trânsito protege a comunicação enquanto um arquivo é enviado. Em repouso, protege sua representação no armazenamento. Se o serviço autorizar uma pessoa a abrir o documento, poderá entregar a ela uma cópia legível. Por isso, proteger os dados também exige revisar as permissões.\n\nUma forma de visualizar os dois estados é acompanhar uma foto. Ela está em trânsito durante o envio e em repouso quando fica gravada. Se alguém autorizado a baixa para outro aparelho, essa nova cópia também precisa de proteção."
       },
       {
-        "title": "Chaves e registros",
-        "text": "A gestão de chaves inclui geração, proteção, permissões, ciclo de vida e recuperação planejada. Evite concentrar todo poder de acesso a dados e chaves em uma única identidade. Registros de auditoria apoiam a identificação de mudanças, acessos e uso de serviços. Configure a retenção e restrinja alterações nos registros."
+        "title": "Gestão de chaves e registros de uso",
+        "text": "As chaves permitem que serviços autorizados usem os dados protegidos. Se uma equipe perder o acesso à chave necessária, uma cópia íntegra poderá ficar inutilizável. Defina responsáveis pela gestão das chaves e acompanhe os registros de uso para investigar operações inesperadas.\n\nSepare quem administra as chaves de quem usa os dados quando a tarefa comportar essa divisão. Uma pessoa responsável por manter o serviço de proteção não precisa, por esse motivo, consultar o conteúdo de todos os documentos."
       },
       {
-        "title": "Backup utilizável",
-        "text": "Disponibilidade do provedor não equivale à capacidade de restaurar dados apagados. Backup, versionamento e replicação atendem necessidades diferentes. Defina quanto de perda de dados pode ser tolerado e o tempo desejado de recuperação. Teste a restauração em ambiente controlado; registre o que foi recuperado."
+        "title": "Verificação da integridade das cópias",
+        "text": "Uma cópia útil precisa estar acessível, íntegra e suficientemente atualizada. Para avaliar essas condições, restaure uma amostra em local separado, abra os arquivos e compare o resultado com uma referência conhecida. Um aviso de cópia concluída confirma apenas uma parte desse processo.\n\nPara um relatório mensal, a amostra pode incluir o total consolidado e algumas linhas conhecidas. Um arquivo que abre normalmente ainda pode estar incompleto ou pertencer ao período errado."
       },
       {
-        "title": "Caso fictício",
-        "text": "A escola Horizonte possui relatórios internos em um serviço de armazenamento. Um usuário exclui uma pasta. A equipe precisa identificar quando ocorreu, quem tinha acesso e qual versão pode ser restaurada. O backup deve ser protegido contra exclusão pela mesma identidade que opera o ambiente principal."
+        "title": "Escola Horizonte: recuperação de uma pasta excluída",
+        "text": "Na Escola Horizonte, alguém exclui uma pasta de relatórios. A equipe localiza uma versão anterior à exclusão e a recupera em outra pasta. Antes de devolvê-la à coordenação, confere as datas, identifica arquivos mais recentes que precisam ser recuperados separadamente e revisa os destinatários.\n\nSe a exclusão aconteceu na terça-feira às 11h, uma cópia das 8h pode recuperar a pasta sem incluir o trabalho da manhã. A coordenação precisa identificar esse intervalo antes de comunicar que todos os relatórios voltaram."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma pessoa autorizada lê um arquivo criptografado em repouso. Que controle ainda importa?",
+      "options": [
+        "Autorização da identidade",
+        "Desativação dos registros",
+        "Somente criptografia de disco"
+      ],
+      "correct": 0,
+      "explanation": "A criptografia em repouso não impede leitura por identidades autorizadas."
+    }
   },
   "nuvem-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de nuvem",
@@ -895,10 +1069,58 @@ export const material = {
     "title": "Protegendo um ambiente em nuvem"
   },
   "nuvem-text-aprofundamento": {
-    "title": "Modelos de serviço e exposição de recursos"
+    "title": "Modelos de serviço e exposição de recursos",
+    "sections": [
+      {
+        "title": "Divisão de tarefas em IaaS, PaaS e SaaS",
+        "text": "Na infraestrutura como serviço (IaaS), o cliente costuma administrar o sistema operacional. Na plataforma como serviço (PaaS), o provedor assume mais componentes de execução. No software como serviço (SaaS), o cliente usa uma aplicação pronta.\n\nEm todos os modelos, vale fazer a mesma pergunta: quem administra as contas e decide quais dados serão compartilhados? A resposta depende das funções contratadas e da configuração adotada.\n\nUma mesma escola pode usar os três modelos: uma máquina virtual para um sistema antigo, uma plataforma gerenciada para o portal e um aplicativo pronto para reuniões. A matriz de responsabilidades muda de um serviço para outro."
+      },
+      {
+        "title": "Alcance de rede e autorização de identidade",
+        "text": "Alcançar um serviço pela rede e ter autorização para ler um arquivo são condições diferentes. Um portal aberto à internet pode exigir uma conta autorizada. Já uma pasta interna pode estar visível a funcionários de setores que não precisam dela. A revisão deve avaliar as duas condições separadamente.\n\nNa prática, um erro de conexão pede uma investigação diferente de uma recusa de permissão. Identificar em qual ponto o pedido parou ajuda a encaminhar a questão à equipe responsável."
+      },
+      {
+        "title": "Exposição de dados em cópias e exportações",
+        "text": "Ao exportar uma planilha restrita para outra pasta, a equipe cria uma cópia que pode seguir permissões diferentes das originais. Revogar o primeiro link talvez não afete a exportação. Acompanhe o caminho do arquivo até o destino em que as pessoas efetivamente o utilizam.\n\nUma exportação também perde parte do vínculo com o original. Se a coordenação corrigir uma informação na planilha principal, um arquivo enviado anteriormente por e-mail pode continuar mostrando a versão incorreta."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um grupo só consulta relatórios. Que conjunto de permissões atende à tarefa?",
+      "options": [
+        "Leitura e administração das políticas",
+        "Leitura dos relatórios autorizados",
+        "Escrita e exclusão de todos os arquivos"
+      ],
+      "correct": 1,
+      "explanation": "Leitura atende à consulta; alterar políticas ou excluir documentos amplia o alcance sem necessidade."
+    }
   },
   "nuvem-text-exemplos": {
-    "title": "Compartilhamento seguro e recuperação de dados"
+    "title": "Compartilhamento seguro e recuperação de dados",
+    "sections": [
+      {
+        "title": "Compartilhamento de relatórios por função",
+        "text": "Para distribuir relatórios mensais, a equipe identifica quem consulta, quem atualiza e quem administra o compartilhamento. Cada função recebe as permissões correspondentes. Se um analista mudar de setor, a revisão do grupo ajuda a ajustar o acesso sem alterar cada documento separadamente.\n\nConsidere o caso de uma pessoa que prepara o relatório e outra que o aprova. Manter o documento em edição até a aprovação evita que leitores recebam uma versão incompleta e reduz a necessidade de distribuir várias cópias."
+      },
+      {
+        "title": "Permissões individuais após a saída de um prestador",
+        "text": "Um prestador deixa o grupo do projeto e continua abrindo os relatórios. A equipe encontra uma autorização concedida diretamente à conta dele. Retirar o vínculo com o grupo resolveu apenas uma das formas de acesso. A confirmação final deve considerar também os compartilhamentos individuais.\n\nAlém da conta pessoal, confira integrações vinculadas ao projeto. Uma rotina automática criada pelo prestador pode continuar consultando documentos mesmo depois que o acesso individual dele termina."
+      },
+      {
+        "title": "Validação de dados e acessos após a restauração",
+        "text": "Uma restauração exige duas verificações: os arquivos voltaram completos e continuam disponíveis apenas para as pessoas certas? Compare registros e versões com a cópia escolhida. Em seguida, valide as permissões no destino antes de liberar a pasta para uso cotidiano.\n\nUma pasta temporária pode herdar a política do local em que foi criada. Antes de mover o conteúdo de volta, compare quem consegue abrir a cópia com quem tinha autorização para abrir o original."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um projeto terminou, mas o armazenamento ainda aceita prestadores. Qual providência encerra a exposição?",
+      "options": [
+        "Remover vínculos sem finalidade e testar o acesso da equipe interna",
+        "Excluir todos os relatórios sem consulta",
+        "Manter as permissões até ocorrer um incidente"
+      ],
+      "correct": 0,
+      "explanation": "O ciclo de vida do projeto inclui encerrar acessos. O teste evita retirar também permissões ainda necessárias."
+    }
   },
   "nuvem-quiz-aplicacao": {
     "title": "Análise de cenários de segurança em nuvem"
@@ -910,26 +1132,36 @@ export const material = {
     "title": "Planejamento de acessos e proteção de dados",
     "sections": [
       {
-        "title": "Classificação e inventário",
-        "text": "Identifique cada conta, ambiente, aplicação, repositório e responsável. Classifique informações conforme sensibilidade e finalidade. Uma classificação precisa influenciar as ações autorizadas: relatórios internos não seguem a mesma política que um site público. Registre dependências, incluindo identidades de serviço e chaves."
+        "title": "Inventário e classificação de dados",
+        "text": "O inventário responde onde os dados estão e quem cuida deles. A classificação indica o nível de proteção necessário. No projeto Atlas, um catálogo público e uma planilha de clientes podem ocupar o mesmo serviço, mas precisam de regras de acesso e prazos de retenção diferentes.\n\nA classificação precisa acompanhar as transformações dos dados. Uma tabela de totais por turma pode se tornar identificável quando inclui um grupo com um único estudante. Avalie o conteúdo que o destinatário realmente receberá."
       },
       {
-        "title": "Separar produção e desenvolvimento",
-        "text": "Ambientes de desenvolvimento, testes e produção podem ficar em contas, projetos ou redes separados. A divisão reduz o alcance de uma falha e permite que alterações sejam avaliadas antes da publicação. Evite cópias de dados pessoais reais em testes quando dados sintéticos atendem à finalidade."
+        "title": "Isolamento de ambientes de produção e desenvolvimento",
+        "text": "O ambiente de produção atende usuários reais. O de desenvolvimento permite experimentar alterações. Separar contas e permissões reduz a possibilidade de um teste modificar dados em uso. Quando a equipe precisa reproduzir um cenário, dados fictícios podem representar as situações necessárias sem expor cadastros reais.\n\nDados de teste precisam reproduzir os comportamentos relevantes. Para conferir o tratamento de nomes longos, por exemplo, basta criar registros fictícios com comprimentos diferentes. Não é necessário copiar a lista real de clientes."
       },
       {
-        "title": "Matriz de permissões",
-        "text": "Defina papéis em função de tarefas. No projeto fictício Atlas: analistas consultam relatórios, a equipe de dados publica arquivos aprovados, o serviço de backup grava cópias, e uma função de auditoria consulta registros. A matriz diferencia leitura, edição, exclusão e administração. Acesso extraordinário deve ser aprovado e ter prazo."
+        "title": "Matriz de acesso por operação",
+        "text": "Em uma matriz de acesso, cada linha representa uma função e cada coluna representa uma ação. No Atlas, o analista pode ler relatórios, o responsável pela publicação pode atualizá-los e o administrador pode mudar os acessos. A matriz permite identificar permissões sem justificativa antes da concessão.\n\nLeia a matriz também por coluna. Se várias funções conseguem apagar relatórios e só uma responde pela retenção, existe uma diferença entre o desenho do processo e as permissões concedidas."
       },
       {
-        "title": "Recuperação e exposição",
-        "text": "Confirme se interfaces administrativas e repositórios precisam ser públicos. Mantenha apenas as exposições necessárias. Planeje backup, versões, separação de privilégios e testes de restauração. Para uma exposição acidental, restrinja a permissão, preserve registros e investigue o alcance antes de concluir que não houve acesso."
+        "title": "Proteção dos dados durante a recuperação",
+        "text": "A recuperação cria uma segunda localização para os dados, mesmo que temporária. Restrinja o destino e as ferramentas de administração antes de trazer os arquivos de volta. Depois da validação, trate as cópias temporárias conforme a regra de retenção aplicável ao projeto.\n\nA pressa pode levar alguém a recuperar os dados em uma pasta de uso geral. Preparar antecipadamente um destino restrito evita que a equipe tenha de decidir permissões sensíveis durante uma interrupção."
       },
       {
-        "title": "Revisão ao longo do projeto",
-        "text": "Após o encerramento do Atlas, revogue funções temporárias, encerre sessões quando aplicável, revise tokens e mantenha os dados e registros conforme regras de retenção. Uma verificação negativa deve confirmar que uma identidade desligada não consegue mais ler o repositório."
+        "title": "Revisão de permissões no ciclo do projeto",
+        "text": "Ao encerrar o Atlas, a equipe identifica contas temporárias, integrações e dados que precisam permanecer disponíveis. Retira os acessos que perderam a finalidade e atribui um responsável pelos arquivos mantidos. O fim do projeto não encerra automaticamente os vínculos criados durante o trabalho.\n\nAlguns contratos exigem que certos documentos sejam mantidos após a entrega. Nessa situação, conservar os arquivos e manter os acessos da antiga equipe são decisões separadas."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual informação estabelece quem responde por um repositório?",
+      "options": [
+        "Endereço do datacenter",
+        "Apenas nome do bucket",
+        "Responsável registrado no inventário"
+      ],
+      "correct": 2,
+      "explanation": "O proprietário permite justificar e revisar as permissões."
+    }
   },
   "nuvem-quiz-m2-criterios": {
     "title": "Decisões de segurança na nuvem",
@@ -1113,26 +1345,36 @@ export const material = {
     "title": "Auditoria e melhoria de ambientes em nuvem",
     "sections": [
       {
-        "title": "Evidências de configuração",
-        "text": "Uma auditoria técnica compara o estado observado com a política desejada. Colete permissões efetivas, configurações de exposição, inventário e eventos de auditoria. Um relatório deve distinguir configuração fora do padrão, hipótese de uso indevido e evidência de acesso observado."
+        "title": "Evidências para auditoria de configurações",
+        "text": "Uma auditoria compara uma exigência com o que a configuração permite de fato. Se a regra diz que só a coordenação pode ler a pasta, registre a política vigente, os grupos autorizados e o resultado da verificação. Inclua a data para que a conclusão tenha um período definido.\n\nUma captura de tela isolada pode omitir permissões herdadas. Combine a configuração visível com a relação dos grupos e uma verificação de acesso efetivo para sustentar a conclusão."
       },
       {
-        "title": "Revisão de identidades",
-        "text": "Examine funções sem responsável, acessos temporários vencidos, permissões herdadas e identidades inativas. Uma identidade aparentar não ter acesso direto não exclui acesso por grupos ou papéis assumidos. Valide com testes autorizados e atribua responsáveis pelas correções."
+        "title": "Recertificação de acessos na nuvem",
+        "text": "Recertificar um acesso é pedir que o responsável confirme se ele ainda faz sentido. Uma conta sem uso recente pode pertencer a uma rotina mensal. Antes de decidir, verifique a finalidade, o responsável e o último uso esperado, em vez de tratar toda inatividade como abandono.\n\nUma revisão por função ajuda a perceber diferenças entre pessoas que realizam a mesma tarefa. Se uma delas puder administrar todo o ambiente, procure a justificativa e a validade dessa exceção."
       },
       {
-        "title": "Monitoramento de alterações",
-        "text": "Mudanças em repositórios e políticas devem ter autoria, horário e justificativa. Acompanhe alertas de exposição e alterações de privilégios. Uma falha de coleta reduz a confiança na investigação. Proteja a retenção e a integridade dos logs sem capturar segredos desnecessariamente."
+        "title": "Detecção de mudanças em recursos",
+        "text": "Uma alteração de permissão pode tornar público um arquivo privado em segundos. Um registro útil identifica o recurso, a conta responsável, o horário e a mudança realizada. Comparar esses dados com a autorização correspondente ajuda a distinguir manutenção prevista de exposição acidental.\n\nRegistrar o estado anterior e o posterior facilita medir o alcance da mudança. Trocar um leitor por outro tem efeito diferente de permitir que qualquer pessoa com o link abra a pasta."
       },
       {
-        "title": "Caso Atlas",
-        "text": "O auditor encontra um repositório público, um usuário de projeto encerrado e backups que nunca foram restaurados. Não há evidência suficiente para afirmar exfiltração. Restrinja o acesso indevido, preserve evidências, revogue o usuário e teste restauração em ambiente separado. Documente o impacto e as lacunas."
+        "title": "Atlas: exposição pública, contas antigas e cópias sem teste",
+        "text": "No Atlas, o auditor encontra um repositório público, uma conta antiga e cópias nunca restauradas. A equipe confirma primeiro quais dados ficaram expostos e restringe o acesso indevido. Depois, revisa os vínculos da conta e testa a recuperação. Cada achado exige uma evidência própria de correção.\n\nA ordem das ações depende da exposição. Se o repositório contém dados internos acessíveis ao público, restringir o compartilhamento é urgente. Essa decisão não dispensa verificar o histórico e preservar as informações disponíveis sobre o ocorrido."
       },
       {
-        "title": "Melhoria contínua",
-        "text": "Para cada achado, defina prioridade, proprietário, prazo, solução e teste de aceitação. Reavalie após mudanças de aplicação ou provedor. Exemplos de evidência: acesso anônimo negado, função temporária expirada, restauração concluída e registros de auditoria disponíveis."
+        "title": "Acompanhamento das correções de auditoria",
+        "text": "O encerramento de um achado depende do resultado observado. Para o repositório, vale demonstrar que o público externo perdeu o acesso e que a equipe autorizada manteve a consulta. Para as cópias, a evidência relevante é uma restauração bem-sucedida, com dados e prazos conferidos.\n\nUma correção pode funcionar hoje e se perder quando o recurso for recriado. Confira se a configuração usada para criar novos repositórios também recebeu o ajuste, para evitar que o próximo projeto repita a falha."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual objetivo de uma auditoria de configuração?",
+      "options": [
+        "Contar recursos sem considerar finalidade",
+        "Comparar estado observado com política esperada",
+        "Confirmar que um provedor nunca tem falhas"
+      ],
+      "correct": 1,
+      "explanation": "Auditar envolve um critério verificável."
+    }
   },
   "nuvem-quiz-m2-revisao": {
     "title": "Avaliação prática de segurança em nuvem",
@@ -1313,7 +1555,39 @@ export const material = {
     "title": "Introdução à segurança de aplicações"
   },
   "appsec-text": {
-    "title": "Fundamentos do desenvolvimento seguro"
+    "title": "Fundamentos do desenvolvimento seguro",
+    "sections": [
+      {
+        "title": "Introdução à segurança de aplicações",
+        "text": "A segurança de aplicações protege os dados e as operações de um software desde o planejamento até o uso cotidiano. Uma parte essencial desse trabalho é decidir quais ações cada pessoa pode executar e sobre quais registros.\n\nDois clientes usam o mesmo botão para consultar pedidos. Como o sistema sabe o que mostrar? O servidor identifica a conta da sessão e verifica o vínculo com a compra antes de devolver os dados.\n\nO mesmo princípio vale para os dados que entram no sistema. Um campo de preço pode aparecer na tela para informar o cliente, mas a loja continua responsável por determinar o valor que será cobrado."
+      },
+      {
+        "title": "Ciclo de desenvolvimento seguro (SSDLC)",
+        "text": "O ciclo de desenvolvimento seguro (SSDLC) distribui as verificações de segurança pelas etapas do projeto. Ao planejar o cancelamento de uma compra, a equipe define quem pode cancelar e até quando. Depois implementa essas condições, testa situações permitidas e proibidas e acompanha o comportamento após a publicação.\n\nUm requisito bem escrito já sugere os testes. Se a regra permite cancelar até o início da separação, verifique um pedido anterior a esse momento, um já em separação e outro que já foi cancelado."
+      },
+      {
+        "title": "Autorização de operações no servidor",
+        "text": "Esconder o botão de cancelamento ajuda a orientar o usuário. A decisão efetiva cabe ao servidor, que deve conferir a identidade, a relação com a compra e o estado da entrega. Se a encomenda já saiu e a política não permite cancelamento nessa fase, o serviço precisa recusar a operação.\n\nUma tela pode ficar aberta por vários minutos. Nesse intervalo, a encomenda pode sair para entrega. Por isso, a autorização e as condições da compra precisam ser avaliadas no momento em que o servidor recebe a solicitação."
+      },
+      {
+        "title": "Privacidade, integridade e disponibilidade nas transações",
+        "text": "Uma compra envolve dados pessoais, valores e prazos. A privacidade limita o uso e a exposição do endereço. A integridade protege o valor registrado contra alterações indevidas. A disponibilidade permite concluir a transação e consultar o comprovante quando necessário.\n\nOutro exemplo é a confirmação duplicada. Se a rede oscilar durante o pagamento, o comprador pode repetir a ação. O sistema deve reconhecer quando o pedido já foi processado e informar o resultado sem gerar uma segunda cobrança."
+      },
+      {
+        "title": "Processamento seguro de requisições",
+        "text": "Uma requisição é um pedido enviado pelo aplicativo ao servidor. No fechamento de uma compra, o cliente informa os itens e as quantidades. O servidor valida a sessão, consulta os preços atuais, aplica descontos e registra o resultado. A resposta apresenta o total confirmado e os dados necessários para acompanhar o pedido.\n\nSe o estoque mudar enquanto a pessoa escolhe os produtos, a resposta precisa indicar o que ainda está disponível. Uma confirmação só deve representar aquilo que o serviço conseguiu registrar."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um usuário muda o número do documento na URL. Onde verificar sua permissão?",
+      "options": [
+        "No servidor, para cada documento solicitado",
+        "Somente no botão da interface",
+        "Não verificar depois do login"
+      ],
+      "correct": 0,
+      "explanation": "Autenticação identifica a pessoa. A autorização precisa conferir quais documentos ela pode acessar."
+    }
   },
   "appsec-quiz": {
     "title": "Teste seus conhecimentos sobre AppSec"
@@ -1325,22 +1599,32 @@ export const material = {
     "title": "Validação de entradas e autorização",
     "sections": [
       {
-        "title": "Requisição e confiança",
-        "text": "Um cliente envia dados à aplicação por caminhos, parâmetros, cabeçalhos e corpo de uma requisição. Esses dados podem ser modificados pelo usuário. A aplicação deve validar formatos e regras de negócio no servidor. Um campo visualmente bloqueado no navegador não estabelece um limite de segurança."
+        "title": "Fronteiras de confiança entre cliente e servidor",
+        "text": "A fronteira de confiança é o ponto em que uma informação passa de um ambiente para outro com regras diferentes. O navegador pode sugerir uma quantidade mínima, mas o servidor precisa aplicar essa regra por conta própria antes de reservar o estoque.\n\nO conceito de confiança também se aplica a integrações. Receber uma informação de um sistema parceiro não garante que ela esteja atualizada ou compatível com as regras da loja. Convém conferir a origem, o formato e o contexto."
       },
       {
-        "title": "Autenticação e autorização",
-        "text": "Autenticação verifica a identidade; autorização decide se a identidade pode realizar uma ação sobre um recurso. Para GET /documentos/42, a aplicação verifica a permissão sobre o documento 42. Um identificador numérico válido não implica autorização. A verificação precisa ocorrer em cada operação relevante."
+        "title": "Autenticação da conta e autorização da ação",
+        "text": "A autenticação confirma a identidade associada à sessão. A autorização decide se essa identidade pode realizar a ação solicitada. Um cliente autenticado pode consultar a própria compra e receber uma recusa ao solicitar um registro de outra pessoa. Nesse caso, o controle funciona como previsto.\n\nA autorização pode mudar durante uma sessão. Se uma pessoa deixa a equipe de atendimento enquanto permanece conectada, as próximas operações precisam respeitar os direitos vigentes, de acordo com a política do serviço."
       },
       {
-        "title": "Dados e consultas",
-        "text": "Consultas parametrizadas mantêm dados recebidos separados da estrutura SQL. Validar tamanho e formato ajuda a aplicar regras de negócio, mas não substitui a parametrização. Para saída exibida em uma página, use codificação apropriada ao contexto e mecanismos de escape do framework."
+        "title": "Validação de entradas e consultas parametrizadas",
+        "text": "Validar a entrada significa conferir se o dado faz sentido para a tarefa. Uma quantidade precisa respeitar os limites de venda. Já uma consulta parametrizada mantém os valores recebidos separados das instruções enviadas ao banco. As duas medidas resolvem problemas diferentes e podem ser usadas juntas.\n\nImagine um sobrenome que contém apóstrofo. O apóstrofo pode fazer parte de um nome legítimo. Consultas parametrizadas permitem tratar o nome como dado sem obrigar a aplicação a eliminar caracteres válidos para a pessoa."
       },
       {
-        "title": "Exemplo didático",
-        "text": "Uma loja recebe quantidade e preço total em um formulário. A quantidade deve estar dentro de limites permitidos; o servidor recupera o preço válido do catálogo e calcula o total. Se a lógica confiar no total enviado pelo cliente, poderá aceitar um valor indevido mesmo que o formato seja numérico."
+        "title": "Loja virtual: cálculo do pedido no servidor",
+        "text": "Uma loja recebe três unidades de um item que custa R$ 20. O servidor consulta o preço cadastrado, verifica o estoque e calcula R$ 60 antes dos descontos. O total que aparece no navegador ajuda o cliente a conferir a compra, mas não substitui esse cálculo.\n\nAgora suponha que a loja só tenha duas unidades disponíveis. Mesmo com a multiplicação correta, o pedido de três unidades não pode ser confirmado integralmente. Validar preço e validar disponibilidade são responsabilidades distintas."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma entrada é validada apenas em JavaScript no navegador. Onde a regra também precisa existir?",
+      "options": [
+        "No servidor",
+        "No nome do campo",
+        "Somente no CSS"
+      ],
+      "correct": 0,
+      "explanation": "O cliente pode modificar a entrada; o servidor define o limite confiável."
+    }
   },
   "appsec-quiz-m1-criterios": {
     "title": "Identifique falhas de segurança em aplicações",
@@ -1439,22 +1723,32 @@ export const material = {
     "title": "Dependências, segredos e configurações seguras",
     "sections": [
       {
-        "title": "Componentes de terceiros",
-        "text": "Uma aplicação incorpora bibliotecas, frameworks e serviços. Mantenha inventário das dependências diretas e transitivas e acompanhe correções. Antes de atualizar, avalie compatibilidade, relevância da vulnerabilidade e testes de regressão. A dependência correta precisa chegar ao ambiente efetivamente implantado."
+        "title": "Riscos de bibliotecas e dependências",
+        "text": "Bibliotecas são componentes que o programa reutiliza. Uma delas pode depender de outras, por isso o inventário precisa incluir também as dependências indiretas. Ao receber um aviso de segurança, a equipe confere quais versões estão em uso e se a função afetada participa da aplicação.\n\nUma atualização da biblioteca principal pode não mudar a versão de um componente incluído por ela. Conferir a composição final do aplicativo evita considerar resolvido um problema que ainda está presente na versão distribuída."
       },
       {
-        "title": "Segredos fora do cliente",
-        "text": "Chaves de API, senhas e tokens de serviço concedem acesso a recursos e precisam ser protegidos. Segredos não pertencem a código JavaScript enviado ao navegador nem ao histórico de um repositório. Use configuração restrita ou cofre de segredos e identidades com escopo limitado. Em caso de exposição, revogue e investigue."
+        "title": "Proteção de credenciais no código da aplicação",
+        "text": "O código enviado ao navegador fica disponível para quem usa a página. Uma credencial privada de serviço deve permanecer em ambiente controlado pelo servidor. Quando o aplicativo precisar daquele serviço, o servidor verifica a autorização e realiza apenas a operação necessária.\n\nO mesmo cuidado vale para diagnósticos. Se uma mensagem de erro registrar a credencial inteira, quem puder ler o histórico poderá vê-la. Um identificador da operação costuma ser suficiente para localizar o evento."
       },
       {
-        "title": "Configuração por ambiente",
-        "text": "Desenvolvimento pode usar mensagens de diagnóstico detalhadas; produção deve evitar expor caminhos internos, consultas ou dados sensíveis ao usuário final. Registre detalhes técnicos necessários em local protegido, com identificadores para investigação. Separe credenciais e dados de desenvolvimento e produção."
+        "title": "Separação das configurações por ambiente",
+        "text": "Durante o desenvolvimento, uma mensagem detalhada ajuda a localizar um erro. Em produção, os mesmos detalhes podem revelar informações internas. A aplicação deve orientar o usuário sobre como continuar e reservar os dados técnicos para registros acessíveis à equipe responsável.\n\nSeparar ambientes inclui separar destinos. Um teste de confirmação de pedido deve usar um canal de demonstração para que uma mensagem de laboratório não chegue a um cliente real."
       },
       {
-        "title": "Revisão do ciclo",
-        "text": "Em um fluxo de desenvolvimento seguro, mudanças são revisadas, dependências analisadas, testes de segurança executados e resultados registrados antes de publicar. Após publicar, verifique a versão em execução e monitore novos achados. Uma ferramenta automatizada complementa, mas não substitui, análise de lógica e autorização."
+        "title": "Revisões de segurança ao longo do desenvolvimento",
+        "text": "Uma revisão de segurança começa nos requisitos e acompanha as mudanças. Quando a equipe inclui uma nova forma de pagamento, revisa as permissões, os dados enviados ao fornecedor e o comportamento em caso de falha. Os testes posteriores verificam se as regras anteriores continuam válidas.\n\nMudanças pequenas também precisam de revisão. Acrescentar um campo ao recibo pode parecer uma alteração visual, mas o novo campo talvez exponha informações que antes ficavam restritas à equipe de atendimento."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual item deve constar no inventário de componentes?",
+      "options": [
+        "Apenas a linguagem principal",
+        "Somente os arquivos HTML próprios",
+        "Dependências diretas e transitivas"
+      ],
+      "correct": 2,
+      "explanation": "Falhas também podem ocorrer nas dependências incorporadas indiretamente."
+    }
   },
   "appsec-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de AppSec",
@@ -1550,10 +1844,58 @@ export const material = {
     "title": "Aplicando controles em uma aplicação"
   },
   "appsec-text-aprofundamento": {
-    "title": "Camadas de proteção e vulnerabilidades"
+    "title": "Camadas de proteção e vulnerabilidades",
+    "sections": [
+      {
+        "title": "Controles na interface, no serviço e no banco de dados",
+        "text": "A interface orienta o preenchimento, o serviço aplica as regras da compra e o banco mantém a consistência dos registros. Se duas pessoas tentarem reservar a última unidade, uma mensagem na tela não basta. O sistema precisa garantir que a mesma unidade não seja confirmada para ambos.\n\nImagine duas confirmações chegando quase ao mesmo tempo. Para evitar vender duas vezes a última unidade, a verificação do estoque e a reserva precisam funcionar como uma operação coerente, inclusive quando há pedidos simultâneos."
+      },
+      {
+        "title": "Validação de formato e autorização por objeto",
+        "text": "Um número de pedido pode ter o formato correto e pertencer a outro comprador. A validação de formato aceita o número; a autorização por objeto verifica se a conta pode consultar aquele pedido específico. O sistema precisa tomar as duas decisões antes de exibir o registro.\n\nA regra ainda pode variar conforme a ação. Uma pessoa pode ter direito de consultar uma compra compartilhada sem ter direito de modificar o endereço de entrega. Verifique o vínculo e a operação separadamente."
+      },
+      {
+        "title": "Exposição de dados nas respostas da aplicação",
+        "text": "Uma página pode mostrar apenas as iniciais do comprador enquanto recebe do servidor o cadastro inteiro. Nesse caso, o dado já chegou ao dispositivo. Para reduzir a exposição, a equipe define quais campos a tela realmente usa e limita a resposta a esses campos.\n\nUma abordagem simples é listar o que cada tela precisa apresentar. Se a tela mostra apenas o status da entrega, não há motivo para incluir nela o histórico de pagamentos do comprador."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "O identificador de um pedido tem formato válido, mas pertence a outro cliente. O que fazer?",
+      "options": [
+        "Aceitar porque a validação de formato passou",
+        "Verificar a autorização e negar acesso se necessário",
+        "Permitir quando o endereço usa HTTPS"
+      ],
+      "correct": 1,
+      "explanation": "Validação e autorização têm finalidades distintas. Um dado bem formado não concede permissão sobre o objeto."
+    }
   },
   "appsec-text-exemplos": {
-    "title": "Testes de segurança e correção de falhas"
+    "title": "Testes de segurança e correção de falhas",
+    "sections": [
+      {
+        "title": "Testes de acesso entre contas de compradores",
+        "text": "Em uma demonstração com dois compradores fictícios, cada conta deve consultar a própria compra e receber uma recusa para a outra. Registrar os dois resultados é importante: uma aplicação que bloqueia todas as consultas também recusa a indevida, mas deixou de atender os clientes legítimos.\n\nTambém é importante conferir o conteúdo da recusa. Uma mensagem que nega o acesso, mas revela o endereço do outro comprador, continua expondo dados. Avalie o que foi devolvido junto com o resultado."
+      },
+      {
+        "title": "Regras de desconto e validade de promoções",
+        "text": "Um desconto de 10% sobre R$ 80 reduz o total em R$ 8. O cliente paga R$ 72 se a promoção ainda for válida. Se ela terminar entre a montagem do carrinho e a confirmação, a equipe precisa definir qual horário determina o preço e comunicar o valor antes da cobrança.\n\nOutro ponto é a ordem dos descontos. Com R$ 10 de abatimento e depois 10% sobre os R$ 70 restantes, o total é R$ 63. Aplicar primeiro 10% sobre R$ 80 e só depois tirar R$ 10 resulta em R$ 62. A regra precisa definir a ordem."
+      },
+      {
+        "title": "Testes de regressão no fechamento da compra",
+        "text": "Um teste de regressão verifica se uma mudança prejudicou algo que já funcionava. Depois de corrigir o desconto, compare compras sem cupom, com cupom válido e com cupom vencido. Se todas perderem o desconto, a equipe terá eliminado o benefício junto com o erro.\n\nInclua no teste o que acontece após a confirmação. Se o carrinho mostra R$ 72, o recibo e o valor registrado para pagamento devem refletir o mesmo total. A inconsistência pode surgir entre componentes diferentes."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma loja recebe do navegador o total calculado da compra. Como corrigir a confiança indevida?",
+      "options": [
+        "Recalcular no servidor com preços e condições confiáveis",
+        "Ocultar o campo do total na página",
+        "Desabilitar o botão direito do navegador"
+      ],
+      "correct": 0,
+      "explanation": "O usuário controla os dados enviados. Decisões financeiras precisam ser verificadas pelo serviço responsável."
+    }
   },
   "appsec-quiz-aplicacao": {
     "title": "Análise de vulnerabilidades em aplicações"
@@ -1565,26 +1907,36 @@ export const material = {
     "title": "Planejamento de correções de segurança",
     "sections": [
       {
-        "title": "Triagem de vulnerabilidades",
-        "text": "Um achado precisa de descrição, recurso afetado, condições necessárias, impacto observado e evidência. Priorize considerando possibilidade de exploração, valor do recurso e exposição. Diferencie confirmação de uma falha, hipótese ainda não verificada e uma dependência vulnerável sem caminho de uso demonstrado."
+        "title": "Priorização de falhas por impacto e exposição",
+        "text": "Para priorizar uma falha, identifique qual operação ela afeta, quem está exposto e quais consequências podem ocorrer. Um erro que revela dados de clientes exige uma análise diferente de uma mensagem confusa em uma tela interna. A justificativa da prioridade deve registrar essa diferença.\n\nA prioridade pode mudar com o contexto. Uma função de matrícula usada raramente durante o ano passa a concentrar a operação na semana de inscrições. Atualize a avaliação quando a exposição mudar."
       },
       {
-        "title": "Correção de uma falha de autorização",
-        "text": "Em uma API fictícia de pedidos, o identificador do pedido é aceito sem conferir o titular. A correção deve introduzir uma verificação de permissão no servidor para cada acesso ao pedido. Não basta ocultar o botão, tornar o identificador menos previsível ou bloquear a navegação da interface."
+        "title": "Correção da autorização por recurso",
+        "text": "Na consulta de pedidos, a correção deve relacionar a conta autenticada ao registro solicitado antes de devolver qualquer informação. A mesma regra precisa valer nas diferentes formas de consulta, como a tela de detalhes e a emissão do comprovante.\n\nPara evitar decisões conflitantes, a equipe pode centralizar a regra de acesso e reutilizá-la na consulta e na emissão do comprovante. Isso reduz o risco de uma mudança atingir apenas uma das funções."
       },
       {
-        "title": "Critérios de aceitação",
-        "text": "Defina o comportamento esperado antes de corrigir: conta A lê pedido de A; conta B não lê pedido de A; uma função administrativa autorizada segue sua política; uma pessoa sem sessão não acessa informações privadas. Inclua entradas inválidas, erros e outras operações de edição ou exclusão."
+        "title": "Critérios de aceitação de uma correção",
+        "text": "Critérios de aceitação descrevem resultados verificáveis. Para uma consulta de pedido, o titular deve receber os dados corretos, uma pessoa sem permissão não deve receber informações da compra e uma recusa não pode modificar o registro. Esses resultados orientam a revisão da correção.\n\nEvite critérios como “o sistema deve ficar seguro”. Prefira descrever quem realiza a ação, o que solicita e qual resultado deve observar. Assim, duas pessoas conseguem avaliar a mesma entrega usando a mesma referência."
       },
       {
-        "title": "Correções de componentes",
-        "text": "Quando a falha está em dependência, identifique versões afetadas e o componente que será atualizado. Avalie compatibilidade, fixe a versão seguindo a estratégia do projeto e execute testes. Se for necessária mitigação temporária, registre limitações, prazo e plano de substituição."
+        "title": "Atualização de dependências vulneráveis",
+        "text": "Antes de atualizar uma biblioteca, identifique a versão instalada e quais funções dependem dela. A equipe compara a versão corrigida com os requisitos do aplicativo e testa os fluxos afetados. A atualização só protege o serviço quando a versão correta chega ao ambiente em uso.\n\nTambém verifique mudanças de comportamento entre versões. Uma biblioteca que interpreta datas de outra forma pode alterar o prazo de uma promoção mesmo quando a equipe não modificou o código de descontos."
       },
       {
-        "title": "Implantação verificada",
-        "text": "Organize a correção em ambiente de teste, revise o código, verifique os cenários de aceitação e publique por processo autorizado. Monitoramento posterior deve confirmar o comportamento e permitir reversão segura. Uma correção precisa tratar a causa, não apenas o sintoma apresentado."
+        "title": "Validação após a implantação",
+        "text": "Depois da publicação, confirme a versão ativa e acompanhe erros nas operações modificadas. Uma queda repentina nas compras concluídas pode indicar que uma regra ficou restritiva demais. A equipe precisa de critérios claros para interromper a mudança ou voltar à versão anterior.\n\nCompare os resultados com períodos equivalentes. Uma queda nas compras de madrugada pode seguir a rotina da loja. Uma alta nas recusas imediatamente após a atualização, concentrada em uma única função, merece investigação."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual informação torna um achado útil?",
+      "options": [
+        "Apenas o nome da ferramenta",
+        "Somente o número de linhas de código",
+        "Recurso afetado, condições, impacto e evidência"
+      ],
+      "correct": 2,
+      "explanation": "Um achado precisa orientar reprodução controlada e tratamento."
+    }
   },
   "appsec-quiz-m2-criterios": {
     "title": "Decisões de desenvolvimento seguro",
@@ -1768,26 +2120,36 @@ export const material = {
     "title": "Testes de regressão e prevenção de falhas",
     "sections": [
       {
-        "title": "Teste por função e recurso",
-        "text": "Um teste de regressão reproduz uma condição que não deve voltar após uma alteração. Para autorização, combine perfis, tipos de recurso, operações e estados de sessão. Não limite os testes à conta que possui privilégios totais. Inclua leitura, alteração e exclusão onde essas funções existem."
+        "title": "Cobertura de testes por função e recurso",
+        "text": "A cobertura dos testes melhora quando a equipe cruza função, recurso e operação. Um atendente pode consultar um pedido para prestar suporte sem poder aprovar um reembolso. Testar apenas se ele consegue entrar na aplicação deixaria essa diferença sem verificação.\n\nUma matriz simples ajuda a encontrar combinações esquecidas. Para duas funções, três operações e dois tipos de vínculo com o pedido, existem doze combinações possíveis. A equipe pode priorizá-las conforme o impacto."
       },
       {
-        "title": "Entradas e saídas",
-        "text": "Valide entradas que respeitam e violam regras de negócio. Teste limites de tamanho, campos inesperados e valores incompatíveis. Confirme codificação de saída no contexto correto e consultas parametrizadas. Um erro deve ser tratado com resposta apropriada, sem revelar segredos ou internals."
+        "title": "Valores de entrada e dados de resposta",
+        "text": "Se a loja permite de uma a cinco unidades, os valores zero, um, cinco e seis mostram o comportamento nos limites. Além de conferir a aceitação ou a recusa, observe se a resposta contém o total correto e se o estoque permanece intacto quando a compra é recusada.\n\nConsidere também o significado de um campo ausente. Omitir a quantidade, informar zero e informar uma unidade são três situações diferentes. A política do serviço deve indicar quais delas são aceitas."
       },
       {
-        "title": "Automação com revisão humana",
-        "text": "Integração contínua pode executar testes unitários, integração, análise de dependências e verificações estáticas. Defina critérios de falha e responsáveis pelo tratamento. Nem todo alerta automatizado representa risco confirmado; nem um relatório limpo garante ausência de falhas."
+        "title": "Automação de testes e revisão humana",
+        "text": "A automação repete verificações conhecidas sempre que o código muda. A revisão humana avalia se as regras ainda representam o negócio. Se a loja começa a vender assinaturas, por exemplo, alguém precisa decidir se os cupons de produtos comuns também valem para a renovação.\n\nQuando uma regra muda, revise os resultados esperados nos testes. Um teste pode continuar passando porque confirma o comportamento antigo, mesmo que a regra comercial tenha mudado."
       },
       {
-        "title": "Caso de regressão",
-        "text": "Na loja fictícia, o preço total foi recalculado no servidor. Um novo recurso de cupom altera a lógica. O teste deve verificar preço do catálogo, limites de desconto e usuário autorizado, além do total recebido do navegador. Uma alteração pode reintroduzir confiança indevida em parâmetros antigos."
+        "title": "Regressão no cálculo de cupons de desconto",
+        "text": "Um novo cupom concede R$ 5 de desconto. Em uma compra de R$ 50, o total esperado é R$ 45. Se o cliente atualizar a página e o valor cair para R$ 40, o desconto foi aplicado duas vezes. Esse caso deve entrar nos testes das próximas versões.\n\nA expectativa de R$ 45 deve permanecer válida no carrinho, na confirmação e no recibo. Se apenas o carrinho mostrar R$ 40, a diferença aponta para um problema de exibição ou de atualização do estado antes da cobrança."
       },
       {
-        "title": "Prevenção sustentada",
-        "text": "Documente padrões seguros, inclua testes negativos na revisão, atualize bibliotecas e monitore alertas com contexto. Se a versão em produção não corresponde à versão testada, valide o processo de entrega. Um registro deve ligar o achado, a correção, o teste e o artefato implantado."
+        "title": "Prevenção de falhas recorrentes no código",
+        "text": "Quando o mesmo erro aparece em várias telas, procure a regra que elas deveriam compartilhar. Centralizar o cálculo de descontos e documentar os casos de teste ajuda a manter carrinho, confirmação e recibo coerentes nas próximas mudanças.\n\nUma correção bem documentada registra a condição em que a falha aparecia, o resultado esperado e a verificação que agora protege esse comportamento. Esse registro ajuda a próxima pessoa a entender por que a regra existe."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual objetivo de um teste de regressão?",
+      "options": [
+        "Substituir todos os testes de integração",
+        "Aumentar a quantidade de código publicado",
+        "Detectar retorno de comportamento incorreto já conhecido"
+      ],
+      "correct": 2,
+      "explanation": "Regressão verifica se uma alteração reintroduziu falha."
+    }
   },
   "appsec-quiz-m2-revisao": {
     "title": "Avaliação prática de AppSec",
@@ -1968,7 +2330,39 @@ export const material = {
     "title": "Introdução à proteção de dispositivos"
   },
   "endpoint-text": {
-    "title": "Fundamentos da segurança de endpoint"
+    "title": "Fundamentos da segurança de endpoint",
+    "sections": [
+      {
+        "title": "Introdução à segurança de endpoints",
+        "text": "Um endpoint é um dispositivo que se conecta a uma rede e participa do processamento de informações. Computadores, celulares e servidores são exemplos. A segurança de endpoints protege os dados, os programas e as contas usados nesses equipamentos.\n\nQuando um notebook da secretaria sai da escola, ele ainda pode guardar documentos e sessões abertas. A proteção do disco, o bloqueio da tela e o controle dos acessos continuam importantes mesmo longe da rede escolar.\n\nA palavra endpoint se refere ao ponto em que a comunicação começa ou termina. Um celular que consulta documentos da empresa também faz parte desse conjunto. O local de uso muda, mas os dados continuam exigindo cuidado."
+      },
+      {
+        "title": "Inventário e responsabilidade pelos dispositivos",
+        "text": "Um inventário relaciona cada dispositivo ao responsável, à finalidade e ao estado de manutenção. Se surgir uma atualização urgente, o cadastro permite localizar os equipamentos afetados, combinar a intervenção e confirmar quais máquinas ainda aguardam atendimento.\n\nUm equipamento guardado em um armário pode aparecer como ativo por meses. Confirme periodicamente se os registros correspondem aos aparelhos em circulação, em manutenção, emprestados ou retirados de uso."
+      },
+      {
+        "title": "Privilégios de uso e de manutenção",
+        "text": "Uma conta usada para ler e-mails e criar apresentações raramente precisa administrar o sistema inteiro. Separar o trabalho cotidiano das tarefas de manutenção reduz o alcance de um erro e torna mais fácil reconhecer operações que exigem autorização especial.\n\nEssa separação também facilita o suporte. Quando uma tarefa exige elevação de privilégio, a equipe pode autorizar apenas a intervenção prevista, registrar o atendimento e retirar a permissão ao final."
+      },
+      {
+        "title": "Impacto operacional da perda de uma estação",
+        "text": "O impacto de uma falha depende do serviço que o equipamento sustenta. Dois computadores iguais podem ter prioridades diferentes se um exibe avisos e o outro é a única estação capaz de emitir documentos. A existência de uma alternativa muda a urgência da recuperação.\n\nA prioridade muda conforme o calendário. Uma estação usada para emitir certificados pode ficar ociosa a maior parte do ano e se tornar essencial no dia da formatura. O inventário precisa incluir essa dependência."
+      },
+      {
+        "title": "Proteção do equipamento da entrega à devolução",
+        "text": "A proteção começa antes da entrega, com o cadastro e a configuração do aparelho. Durante o uso, acompanhe atualizações e alertas. Na devolução, preserve os arquivos necessários, retire os acessos da pessoa anterior e prepare o equipamento para o próximo usuário.\n\nNa transferência entre setores, confira também impressoras, pastas compartilhadas e aplicativos que iniciam automaticamente. Um atalho antigo pode levar a uma área que já não faz parte da função do novo usuário."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual conta usar para ler e-mail no cotidiano?",
+      "options": [
+        "Uma conta administrativa compartilhada",
+        "Uma conta comum, elevando privilégios apenas quando necessário",
+        "A conta de outro funcionário"
+      ],
+      "correct": 1,
+      "explanation": "O menor privilégio reduz o alcance de ações acidentais e de programas executados pelo usuário."
+    }
   },
   "endpoint-quiz": {
     "title": "Teste seus conhecimentos sobre dispositivos"
@@ -1980,18 +2374,28 @@ export const material = {
     "title": "Inventário, atualizações e privilégios",
     "sections": [
       {
-        "title": "Conheça o parque de dispositivos",
-        "text": "Inventário relaciona equipamento, responsável, localização lógica, sistema, versão, aplicações e criticidade. Dispositivos sem gerenciamento podem não receber atualizações ou enviar registros. Compare o inventário esperado com os equipamentos efetivamente observados e trate diferenças com responsáveis."
+        "title": "Identificação e classificação dos equipamentos",
+        "text": "O nome de um computador pode mudar. Um identificador de inventário permite acompanhar o mesmo aparelho apesar das trocas de usuário ou setor. Associe a ele a versão do sistema, a localização, o responsável e os serviços que dependem do equipamento.\n\nClassificar o dispositivo ajuda a escolher a configuração adequada. Uma máquina de consulta pública exige restrições diferentes de um computador que o suporte usa para manutenção. Aplicar exatamente o mesmo perfil aos dois pode prejudicar o trabalho."
       },
       {
-        "title": "Atualizar com critério",
-        "text": "A atualização corrige falhas e pode alterar o comportamento de um sistema. Priorize riscos considerando exposição, criticidade e compatibilidade. Teste correções em grupo controlado, organize janela e reversão quando necessário, depois confirme a versão instalada. Baixar um pacote não significa que foi aplicado com sucesso."
+        "title": "Priorização das atualizações de software",
+        "text": "Uma atualização pode corrigir uma falha importante e também mudar o comportamento de um programa essencial. A equipe avalia a urgência e, quando possível, começa por um grupo representativo de máquinas. Assim, consegue identificar incompatibilidades antes de atingir todo o atendimento.\n\nO grupo inicial deve representar a diversidade do ambiente. Atualizar apenas computadores novos não mostra se a versão funciona nas máquinas antigas que ainda utilizam uma impressora ou um programa específico."
       },
       {
-        "title": "Contas e configurações",
-        "text": "Estações de trabalho devem usar privilégios compatíveis com suas tarefas. Manutenção administrativa pode precisar de elevação controlada, com conta e prazo definidos. Bloqueio de sessão, software aprovado e desativação de serviços sem finalidade limitam exposição. No caso fictício de um notebook escolar, um usuário consulta e-mail sem precisar ser administrador."
+        "title": "Contas locais e configuração segura",
+        "text": "Uma configuração segura define quais contas podem entrar, quais privilégios recebem e quando a sessão é bloqueada. Em uma estação compartilhada, contas individuais permitem encerrar o turno de uma pessoa sem entregar seus arquivos e sessões à próxima.\n\nA conta local existe no próprio equipamento. Em organizações com contas centralizadas, ela pode continuar ativa mesmo após a saída de alguém do diretório institucional. Inclua essas contas na revisão de acessos."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Um dispositivo não consta no inventário. Qual primeiro passo?",
+      "options": [
+        "Identificar responsável, sistema e finalidade",
+        "Instalar qualquer ferramenta sem autorização",
+        "Classificá-lo como descartável"
+      ],
+      "correct": 0,
+      "explanation": "Inventário começa pelo conhecimento do ativo."
+    }
   },
   "endpoint-quiz-m1-criterios": {
     "title": "Identifique dispositivos e riscos",
@@ -2090,18 +2494,28 @@ export const material = {
     "title": "Antimalware, EDR e criptografia de disco",
     "sections": [
       {
-        "title": "Defesa no dispositivo",
-        "text": "Antimalware analisa ameaças reconhecidas e comportamentos conforme seus mecanismos. EDR reúne telemetria de endpoints e recursos de investigação e resposta; as capacidades variam entre produtos. São camadas complementares. O estado de saúde do agente, a cobertura e a configuração devem ser acompanhados."
+        "title": "Antimalware e detecção e resposta em endpoints (EDR)",
+        "text": "O antimalware identifica e pode bloquear programas maliciosos. Uma ferramenta de detecção e resposta em endpoints (EDR) também registra atividades do dispositivo para ajudar na investigação. Se um programa inesperado abrir vários arquivos, o histórico ajuda a entender o que ocorreu antes do alerta.\n\nUm alerta de comportamento é um ponto de partida. Um programa de cópias autorizado também pode abrir muitos arquivos em sequência. Identificar o processo, o horário e a tarefa prevista ajuda a interpretar o aviso."
       },
       {
-        "title": "Proteção dos dados",
-        "text": "Criptografia de disco ajuda a proteger dados armazenados quando o equipamento está desligado ou a chave está protegida. Uma sessão já aberta pode acessar arquivos decifrados. Bloqueie a tela, controle contas e proteja a recuperação de chaves. Não reutilize segredos de recuperação em locais acessíveis a todos."
+        "title": "Criptografia de disco e proteção de sessões",
+        "text": "A criptografia de disco dificulta a leitura dos arquivos sem a chave apropriada. Já o bloqueio de tela impede o uso imediato de uma sessão abandonada. Se o notebook estiver aberto e desbloqueado, a proteção do disco sozinha não impede que outra pessoa consulte os documentos disponíveis.\n\nA proteção também depende de como a equipe recupera o acesso em caso de perda da chave. Um procedimento de recuperação autorizado evita que a organização perca os próprios arquivos e limita quem pode desbloquear o equipamento."
       },
       {
-        "title": "Cenário didático",
-        "text": "O notebook de uma analista perde contato com o agente EDR. Mesmo sem alertas, a equipe precisa investigar a perda de visibilidade. Verifique comunicação, funcionamento e registros locais. Se houver indícios de comprometimento, preserve as informações e acione o procedimento de resposta antes de eliminar arquivos."
+        "title": "Notebook sem comunicação com o agente de proteção",
+        "text": "O notebook de uma analista deixou de enviar informações ao EDR. Isso pode ocorrer por falta de conexão ou por uma falha no agente de proteção. A equipe confere o último contato, verifica o estado do aparelho e confirma o retorno dos registros antes de considerar normal o período observado.\n\nSe o último contato ocorreu na sexta à tarde e a analista estava de folga, pode haver uma explicação simples. Se ela trabalhou na segunda com o notebook conectado, o intervalo sem registros exige uma investigação adicional."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Que recurso caracteriza um EDR?",
+      "options": [
+        "Gestão exclusiva de chaves TLS",
+        "Telemetria e investigação de atividade nos endpoints",
+        "Segmentação física do datacenter"
+      ],
+      "correct": 1,
+      "explanation": "O EDR apoia visibilidade e resposta no dispositivo."
+    }
   },
   "endpoint-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de endpoint",
@@ -2197,10 +2611,58 @@ export const material = {
     "title": "Protegendo uma estação de trabalho"
   },
   "endpoint-text-aprofundamento": {
-    "title": "Camadas de defesa e configurações seguras"
+    "title": "Camadas de defesa e configurações seguras",
+    "sections": [
+      {
+        "title": "Bloqueio de tela, criptografia e monitoramento",
+        "text": "A escolha do controle depende do momento. Ao sair da mesa, a pessoa bloqueia a sessão. Se o equipamento desligado for perdido, a criptografia ajuda a proteger os arquivos. Se houver atividade incomum durante o uso, a equipe consulta os registros de monitoramento.\n\nA eficácia dessas camadas aparece em momentos diferentes. O bloqueio de tela tem efeito imediato para quem passa pela mesa. O monitoramento, por sua vez, pode ajudar a reconstruir um fato percebido horas depois."
+      },
+      {
+        "title": "Cobertura real das atualizações",
+        "text": "Um painel mostra 98 de 100 máquinas atualizadas. Para interpretar os 98%, confira se as duas restantes estão atrasadas ou se pararam de enviar informações. A falta de dados exige recuperar a comunicação antes de afirmar qual versão está instalada.\n\nSuponha que o painel conte apenas as 98 máquinas que responderam. Ele pode exibir 100% de conformidade entre as respondentes. Comparar o painel com o inventário completo evita confundir essa taxa com a cobertura de toda a organização."
+      },
+      {
+        "title": "Falhas silenciosas dos agentes de segurança",
+        "text": "Um agente de segurança pode continuar instalado sem conseguir transmitir eventos. Se o painel ficar silencioso, compare a hora do último alerta com a última comunicação do agente. A ausência de comunicação indica um período sem visibilidade, e não um período comprovadamente seguro.\n\nUma verificação de rotina pode comparar a quantidade de aparelhos ligados com a quantidade de agentes que enviaram informações recentemente. Diferenças persistentes ajudam a localizar instalações incompletas, falhas de configuração ou problemas de comunicação."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um notebook parou de enviar eventos por meses. Como interpretar a ausência de alertas?",
+      "options": [
+        "Pode representar perda de visibilidade e exige verificação",
+        "Comprova que não há ameaças",
+        "Significa que não precisa mais de atualização"
+      ],
+      "correct": 0,
+      "explanation": "A leitura apresenta o dispositivo sem comunicação: falta de sinais não equivale a segurança comprovada."
+    }
   },
   "endpoint-text-exemplos": {
-    "title": "Investigação de alertas em dispositivos"
+    "title": "Investigação de alertas em dispositivos",
+    "sections": [
+      {
+        "title": "Priorização de estações na janela de manutenção",
+        "text": "Uma janela de manutenção curta exige prioridades. A equipe considera a exposição de cada estação, o serviço que ela presta e a disponibilidade de substitutos. Para uma máquina essencial, preparar uma estação reserva pode permitir uma correção urgente sem interromper o atendimento.\n\nAo montar a fila, separe urgência de facilidade. Atualizar vinte equipamentos de baixo impacto pode melhorar a porcentagem do painel e deixar de fora a estação mais importante para o funcionamento da unidade."
+      },
+      {
+        "title": "Validação de alertas durante uma atualização",
+        "text": "Um alerta às 14h coincide com uma atualização aprovada. A equipe confere se o equipamento, o programa executado e a conta usada constam na ordem de serviço. O horário ajuda a explicar o evento, mas não justifica automaticamente ações em máquinas fora do grupo previsto.\n\nUma ordem de serviço também tem limites. Se a atualização foi aprovada para a recepção, um aviso semelhante no computador da direção precisa de conferência própria, mesmo quando o nome do programa coincide."
+      },
+      {
+        "title": "Verificação do dispositivo após a manutenção",
+        "text": "Depois da manutenção, confirme a versão instalada e o retorno do monitoramento. Em seguida, peça uma verificação da tarefa principal, como emitir um documento. Esse teste revela problemas que a mensagem de instalação concluída não consegue mostrar.\n\nAnote o resultado em termos do trabalho da pessoa. “O sistema abriu, a consulta funcionou e a etiqueta saiu na fila correta” oferece uma referência melhor para o próximo atendimento do que apenas “máquina liberada”."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "A ferramenta enviou uma atualização. O que falta verificar?",
+      "options": [
+        "Somente a data do envio",
+        "Instalação e funcionamento do equipamento",
+        "A quantidade de e-mails do responsável"
+      ],
+      "correct": 1,
+      "explanation": "Enviar não comprova aplicar. A validação confirma o estado real e eventuais impactos no trabalho."
+    }
   },
   "endpoint-quiz-aplicacao": {
     "title": "Análise de cenários de proteção de endpoint"
@@ -2212,22 +2674,32 @@ export const material = {
     "title": "Planejamento de isolamento e correção",
     "sections": [
       {
-        "title": "Impacto e escopo",
-        "text": "Antes de isolar um dispositivo, identifique sinais, função, dependências, dados e impacto. Um computador de uso individual e um servidor crítico têm consequências diferentes. Siga o plano de resposta e acione os responsáveis. Se a ameaça for ativa, a contenção pode ser urgente, mas deve considerar a operação."
+        "title": "Alcance do incidente e impacto no serviço",
+        "text": "Antes de decidir o que interromper, identifique quais equipamentos apresentam sinais semelhantes, quais contas estavam em uso e quais serviços dependem deles. Uma falha em uma estação isolada e uma ocorrência que afeta um setor inteiro exigem respostas de alcance diferente.\n\nUm mapa simples de dependências ajuda a estimar o efeito de uma pausa. Se a estação compartilha uma impressora com todo o setor, a intervenção pode interromper outras mesas que pareciam independentes."
       },
       {
-        "title": "Contenção proporcional",
-        "text": "Isolamento de rede reduz comunicação e pode preservar o dispositivo para análise. Algumas ferramentas permitem canal restrito de gerenciamento durante isolamento. Bloqueio de uma conta ou sessão pode complementar o controle. Não formate automaticamente o equipamento: evidências e a causa precisam ser avaliadas."
+        "title": "Critérios para isolar uma estação",
+        "text": "Isolar uma estação limita sua comunicação para reduzir a possibilidade de o problema se espalhar. A medida também pode interromper o trabalho. A equipe autorizada avalia o risco imediato, os meios disponíveis de acompanhamento e a alternativa de atendimento durante a intervenção.\n\nUma decisão de isolamento também precisa prever acompanhamento. Defina quem observará o equipamento, qual condição permite sua liberação e como a equipe receberá informações enquanto a estação estiver restrita."
       },
       {
-        "title": "Correção e retorno",
-        "text": "Registre o estado inicial, preserve registros, determine o alcance e trate a causa: atualização, correção de configuração, revogação de credenciais ou reconstrução a partir de fonte confiável. Antes de retornar, valide o funcionamento, proteção ativa e ausência dos sinais relacionados ao caso. Monitore recorrência."
+        "title": "Correção e retorno controlado à rede",
+        "text": "O retorno à rede depende de evidências de que a causa foi tratada. A equipe preserva os registros necessários, aplica a correção e verifica a proteção do equipamento. Depois acompanha o uso normal para identificar se o comportamento suspeito volta a ocorrer.\n\nAntes de reabrir o uso geral, confirme o funcionamento dos controles que deveriam detectar o problema. Caso contrário, a equipe pode devolver a estação sem condições de perceber uma nova ocorrência."
       },
       {
-        "title": "Caso: recepção Horizonte",
-        "text": "Uma estação apresenta atividade suspeita e acessa um serviço essencial. Existe estação reserva aprovada. A equipe transfere a tarefa para a reserva, isola a estação afetada conforme procedimento e coleta registros. A decisão preserva funcionamento enquanto permite investigação."
+        "title": "Recepção Horizonte: continuidade com estação reserva",
+        "text": "Na recepção da Horizonte, a estação principal apresenta atividade incomum. A equipe transfere o atendimento para uma máquina reserva já aprovada e restringe a comunicação do equipamento afetado. A solução mantém o serviço disponível sem transferir automaticamente para a reserva os arquivos sob investigação.\n\nA estação reserva precisa estar pronta antes da emergência. Se depender de uma senha desconhecida ou de um programa que não foi instalado, ela existe no inventário, mas não representa uma alternativa de atendimento."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual dado deve orientar a escolha de isolamento?",
+      "options": [
+        "Somente idade do equipamento",
+        "Marca do monitor",
+        "Criticidade do serviço e sinais observados"
+      ],
+      "correct": 2,
+      "explanation": "Impacto e atividade suspeita determinam uma medida proporcional."
+    }
   },
   "endpoint-quiz-m2-criterios": {
     "title": "Decisões de contenção e proteção",
@@ -2411,22 +2883,32 @@ export const material = {
     "title": "Monitoramento, atualização e recuperação",
     "sections": [
       {
-        "title": "Saúde e cobertura",
-        "text": "Acompanhe dispositivos inventariados, agentes ativos, versões, falhas de comunicação e proteção configurada. Uma porcentagem de cobertura precisa ter denominador conhecido. Se 18 dos 20 notebooks esperados enviam registros, dois exigem investigação. Um painel verde sem inventário confiável pode omitir equipamentos."
+        "title": "Indicadores de cobertura dos agentes",
+        "text": "Uma organização tem 80 máquinas cadastradas e 76 agentes em comunicação. A cobertura observada é de 95%, mas ainda faltam informações sobre quatro equipamentos. Identificar quais são e por que deixaram de responder é mais útil do que acompanhar apenas a porcentagem.\n\nDistribuir os quatro equipamentos sem resposta por setor pode mudar a avaliação. Se todos estiverem na única unidade responsável pela emissão de documentos, a lacuna está concentrada em um serviço importante."
       },
       {
-        "title": "Atualizações e configuração",
-        "text": "Uma política de atualização precisa de inventário de versões, validação prévia e acompanhamento de instalação. Compare resultados entre grupos. Exceções devem ser justificadas e acompanhadas. Em dispositivos críticos, planeje alternativas e reversão quando a atualização tiver impacto."
+        "title": "Conformidade de versões e configurações",
+        "text": "A conformidade depende de uma referência. Se a política exige uma versão mínima e o bloqueio automático de tela, uma máquina atualizada ainda pode estar fora do padrão. Registre separadamente os desvios e a data prevista para corrigir cada um.\n\nExceções também precisam ser visíveis. Se uma máquina permanece em versão anterior por incompatibilidade, registre a justificativa, a medida temporária, o responsável e a data combinada para rever a situação."
       },
       {
-        "title": "Recuperação e entrega",
-        "text": "Ao recuperar ou transferir um dispositivo, preserve informações necessárias, remova acesso do antigo usuário, aplique configuração aprovada e confirme proteção ativa. Dados sensíveis devem seguir regras de retenção e descarte. Não confunda reinstalar o sistema com eliminar todos os riscos de identidade."
+        "title": "Recuperação e devolução do equipamento",
+        "text": "Antes de devolver um dispositivo recuperado, confira os arquivos autorizados, os programas essenciais e as permissões do novo usuário. Uma impressão de teste ou a abertura do sistema de atendimento pode revelar uma dependência esquecida durante a recuperação.\n\nNo momento da entrega, a confirmação do usuário ajuda a identificar pendências. Pergunte se os documentos de trabalho estão disponíveis e se o equipamento voltou a executar as tarefas esperadas sem recuperar acessos antigos."
       },
       {
-        "title": "Caso: estação de atendimento",
-        "text": "Um equipamento não atualizado deixa de enviar telemetria e registra execução incomum. A equipe prioriza a análise, aciona a resposta, preserva registros e trata a causa. Após validação, revisa a cobertura dos demais dispositivos para identificar falhas semelhantes."
+        "title": "Estação desatualizada com perda de telemetria",
+        "text": "Uma estação desatualizada registra uma execução inesperada e deixa de transmitir dados. A equipe trata os sinais em conjunto, sem presumir uma causa única. Registra o último evento disponível, avalia a necessidade de isolamento e exige o retorno da telemetria antes de encerrar a análise.\n\nDepois que o agente voltar a responder, ainda existirá uma lacuna no histórico. Compare os registros disponíveis em outras fontes e deixe claro quais fatos não puderam ser confirmados durante aquele intervalo."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "18 de 20 dispositivos enviam registros. Qual cobertura observada?",
+      "options": [
+        "100%",
+        "80%",
+        "90%"
+      ],
+      "correct": 2,
+      "explanation": "18 dividido por 20 equivale a 90%."
+    }
   },
   "endpoint-quiz-m2-revisao": {
     "title": "Avaliação prática de segurança de endpoint",
@@ -2607,7 +3089,39 @@ export const material = {
     "title": "Introdução à segurança de dispositivos inteligentes"
   },
   "iot-text": {
-    "title": "Fundamentos da proteção de IoT"
+    "title": "Fundamentos da proteção de IoT",
+    "sections": [
+      {
+        "title": "Introdução à segurança da Internet das Coisas",
+        "text": "A Internet das Coisas (IoT) conecta objetos físicos a sistemas que recebem dados ou enviam comandos. A segurança desses dispositivos protege tanto as informações quanto a função física que depende delas.\n\nUma geladeira exibe 4 °C há uma hora. A temperatura está estável ou o painel repete uma medida antiga? Conferir o horário da última leitura e a frequência esperada ajuda a distinguir as duas situações.\n\nSe o aparelho deveria enviar uma medida por minuto e a última é de 40 minutos atrás, o painel informa o passado. A equipe precisa reconhecer essa diferença antes de decidir se o estoque continua em condição adequada."
+      },
+      {
+        "title": "Proteção do dispositivo, do serviço e da conta",
+        "text": "Uma câmera conectada envolve o aparelho, o serviço que armazena as imagens e as contas que permitem consultá-las. Trancar a sala protege o equipamento físico. Para impedir que um ex-funcionário continue vendo as gravações, também é necessário retirar o acesso dele ao serviço.\n\nUma única conta compartilhada entre turnos dificulta saber quem visualizou uma gravação. Contas individuais permitem retirar o acesso de uma pessoa e preservar o trabalho dos demais responsáveis."
+      },
+      {
+        "title": "Separação entre medição e administração",
+        "text": "Um sensor envia medições ao coletor. A equipe de manutenção altera a configuração do sensor. São tarefas distintas: a primeira transmite informações, enquanto a segunda pode mudar o funcionamento do aparelho. Os usuários que consultam as leituras não precisam receber permissões administrativas.\n\nUma mudança aparentemente pequena, como alterar a frequência de envio de um minuto para uma hora, muda a rapidez com que a equipe percebe um problema. A administração do sensor tem efeito direto sobre a operação."
+      },
+      {
+        "title": "Consequências físicas de dados desatualizados",
+        "text": "Quando uma leitura deixa de chegar, mostrar o último valor sem indicar sua idade pode ocultar uma mudança real de temperatura. Um painel útil identifica a hora da medição e destaca atrasos. Assim, a equipe sabe quando precisa consultar outra fonte antes de tomar uma decisão.\n\nUma interface pode indicar separadamente o valor medido, o horário da coleta e o estado da comunicação. Essa distinção evita que uma marca verde de conexão seja interpretada como garantia de que o ambiente físico está seguro."
+      },
+      {
+        "title": "Ciclo de vida dos dispositivos conectados",
+        "text": "O ciclo de vida inclui compra, instalação, uso, manutenção e retirada. Ao comparar dois aparelhos, considere por quanto tempo receberão correções e como os dados poderão ser removidos. Um preço inicial menor pode deixar de compensar se a substituição precisar ocorrer cedo.\n\nPlanejar a retirada ainda na compra permite perguntar como exportar os registros, remover contas e transferir a configuração. Essas respostas ajudam a estimar o trabalho necessário quando a organização mudar de fornecedor."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma câmera envia imagens a um gravador. Que acesso é adequado?",
+      "options": [
+        "Qualquer servidor da organização",
+        "Acesso irrestrito de administração",
+        "Somente os destinos e serviços necessários ao gravador"
+      ],
+      "correct": 2,
+      "explanation": "Limitar as conexões à finalidade do dispositivo reduz caminhos desnecessários dentro da rede."
+    }
   },
   "iot-quiz": {
     "title": "Teste seus conhecimentos sobre IoT"
@@ -2619,18 +3133,28 @@ export const material = {
     "title": "Credenciais, interfaces e conexões",
     "sections": [
       {
-        "title": "Interfaces e identidade",
-        "text": "Câmeras, sensores e gateways podem oferecer interfaces web, aplicativos ou serviços de administração. Inventarie cada interface e quais usuários precisam acessá-la. Alguns equipamentos chegam com credenciais iniciais; troque-as por credenciais únicas conforme orientação do fabricante e desative interfaces sem finalidade."
+        "title": "Identidades e interfaces de administração",
+        "text": "A interface de administração permite alterar o funcionamento do dispositivo. Identifique quais contas podem usá-la e de onde o acesso é necessário. Uma câmera usada pela portaria pode permitir a visualização das imagens sem deixar que todo atendente altere as configurações.\n\nAlém do painel no navegador, alguns equipamentos oferecem administração por aplicativo ou por central do fabricante. A revisão precisa considerar todos os caminhos oficialmente utilizados para gerenciar o aparelho."
       },
       {
-        "title": "Fluxo esperado",
-        "text": "Mapeie o que o dispositivo envia e recebe. Uma câmera pode enviar imagens ao gravador; um sensor pode conversar apenas com um coletor. Defina destinos e serviços necessários e restrinja comunicações que não correspondam à função. Considere dependências autorizadas de atualização e administração."
+        "title": "Destinos autorizados para os dados do sensor",
+        "text": "O fluxo esperado descreve o que o sensor envia, a qual serviço e com que frequência. Se a medição vai para um coletor local, documente também as dependências auxiliares, como a sincronização de horário. Isso permite restringir conexões sem interromper a função do aparelho.\n\nPara representar o fluxo, escreva uma linha por finalidade: enviar medição ao coletor, obter horário da fonte autorizada e receber manutenção pela central. A lista ajuda a diferenciar uma dependência legítima de uma conexão sem justificativa conhecida."
       },
       {
-        "title": "Caso da câmera",
-        "text": "Uma câmera fictícia usa senha inicial, está acessível da rede de visitantes e não necessita comunicação com outros servidores. A equipe altera a credencial, restringe administração a responsáveis e permite somente fluxos justificados. Testa que a gravação funciona e que visitantes não acessam a interface."
+        "title": "Câmera com senha de fábrica na rede de visitantes",
+        "text": "Uma câmera ainda usa a senha inicial e aceita administração pela rede de visitantes. A equipe substitui a credencial, restringe a administração ao ambiente de manutenção e confirma que o gravador continua recebendo as imagens. Cada mudança resolve uma exposição diferente.\n\nA validação deve incluir quem depende das imagens. Se o gravador continua recebendo vídeo, mas a portaria perdeu a visualização, a manutenção ainda não foi concluída. Confira cada tarefa autorizada separadamente."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual medida reduz o risco de credencial inicial conhecida?",
+      "options": [
+        "Manter a senha inicial em dispositivos iguais",
+        "Substituí-la por uma credencial única e protegida",
+        "Mover a câmera para outro local sem mudar a senha"
+      ],
+      "correct": 1,
+      "explanation": "Credenciais iniciais podem ser conhecidas e reutilizadas."
+    }
   },
   "iot-quiz-m1-criterios": {
     "title": "Identifique riscos em dispositivos conectados",
@@ -2729,18 +3253,28 @@ export const material = {
     "title": "Firmware, atualizações e ciclo de vida",
     "sections": [
       {
-        "title": "Firmware e suporte",
-        "text": "Firmware contém instruções integradas ao equipamento. Atualizações podem corrigir problemas de segurança e funcionamento. Consulte origem e compatibilidade, planeje janela e acompanhe a versão aplicada. O fabricante pode estabelecer período de suporte; a ausência de novos avisos não é garantia de que o equipamento está protegido."
+        "title": "Atualizações de firmware e prazo de suporte",
+        "text": "Firmware é o software interno que controla as funções do dispositivo. As atualizações do fabricante podem corrigir falhas e mudar comportamentos. Confira se a versão corresponde ao modelo instalado e qual é o prazo de suporte antes de planejar a manutenção.\n\nDois dispositivos com a mesma aparência podem ter revisões internas diferentes. O modelo e a revisão do hardware ajudam a escolher o pacote correto e a evitar interrupções por incompatibilidade."
       },
       {
-        "title": "Aquisição e manutenção",
-        "text": "Antes de adquirir dispositivos, avalie recursos de gerenciamento, possibilidade de atualização, documentação de comunicação, credenciais, capacidade de registrar eventos e suporte. Inventarie versões e responsáveis. Planeje a substituição de itens sem suporte, avaliando isolamento temporário e impacto na operação."
+        "title": "Critérios de compra e manutenção de dispositivos",
+        "text": "Uma boa compra considera a manutenção futura. Verifique se o fornecedor informa o período de suporte, oferece atualizações verificáveis e permite recuperar a configuração. Em um conjunto de câmeras, considere também quantas podem ficar temporariamente indisponíveis sem comprometer a cobertura.\n\nCompare também o tempo necessário para manutenção. Atualizar cinquenta sensores individualmente pode exigir várias visitas, enquanto uma central de gestão pode organizar a manutenção por grupos e registrar os resultados."
       },
       {
-        "title": "Descarte",
-        "text": "Equipamentos podem guardar imagens, credenciais, configurações e tokens. Ao transferir ou descartar, encerre acessos e vínculos com contas, elimine dados conforme o procedimento e registre a destinação. Uma restauração de fábrica deve ser verificada conforme o dispositivo e não presumida como solução universal."
+        "title": "Remoção de dados e vínculos no descarte",
+        "text": "Retirar uma câmera da parede não desfaz os vínculos digitais. Identifique gravações que precisam ser preservadas, remova a associação com a conta da organização e siga o procedimento de limpeza do fabricante. Atualize o inventário e confirme que o equipamento antigo não continua autorizado.\n\nUma câmera pode guardar gravações em cartão removível, no gravador local e em uma conta externa. A limpeza do aparelho trata apenas parte desse conjunto. Liste os locais relevantes antes de decidir o destino dos dados."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual informação é relevante antes de comprar sensores?",
+      "options": [
+        "Política de atualização e suporte",
+        "Apenas preço inicial",
+        "Somente a embalagem"
+      ],
+      "correct": 0,
+      "explanation": "Suporte influencia manutenção da proteção durante a vida útil."
+    }
   },
   "iot-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de IoT",
@@ -2836,10 +3370,58 @@ export const material = {
     "title": "Protegendo um ambiente com dispositivos IoT"
   },
   "iot-text-aprofundamento": {
-    "title": "Protocolos, dependências e limitações de IoT"
+    "title": "Protocolos, dependências e limitações de IoT",
+    "sections": [
+      {
+        "title": "Comunicação direta e por central local",
+        "text": "Alguns sensores se comunicam diretamente com o serviço remoto. Outros enviam dados a uma central local que reúne várias medições. Nesse segundo modelo, a falha da central pode fazer todos os sensores parecerem indisponíveis ao mesmo tempo. O ponto em comum orienta o diagnóstico.\n\nHá ainda uma diferença entre perder a coleta e perder a visualização. Uma central pode continuar recebendo medições enquanto o painel remoto está fora do ar. Verifique se as informações ficaram armazenadas para envio posterior."
+      },
+      {
+        "title": "Dependências de gravação e acesso remoto",
+        "text": "Uma câmera pode continuar gravando localmente enquanto o celular deixa de exibir vídeo. Para localizar o problema, separe três funções: captura, armazenamento e transmissão remota. A existência de novas gravações no dispositivo ajuda a restringir a investigação ao caminho de acesso remoto.\n\nPara demonstrar que a gravação continuou, consulte o período correspondente à interrupção. Ver uma imagem ao vivo após o retorno da internet mostra o estado atual, mas não confirma o que aconteceu durante a falha."
+      },
+      {
+        "title": "Riscos de manter equipamentos sem suporte",
+        "text": "Um aparelho pode continuar medindo corretamente depois que o fabricante deixa de fornecer correções. Limitar sua comunicação reduz parte da exposição, mas não devolve o suporte perdido. A equipe precisa decidir se a operação temporária é aceitável e estabelecer uma data de substituição.\n\nUma solução temporária precisa de limites claros. Se o equipamento apresentar novos desvios, se a manutenção deixar de ser possível ou se a função se tornar mais crítica, a organização deve reavaliar o prazo planejado."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Antes de comprar câmeras, que informação deve orientar a escolha?",
+      "options": [
+        "Suporte, atualização, troca de credenciais e documentação",
+        "Somente o tamanho da embalagem",
+        "Apenas a quantidade de efeitos do aplicativo"
+      ],
+      "correct": 0,
+      "explanation": "O ciclo de proteção começa na compra, quando ainda é possível avaliar manutenção e suporte."
+    }
   },
   "iot-text-exemplos": {
-    "title": "Segmentação e proteção de câmeras e sensores"
+    "title": "Segmentação e proteção de câmeras e sensores",
+    "sections": [
+      {
+        "title": "Fluxo de vídeo entre câmera, gravador e estação",
+        "text": "A câmera envia vídeo ao gravador, e a estação da portaria consulta as imagens disponíveis. O acesso de manutenção segue outro caminho. Essa separação permite que a pessoa acompanhe a entrada do prédio sem receber autorização para apagar gravações ou reconfigurar a câmera.\n\nO desenho muda quando se acrescenta acesso pelo celular. Identifique qual serviço intermedeia a consulta e quem está autorizado a utilizá-lo. A consulta remota passa a ser outra dependência a manter e revisar."
+      },
+      {
+        "title": "Sincronização de horário em redes segmentadas",
+        "text": "Depois de separar as redes, a imagem continua chegando, mas o relógio da câmera se atrasa. A equipe verifica que o aparelho perdeu contato com a fonte de horário. Ao restaurar essa comunicação específica, consegue alinhar as gravações com os registros de entrada sem liberar outros serviços.\n\nUm atraso de três minutos pode fazer a gravação mostrar a porta vazia no horário indicado pela catraca. Ao comparar os registros, anote a diferença observada e preserve os horários originais para explicar a correção."
+      },
+      {
+        "title": "Substituição e desativação segura de câmeras",
+        "text": "Antes de desligar a câmera antiga, a equipe confirma o enquadramento, o horário e a gravação da nova unidade. Depois retira as permissões do aparelho anterior e trata os dados armazenados. A ordem evita uma interrupção de cobertura e reduz o risco de deixar vínculos ativos.\n\nRegistre também a relação entre o identificador antigo e o novo. Se uma gravação precisar ser consultada depois da troca, a equipe saberá qual equipamento cobria o local na data de interesse."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um sensor parou após uma regra de rede. Qual ação evita uma liberação excessiva?",
+      "options": [
+        "Liberar qualquer destino interno e externo",
+        "Identificar as dependências e autorizar apenas os fluxos necessários",
+        "Desativar os registros para reduzir ruído"
+      ],
+      "correct": 1,
+      "explanation": "O cenário mostra que disponibilidade depende de fluxos específicos, como gateway e horário, sem exigir acesso irrestrito."
+    }
   },
   "iot-quiz-aplicacao": {
     "title": "Análise de cenários de segurança de IoT"
@@ -2851,22 +3433,32 @@ export const material = {
     "title": "Planejamento de redes e manutenção de IoT",
     "sections": [
       {
-        "title": "Arquitetura e dependências",
-        "text": "Desenhe sensores, gateways, gravadores, serviços de administração e redes envolvidas. Especifique os fluxos necessários. Em uma fábrica fictícia, sensores publicam dados em um coletor e a equipe consulta o painel. A administração ocorre por rede restrita. Mantenha o desenho atualizado quando houver manutenção ou expansão."
+        "title": "Arquitetura da rede e serviços essenciais",
+        "text": "Um mapa de IoT deve mostrar dispositivos, centrais, serviços de horário, energia e acesso à internet. Se todos os sensores dependem de uma mesma central, ela se torna prioridade no plano de continuidade. O mapa ajuda a prever quais funções serão afetadas por uma intervenção.\n\nUma fonte de energia compartilhada pode explicar por que vários dispositivos de fabricantes diferentes param juntos. Mapear a infraestrutura física permite investigar essa hipótese antes de concluir que todos os sensores falharam individualmente."
       },
       {
-        "title": "Impactos físicos",
-        "text": "Dispositivos que influenciam alarmes, abertura de portas ou automação podem ter consequências além do ambiente digital. Antes de alterar conectividade, avalie criticidade, operação segura e procedimento de contingência com responsáveis. Uma segmentação restritiva sem mapeamento pode interromper um serviço necessário."
+        "title": "Impacto físico da interrupção de sensores",
+        "text": "A interrupção de um sensor pode afetar uma decisão física, como conservar um estoque refrigerado. Antes da manutenção, defina uma forma alternativa de acompanhar a temperatura, quem fará a conferência e como sinalizar que o valor automático está temporariamente indisponível.\n\nSe uma conferência manual substituir temporariamente o sensor, estabeleça intervalos e uma forma de registrar cada resultado. A pessoa do turno seguinte precisa saber qual foi a última medição confiável e quando voltar a verificar."
       },
       {
-        "title": "Suporte e configuração",
-        "text": "Mantenha uma matriz de versões, suporte, atualização, responsável e janelas de manutenção. Proteja interfaces administrativas, privilégios e credenciais. Para dispositivo sem atualização disponível, documente isolamento e monitore o risco até sua substituição."
+        "title": "Plano de manutenção e suporte do fabricante",
+        "text": "Um plano de manutenção associa cada modelo a uma versão, a um responsável e a uma janela de atualização. Quando vários aparelhos fazem a mesma tarefa, a equipe pode começar por uma unidade e confirmar a operação antes de atualizar as demais.\n\nO planejamento deve incluir o que fazer quando uma atualização não termina. A equipe pode precisar de uma unidade reserva ou de assistência do fornecedor. Descobrir essa dependência durante uma parada aumenta o tempo de indisponibilidade."
       },
       {
-        "title": "Validação",
-        "text": "Para cada mudança, defina teste positivo de função legítima e negativo de acesso proibido. No exemplo de câmera, confirme gravação e negação de visitantes. Se o sensor parar de enviar, investigue destino, protocolo e porta antes de ampliar a política. Registre as dependências descobertas."
+        "title": "Testes de funcionamento e isolamento",
+        "text": "Para validar o isolamento, confirme que a câmera envia imagens ao gravador e que o painel administrativo permanece inacessível aos visitantes. Um teste só de bloqueio não revelaria se a câmera ficou completamente sem comunicação. Compare o resultado com os fluxos previstos.\n\nRegistre as funções separadamente. A câmera pode enviar vídeo, mas deixar de receber o horário correto. O teste de imagem passaria, enquanto o teste de sincronização revelaria uma falha relevante para a investigação de eventos."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual elemento deve aparecer no desenho de IoT?",
+      "options": [
+        "Apenas quantidade de sensores",
+        "Dispositivos, gateways, serviços e fluxos",
+        "Somente localização do monitor"
+      ],
+      "correct": 1,
+      "explanation": "A arquitetura precisa mostrar dependências e comunicação."
+    }
   },
   "iot-quiz-m2-criterios": {
     "title": "Decisões de proteção de dispositivos inteligentes",
@@ -3050,22 +3642,32 @@ export const material = {
     "title": "Monitoramento e substituição segura",
     "sections": [
       {
-        "title": "Telemetria e normalidade",
-        "text": "Registre dispositivos esperados, destinos, horários e volume compatíveis com sua função. Uma câmera que inicia comunicação com destino não previsto exige análise. As informações disponíveis variam por dispositivo; registre lacunas em vez de inventar conclusões. Sincronização de horário facilita correlação de eventos."
+        "title": "Frequência de comunicação e desvios de comportamento",
+        "text": "Se um sensor transmite uma vez por minuto, dez minutos de silêncio exigem atenção. Uma mudança na frequência também pode resultar de uma configuração aprovada. Compare o novo padrão com o histórico do aparelho e o calendário de manutenção antes de classificar o desvio.\n\nEm dez minutos, o coletor espera cerca de dez leituras de um sensor configurado para transmitir uma vez por minuto. Se todas chegarem juntas ao final do período, a contagem estará correta, mas houve atraso na entrega."
       },
       {
-        "title": "Manutenção e incidentes",
-        "text": "Monitore versões, suporte e mudanças. Se uma câmera não responde, diferencie falha de energia, conectividade, regra ou comportamento suspeito. Preserve registros e siga o procedimento de contenção. Evite ações que comprometam função crítica sem coordenação."
+        "title": "Manutenção programada e sinais de incidente",
+        "text": "Durante uma atualização, é esperado que o aparelho pare de responder por algum tempo. O retorno deve ocorrer na janela prevista, com a versão e os destinos de comunicação esperados. Se o comportamento continuar diferente, registre a divergência para investigação.\n\nUma mudança planejada em um grupo pequeno também cria uma referência. Se aparelhos fora do grupo pararem de responder na mesma janela, confira se eles dependem de um recurso compartilhado que foi afetado pela intervenção."
       },
       {
-        "title": "Fim de suporte e substituição",
-        "text": "Planeje aquisição e migração antes do fim do suporte. Teste a alternativa, transfira configuração estritamente necessária, encerre credenciais antigas e apague dados conforme procedimento. Confirme que o equipamento antigo não mantém vínculo com painel em nuvem."
+        "title": "Critérios para substituir equipamentos antigos",
+        "text": "A substituição ganha prioridade quando o dispositivo deixou de receber correções, está muito exposto ou sustenta uma função essencial sem alternativa. A equipe compara o custo de mantê-lo protegido temporariamente com o risco de falha e o prazo para instalar o substituto.\n\nO prazo de compra entra nessa decisão. Se a reposição exige três meses e o suporte termina em quatro, adiar a escolha por dois meses pode criar um período sem cobertura antes da chegada do novo aparelho."
       },
       {
-        "title": "Caso: escola conectada",
-        "text": "Uma escola fictícia tem câmeras que devem enviar vídeo ao gravador, sensores de temperatura que publicam leituras e um gateway que registra eventos. Uma câmera tenta acessar a rede administrativa, e os horários de dois sensores divergem. A equipe preserva registros, verifica regras, ajusta sincronização e acompanha os dispositivos após correção."
+        "title": "Rede escolar: separação de câmeras e sensores",
+        "text": "Em uma escola, as câmeras enviam imagens ao gravador e os sensores de temperatura enviam dados ao coletor. Nenhuma dessas tarefas exige comunicação livre entre os dois grupos. A equipe separa os fluxos, mantém as dependências necessárias e confirma que vídeo e medições continuam disponíveis.\n\nNa manutenção de um gravador, os sensores devem continuar enviando leituras se realmente forem independentes. Se as medições pararem, a equipe descobriu uma dependência ausente no mapa e precisa registrá-la."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual informação ajuda a identificar um destino inesperado?",
+      "options": [
+        "Somente fabricante do aparelho",
+        "Apenas quantidade de imagens gravadas",
+        "Matriz de comunicação autorizada"
+      ],
+      "correct": 2,
+      "explanation": "A matriz permite comparar fluxo observado e esperado."
+    }
   },
   "iot-quiz-m2-revisao": {
     "title": "Avaliação prática de segurança de IoT",
@@ -3246,7 +3848,39 @@ export const material = {
     "title": "Introdução à segurança ofensiva"
   },
   "ofensiva-text": {
-    "title": "Fundamentos dos testes de segurança autorizados"
+    "title": "Fundamentos dos testes de segurança autorizados",
+    "sections": [
+      {
+        "title": "Introdução aos testes de segurança autorizados",
+        "text": "Uma avaliação de segurança autorizada verifica se os controles de uma organização atendem a critérios definidos. Antes de começar, as partes registram quais sistemas estão incluídos, quem responde por eles e quais limites devem ser respeitados.\n\nUma empresa autoriza uma avaliação do portal de treinamento. O portal usa um serviço de pagamentos de terceiros. Essa conexão não estende a autorização ao fornecedor. A equipe mantém o serviço externo fora da avaliação e documenta a dependência.\n\nO resultado esperado é uma decisão de melhoria. Antes de aceitar o trabalho, o responsável precisa saber qual dúvida será esclarecida, qual evidência será suficiente e quais partes do ambiente ficarão fora da conclusão."
+      },
+      {
+        "title": "Objetivos e critérios de uma avaliação",
+        "text": "Um objetivo útil permite comparar uma expectativa com uma evidência. Em vez de pedir que a equipe “avalie a segurança”, a organização pode perguntar se toda concessão administrativa do trimestre tem uma aprovação registrada. Essa pergunta define o período, os documentos necessários e o critério de análise.\n\nO objetivo determina a unidade de análise. Ao estudar concessões de privilégios, conte as decisões de concessão, não apenas o número de funcionários. Uma mesma pessoa pode ter recebido permissões diferentes em datas distintas."
+      },
+      {
+        "title": "Evidências para correção de falhas",
+        "text": "Um achado precisa explicar o que era esperado, o que foi observado e qual consequência pode surgir. “Dois registros da amostra não mostram o aprovador” indica uma diferença verificável. A equipe consegue revisar o processo sem expor dados pessoais desnecessários no relatório.\n\nPara tornar o relato útil, inclua a quantidade de registros examinados. Dois casos em uma amostra de cinco e dois em uma amostra de quinhentos representam proporções distintas, embora possam exigir a mesma correção individual."
+      },
+      {
+        "title": "Gestão de riscos durante a avaliação",
+        "text": "O trabalho de avaliação também pode afetar pessoas e serviços. Se surgir informação de outro cliente, a equipe deve saber interromper a análise, restringir a circulação do material e avisar o contato autorizado. Decidir isso antecipadamente reduz improvisos em situações delicadas.\n\nCombine também como registrar uma pausa. Horário, motivo, pessoa avisada e decisão tomada ajudam a equipe a explicar por que uma parte do trabalho ficou pendente e quais condições precisam mudar."
+      },
+      {
+        "title": "Escopo, documentação e reteste",
+        "text": "O escopo delimita o trabalho, as evidências sustentam o relatório e o reteste verifica o resultado da correção. Se a falha era a ausência de aprovação registrada, publicar uma política nova é apenas uma etapa. A confirmação depende de registros posteriores que atendam ao critério.\n\nUma boa prática é conservar o critério de sucesso junto ao achado. Se a equipe mudar o critério durante a correção, registre o motivo e a aprovação. Isso permite distinguir uma melhoria efetiva de uma simples mudança de expectativa."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Você encontra um sistema fora do escopo contratado. O que fazer?",
+      "options": [
+        "Testar imediatamente",
+        "Registrar e solicitar autorização antes de testar",
+        "Publicar a suspeita sem verificar"
+      ],
+      "correct": 1,
+      "explanation": "A autorização tem limites. Um sistema adicional precisa ser incluído no acordo antes de ser testado."
+    }
   },
   "ofensiva-quiz": {
     "title": "Teste seus conhecimentos sobre Pentesting"
@@ -3258,18 +3892,28 @@ export const material = {
     "title": "Escopo, autorização e regras de engajamento",
     "sections": [
       {
-        "title": "Antes do teste",
-        "text": "Uma avaliação de segurança começa com autorização explícita dos responsáveis pelos ativos. O documento de escopo identifica ambientes, sistemas, métodos permitidos, horários, contatos e limites de impacto. Um sistema publicamente acessível não implica permissão para testá-lo. Ambientes de terceiros exigem que a autorização e as condições aplicáveis sejam verificadas."
+        "title": "Autorização formal e ativos abrangidos",
+        "text": "A autorização deve identificar quem concedeu a permissão, quais recursos estão abrangidos e em que período o trabalho pode ocorrer. Um nome comercial pode reunir vários sistemas de responsáveis distintos. Por isso, uma autorização genérica para avaliar “a plataforma” pode deixar dúvidas que precisam ser resolvidas antes do início.\n\nUm ambiente de treinamento pode ter nome parecido com o serviço de produção. Para evitar interpretações divergentes, use as identificações oficiais fornecidas pelo responsável e esclareça qualquer ambiguidade antes da avaliação."
       },
       {
-        "title": "Regras de engajamento",
-        "text": "Defina como lidar com indisponibilidade, dados sensíveis e descobertas fora do escopo. Estabeleça condições para interromper e comunicar o teste. O objetivo é gerar evidências úteis, utilizando somente ações autorizadas e proporcionais, e evitando interferência nas atividades normais."
+        "title": "Limites operacionais e critérios de interrupção",
+        "text": "As regras de engajamento traduzem a autorização em limites de trabalho. Elas incluem horários, atividades permitidas, cuidados com os dados e motivos para interromper a avaliação. Uma condição de parada só é útil quando todos sabem a quem comunicar o fato e quem pode autorizar a retomada.\n\nConsidere a hipótese de o contato principal ficar indisponível. Uma pessoa substituta com autoridade definida evita que o trabalho prossiga por falta de orientação ou fique parado sem necessidade."
       },
       {
-        "title": "Exemplo controlado",
-        "text": "Uma instituição libera somente o portal de treinamento fictício entre 14h e 16h. O portal financeiro aparece em uma lista de endereços, mas não está autorizado. A equipe registra a descoberta e solicita orientação; não amplia o escopo por conta própria. Se o serviço começar a falhar, interrompe as ações relevantes e contacta o responsável."
+        "title": "Portal de treinamento: limites de horário e escopo",
+        "text": "Uma instituição autoriza a avaliação do portal de treinamento das 14h às 16h. Durante o trabalho aparece uma referência ao portal financeiro. Como ele não está no acordo, a equipe registra a dependência sem ampliar a avaliação. Às 16h, qualquer pendência exige uma nova definição de prazo.\n\nÀs 15h55, a equipe percebe que não conseguirá concluir a revisão prevista. A saída adequada é registrar a parte examinada, informar a pendência e combinar outra janela. A proximidade do fim não amplia a autorização."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma aplicação está pública na internet. Isso autoriza teste de segurança?",
+      "options": [
+        "Não, é necessário autorização e escopo explícito",
+        "Sim, quando não exige login",
+        "Sim, durante horário comercial"
+      ],
+      "correct": 0,
+      "explanation": "Disponibilidade pública não equivale a autorização."
+    }
   },
   "ofensiva-quiz-m1-criterios": {
     "title": "Identifique os limites de um teste",
@@ -3368,18 +4012,28 @@ export const material = {
     "title": "Evidências, impacto e relatórios técnicos",
     "sections": [
       {
-        "title": "Evidência proporcional",
-        "text": "Uma evidência deve demonstrar a condição observada e permitir reprodução autorizada, sem coletar mais dados do que o necessário. Registre ambiente, horário, condições, resultado e limites. Diferencie o que foi confirmado do que permanece como hipótese. Proteja material sensível."
+        "title": "Coleta mínima de evidências",
+        "text": "A evidência deve ser suficiente para sustentar a conclusão e limitada ao que é necessário. Se uma amostra sem nomes demonstra a falta de aprovação, copiar cadastros inteiros não melhora a análise. O relatório deve indicar a origem e a data do registro e restringir o acesso ao material original.\n\nUm trecho com identificadores fictícios pode explicar o problema no relatório distribuído à gestão. Quando houver necessidade de preservar o original, mantenha-o sob controle de acesso e faça referência a ele apenas para os responsáveis autorizados."
       },
       {
-        "title": "Impacto e prioridade",
-        "text": "A gravidade não depende apenas do nome da vulnerabilidade. Considere contexto, ativo atingido, acesso necessário, consequência e controles existentes. Uma mesma condição pode ter prioridades diferentes em uma aplicação de treinamento e em um serviço crítico. Classifique de acordo com critérios documentados."
+        "title": "Classificação do impacto e da prioridade",
+        "text": "Impacto descreve o dano possível. Prioridade indica a ordem em que a organização deve agir, considerando também a exposição, a urgência e os controles existentes. A mesma ausência de registro pode ter consequências diferentes em uma conta de demonstração e em uma conta que autoriza pagamentos.\n\nUse a linguagem do serviço afetado. Em vez de classificar um achado apenas como grave, explique se ele dificulta a prestação de contas, interrompe uma operação ou expõe informações. Essa descrição permite discutir a urgência com quem decide."
       },
       {
-        "title": "Relatório útil",
-        "text": "A síntese executiva apresenta impacto e prioridades em linguagem clara. A parte técnica documenta o achado, evidências mínimas, condições e recomendações verificáveis. Combine responsáveis e reteste. Em ambiente fictício, uma falha de acesso foi corrigida no servidor; o reteste deve verificar acesso permitido e impedimento de acesso indevido."
+        "title": "Estrutura de um relatório de segurança",
+        "text": "Um relatório começa pela decisão que o leitor precisa tomar. Apresente o escopo, resuma o achado e explique sua consequência. Em seguida, relacione a evidência ao critério, indique uma medida corretiva e descreva como a equipe poderá confirmar o resultado.\n\nDiferencie recomendação de evidência. “Duas solicitações estavam sem aprovação visível” descreve a observação. “Tornar o aprovador um campo obrigatório” propõe uma mudança que ainda precisa ser avaliada pelo responsável."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual evidência é adequada para demonstrar uma falha?",
+      "options": [
+        "Apenas afirmar que uma ferramenta achou erro",
+        "Coletar todos os dados disponíveis",
+        "A mínima necessária, contextualizada e protegida"
+      ],
+      "correct": 2,
+      "explanation": "A evidência deve sustentar a conclusão sem exposição desnecessária."
+    }
   },
   "ofensiva-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de segurança ofensiva",
@@ -3475,10 +4129,58 @@ export const material = {
     "title": "Conduzindo uma avaliação em ambiente controlado"
   },
   "ofensiva-text-aprofundamento": {
-    "title": "Métodos e limites dos testes de segurança"
+    "title": "Métodos e limites dos testes de segurança",
+    "sections": [
+      {
+        "title": "Revisão documental, entrevista e demonstração",
+        "text": "Uma política informa o que deveria acontecer. Uma entrevista esclarece como a equipe entende a tarefa. Uma demonstração autorizada mostra o comportamento observado naquele cenário. Se as três fontes divergirem, registre a diferença e procure evidências adicionais antes de atribuir uma causa.\n\nSe a política exigir dupla aprovação e uma entrevista mencionar apenas uma pessoa, a diferença gera uma pergunta para a revisão. Pode haver uma segunda decisão automática ou uma etapa registrada em outra ferramenta."
+      },
+      {
+        "title": "Limites das conclusões por amostragem",
+        "text": "Em uma amostra de vinte solicitações, duas não mostram aprovação. É possível afirmar que 10% da amostra não apresentam esse registro. Para concluir que as decisões nunca foram aprovadas, seria necessário descartar outras fontes válidas. Para estimar a situação da organização inteira, seria preciso avaliar a representatividade da amostra.\n\nA seleção da amostra também influencia a conclusão. Examinar apenas solicitações feitas durante o expediente pode deixar de fora o processo usado no plantão. Declare esse limite antes de comparar os resultados entre equipes."
+      },
+      {
+        "title": "Encerramento da janela autorizada",
+        "text": "Quando a janela autorizada termina, a equipe interrompe o trabalho e registra as questões em aberto. O relatório distingue o que foi avaliado do que ficou pendente. Um item sem avaliação não deve aparecer como aprovado nem como reprovado.\n\nUma pendência bem descrita informa o objetivo que ficou aberto, a razão da interrupção e a evidência que ainda falta. Isso reduz o risco de outra equipe interpretar a ausência de achados como prova de conformidade."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma evidência mínima demonstra a falha. Qual decisão respeita proporcionalidade?",
+      "options": [
+        "Copiar todos os documentos disponíveis",
+        "Publicar o material para obter confirmação",
+        "Encerrar a coleta desnecessária e documentar o resultado"
+      ],
+      "correct": 2,
+      "explanation": "Demonstrar impacto não exige ampliar exposição além do mínimo autorizado."
+    }
   },
   "ofensiva-text-exemplos": {
-    "title": "Preparação, documentação e reteste"
+    "title": "Preparação, documentação e reteste",
+    "sections": [
+      {
+        "title": "Papéis e decisões em um exercício de mesa",
+        "text": "Um exercício de mesa permite ensaiar decisões sem tocar no serviço real. Distribua os papéis de responsável pelo serviço, avaliador e contato de emergência. Diante de uma indisponibilidade fictícia, cada participante explica quem pode suspender o trabalho e quem decide a retomada.\n\nDurante a conversa, apresente uma mudança fictícia: o responsável principal saiu de férias. Peça que o grupo identifique o substituto e o canal de comunicação. Se as respostas divergirem, o plano precisa de uma atualização."
+      },
+      {
+        "title": "Tratamento de informações fora do escopo",
+        "text": "A equipe recebe um anexo referente a outro cliente. Como esse material está fora do acordo, interrompe a análise do anexo e comunica o recebimento ao responsável. O registro da ocorrência descreve a limitação sem reproduzir as informações alheias.\n\nLimitar a circulação inclui evitar cópias em canais de conversa ou anexos de relatórios gerais. A pessoa autorizada a tratar a ocorrência deve orientar o destino do arquivo conforme o acordo de proteção de dados."
+      },
+      {
+        "title": "Verificação das medidas corretivas",
+        "text": "Uma nova política passou a exigir o nome do aprovador. Para verificar a correção, a equipe examina uma amostra posterior à mudança e confere se as decisões podem ser atribuídas aos responsáveis. Se ainda houver exceções, o relatório indica quais continuam abertas.\n\nObserve a diferença entre o campo estar preenchido e a aprovação ser válida. Um nome genérico pode atender à exigência visual do formulário sem identificar quem realmente tomou a decisão."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um cliente pede avaliação de um sistema sem definir alvos. Qual primeiro passo?",
+      "options": [
+        "Formalizar escopo, autorização e limites antes dos testes",
+        "Começar por qualquer sistema público da empresa",
+        "Testar primeiro e pedir autorização depois"
+      ],
+      "correct": 0,
+      "explanation": "A leitura coloca autorização e delimitação como condição prévia para uma avaliação ofensiva."
+    }
   },
   "ofensiva-quiz-aplicacao": {
     "title": "Análise de cenários de segurança ofensiva"
@@ -3490,22 +4192,32 @@ export const material = {
     "title": "Planejamento de avaliações autorizadas",
     "sections": [
       {
-        "title": "Objetivos e seleção de método",
-        "text": "Uma avaliação de vulnerabilidades procura condições e prioriza achados; um teste de intrusão autorizado busca validar o impacto dentro de um escopo; um exercício de Red Team pode avaliar a capacidade de detecção e resposta segundo objetivos acordados. Escolha o método pela pergunta que a organização deseja responder, não pela ferramenta."
+        "title": "Escolha do método conforme o objetivo",
+        "text": "A escolha do método depende da pergunta. Uma revisão documental ajuda a verificar se existe uma política. Para saber se ela orienta decisões no cotidiano, pode ser necessário comparar registros de execução e ouvir os responsáveis. Declare os limites de cada fonte ao apresentar a conclusão.\n\nQuando a pergunta é sobre frequência, uma entrevista isolada tem alcance limitado. Registros de um período definido ajudam a dimensionar a ocorrência. As entrevistas podem então explicar por que os casos se concentram em determinado turno."
       },
       {
-        "title": "Plano de avaliação",
-        "text": "Prepare inventário autorizado, critérios de sucesso, ambiente e janela, limites de técnicas, contatos, tratamento de dados e plano de interrupção. Use dados sintéticos quando possível. A ausência de resposta a um teste não autoriza aumentar agressividade nem atingir outros ativos."
+        "title": "Responsabilidades e condições da avaliação",
+        "text": "Um plano de avaliação associa cada objetivo a um responsável, a uma fonte de evidência e a um prazo. Ele também define quem receberá o relatório e como o material será protegido. Se uma condição essencial não estiver disponível, o plano identifica quem pode resolver a pendência.\n\nO plano também precisa dizer quem guarda o material depois da entrega e por quanto tempo. Decidir isso no início evita que documentos de avaliação permaneçam indefinidamente em pastas de trabalho."
       },
       {
-        "title": "Caso de avaliação",
-        "text": "Em uma aplicação de treinamento isolada, a equipe recebe duas contas de teste para verificar separação de dados. A evidência mostra que uma conta pode visualizar um registro sintético de outra. Registre somente a evidência necessária, comunique a falha e proponha correção de autorização. Não procure registros reais para ampliar a demonstração."
+        "title": "Separação de dados entre contas fictícias",
+        "text": "Em um ambiente didático, duas contas fictícias representam pessoas com registros distintos. O critério de aprovação estabelece que cada pessoa deve consultar apenas seus próprios dados. A equipe compara o resultado da demonstração autorizada com essa regra e registra as diferenças sem recorrer a dados reais.\n\nO resultado esperado tem duas partes: cada pessoa consulta os dados que lhe pertencem e as informações da outra permanecem protegidas. Um serviço indisponível para ambas não demonstra que a separação funciona."
       },
       {
-        "title": "Gestão durante o trabalho",
-        "text": "Se houver instabilidade, exposição inesperada ou alteração não prevista, pare a etapa afetada, preserve informações relevantes e contacte o responsável. Registre mudanças autorizadas no escopo. Entregue relatório com limitações e proponha reteste quando o tratamento estiver concluído."
+        "title": "Comunicação de mudanças e pausas",
+        "text": "Uma mudança de horário, responsável ou ambiente pode alterar as condições de segurança combinadas. A equipe registra o pedido, identifica o que ele afeta e aguarda a confirmação de quem tem autoridade para aprová-lo. O registro de retomada explica o que mudou e a partir de quando.\n\nUma comunicação de pausa deve informar o que foi interrompido e quem continua responsável pelo serviço. Na retomada, a equipe confirma se ainda está dentro da janela autorizada e registra as restrições que permanecem."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual método se adequa à busca ampla de condições vulneráveis?",
+      "options": [
+        "Gestão de identidade cotidiana",
+        "Recuperação de backups",
+        "Avaliação de vulnerabilidades"
+      ],
+      "correct": 2,
+      "explanation": "A avaliação identifica e prioriza condições a investigar."
+    }
   },
   "ofensiva-quiz-m2-criterios": {
     "title": "Decisões durante testes de segurança",
@@ -3689,22 +4401,32 @@ export const material = {
     "title": "Relatórios, recomendações e retestes",
     "sections": [
       {
-        "title": "Comunicação para públicos diferentes",
-        "text": "A direção precisa compreender consequências, prioridades e dependências. Desenvolvedores precisam de condições, evidências, recomendações e critérios de aceitação. Um relatório pode conter resumo executivo, escopo, metodologia, limitações, achados e plano de acompanhamento. Evite expor segredos desnecessariamente."
+        "title": "Relatórios para gestores e equipes técnicas",
+        "text": "A gestão precisa entender o impacto e decidir prioridades. A equipe técnica precisa conhecer o comportamento observado e o resultado esperado após a correção. As duas versões do relatório podem usar níveis de detalhe diferentes, desde que apresentem a mesma evidência e as mesmas limitações.\n\nPara um gestor, “aprovações sem identificação dificultam apurar mudanças” descreve a consequência. Para a equipe do sistema, a mesma conclusão precisa indicar qual registro deveria conter a identificação e como conferir a correção."
       },
       {
-        "title": "Rastreabilidade e risco",
-        "text": "Dê a cada achado um identificador, ativo afetado, hipótese validada, consequência, prioridade e responsável pelo tratamento. A classificação deve ser justificável. Um achado aceito temporariamente requer registro de decisão, prazo de revisão e controles compensatórios quando aplicáveis."
+        "title": "Rastreabilidade entre achados e riscos",
+        "text": "Rastreabilidade é a possibilidade de acompanhar o caminho de uma conclusão até sua evidência. Um identificador liga o achado ao requisito, ao registro observado, à decisão de tratamento e à verificação posterior. Isso facilita a revisão mesmo quando muda a equipe responsável.\n\nUma referência estável permite que duas pessoas discutam o mesmo achado sem copiar informações sensíveis entre documentos. Também ajuda a diferenciar um caso reaberto de um novo caso com sintomas semelhantes."
       },
       {
-        "title": "Reteste e encerramento",
-        "text": "Reteste no ambiente aprovado as condições originais, cenários negativos e funções legítimas. Uma correção parcial deve permanecer pendente ou ter risco residual registrado. A falta de reprodução por indisponibilidade não atesta correção. Documente os resultados e as limitações."
+        "title": "Critérios de reteste e encerramento",
+        "text": "O reteste compara o resultado posterior à correção com o critério original. Se a mudança resolveu apenas parte do problema, registre a parte confirmada e a condição que continua pendente. A entrega de uma nova versão, isoladamente, não demonstra que o requisito foi atendido.\n\nVale distinguir três estados: a correção foi entregue, foi verificada ou continua pendente. Um relatório que usa somente “concluído” pode misturar o fim do desenvolvimento com a confirmação independente do resultado."
       },
       {
-        "title": "Caso final",
-        "text": "Um portal fictício tinha autorização deficiente. Após mudança, o botão deixa de aparecer, mas a requisição direta ainda permite ler o registro sintético indevido. O relatório de reteste registra falha persistente, recomenda controle no servidor e define teste com duas identidades autorizadas para laboratório."
+        "title": "Correção de autorização ou mudança apenas visual?",
+        "text": "Uma equipe removeu da tela um botão que não deveria aparecer para determinado perfil. A interface ficou coerente, mas o requisito dizia que a operação precisava ser recusada pelo serviço. Sem evidência dessa recusa, a correção visual não basta para encerrar o achado.\n\nO responsável pelo produto pode demonstrar a mudança visual, enquanto o registro de decisão do serviço comprova a autorização. A conclusão deve indicar qual dessas evidências foi apresentada e qual requisito ela realmente cobre."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual é o objetivo do resumo executivo?",
+      "options": [
+        "Comunicar riscos, impactos e prioridades",
+        "Exibir credenciais de teste",
+        "Listar todo o código da aplicação"
+      ],
+      "correct": 0,
+      "explanation": "O resumo apoia decisões sem detalhes desnecessários."
+    }
   },
   "ofensiva-quiz-m2-revisao": {
     "title": "Avaliação prática de segurança ofensiva",
@@ -3885,7 +4607,39 @@ export const material = {
     "title": "Introdução à segurança defensiva"
   },
   "defensiva-text": {
-    "title": "Fundamentos do monitoramento e da defesa"
+    "title": "Fundamentos do monitoramento e da defesa",
+    "sections": [
+      {
+        "title": "Introdução à segurança defensiva",
+        "text": "A segurança defensiva reúne atividades de prevenção, monitoramento e resposta. Uma equipe de defesa acompanha sinais dos sistemas para decidir quando investigar e quando tomar medidas de proteção.\n\nÀs 8h12, a central recebe um alerta de acesso fora do padrão. A titular da conta está viajando. A viagem pode explicar a localização, mas ainda é preciso conferir o dispositivo usado e as ações realizadas durante a sessão.\n\nPara organizar o raciocínio, separe o sinal inicial das explicações possíveis. A localização mudou: esse é o sinal. Viagem, conexão por uma rede corporativa e uso indevido são hipóteses que podem ser comparadas com outras informações."
+      },
+      {
+        "title": "Eventos, alertas e incidentes de segurança",
+        "text": "Um evento registra uma ocorrência, como uma tentativa de entrada. Um alerta destaca um evento ou conjunto de eventos que merece análise. Um incidente envolve uma situação que compromete ou ameaça a segurança e exige resposta conforme os critérios da organização. Nem todo alerta se torna um incidente.\n\nUma regra pode gerar vários alertas relacionados a um único incidente. Agrupar as ocorrências que compartilham contexto ajuda a evitar contagem duplicada e permite acompanhar a evolução do problema."
+      },
+      {
+        "title": "Classificação e priorização de alertas",
+        "text": "Na triagem, a equipe avalia o que aconteceu, se a operação teve sucesso e quais recursos foram atingidos. Uma alteração inesperada em uma conta administrativa pode exigir atenção antes de várias tentativas recusadas em uma conta comum, pois o efeito possível é mais amplo.\n\nA urgência também depende do tempo disponível para agir. Uma mudança indevida que continua produzindo efeitos pode exigir resposta mais rápida que outra, de impacto semelhante, já interrompida e documentada."
+      },
+      {
+        "title": "Análise contextual de eventos",
+        "text": "Um acesso às três da manhã parece incomum até a equipe consultar a escala de plantão. O horário passa a ter uma explicação, mas ainda faltam o dispositivo, o serviço consultado e o resultado da operação. O contexto ajuda a avaliar os fatos sem descartar sinais importantes.\n\nPergunte o que ainda ficaria sem explicação se a hipótese principal estivesse correta. A escala justifica o horário de trabalho, mas talvez não justifique o acesso a um serviço de outro setor."
+      },
+      {
+        "title": "Triagem e registro na troca de turno",
+        "text": "Na troca de turno, um bom registro informa o que foi confirmado, qual hipótese permanece aberta e quem dará o próximo passo. “Aguardando o gestor confirmar a viagem até as 10h” permite continuar o trabalho com mais precisão que “caso em análise”.\n\nUm registro de passagem de turno também inclui a condição para retomar a investigação. Se a confirmação não chegar até o horário combinado, a próxima pessoa precisa saber a quem encaminhar a pendência."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um alerta mostra login incomum. Qual próximo passo ajuda na triagem?",
+      "options": [
+        "Apagar o alerta",
+        "Assumir que todo alerta é uma invasão",
+        "Correlacionar origem, horário, dispositivo e ações da conta"
+      ],
+      "correct": 2,
+      "explanation": "A correlação fornece contexto para confirmar, descartar ou escalar a suspeita."
+    }
   },
   "defensiva-quiz": {
     "title": "Teste seus conhecimentos sobre Blue Team"
@@ -3897,18 +4651,28 @@ export const material = {
     "title": "Logs, eventos, alertas e indicadores",
     "sections": [
       {
-        "title": "Do evento ao alerta",
-        "text": "Evento é uma ocorrência registrada, como autenticação ou alteração de arquivo. Um log contém registros que podem apoiar a análise. Um alerta é o resultado de uma regra, ferramenta ou observação que merece atenção. Nem todo evento é ameaça e nem todo alerta é incidente confirmado."
+        "title": "Geração de alertas a partir de eventos",
+        "text": "Uma regra de detecção transforma uma condição observável em aviso. Por exemplo, várias entradas recusadas seguidas de uma entrada bem-sucedida na mesma conta podem gerar um alerta. A regra chama atenção para a sequência; a equipe investiga se houve apenas uma senha esquecida ou uma situação indevida.\n\nO intervalo entre eventos muda a interpretação. Três recusas seguidas em poucos segundos representam um padrão diferente de três recusas ao longo de um mês. A janela de observação precisa acompanhar o comportamento que se deseja reconhecer."
       },
       {
-        "title": "Campos úteis",
-        "text": "Leia origem, destino, horário, identidade, ação, resultado e identificador de sessão. O registro deve ser interpretado conforme sua fonte. O horário precisa de referência de fuso e sincronização; a mesma identidade em registros diferentes não significa necessariamente a mesma sessão."
+        "title": "Campos essenciais dos registros de segurança",
+        "text": "Um registro útil informa quando ocorreu a ação, qual conta participou, qual recurso foi solicitado e qual foi o resultado. O identificador de sessão ajuda a relacionar ações. Sem o campo de resultado, por exemplo, uma tentativa de alteração pode ser confundida com uma mudança concluída.\n\nUm único campo chamado “usuário” pode gerar ambiguidade em operações administrativas. Registrar separadamente quem executou a alteração e qual conta sofreu a mudança evita confundir o autor da ação com a pessoa afetada."
       },
       {
-        "title": "Exemplo de triagem",
-        "text": "Caso fictício: 09h00 três falhas de login; 09h02 acesso bem-sucedido; 09h04 elevação de privilégio. A sequência merece investigação. Compare origem, sessão, dispositivo, titular da conta e mudanças aprovadas. A equipe registra uma hipótese sem afirmar invasão antes da confirmação."
+        "title": "Triagem de falhas de login e elevação de privilégios",
+        "text": "Às 9h ocorreram três falhas de login. Às 9h02 houve uma entrada bem-sucedida e às 9h04 uma elevação de privilégios. A prioridade é verificar se os registros pertencem à mesma conta e sessão e se a mudança tinha aprovação. A proximidade dos horários, sozinha, não fecha o caso.\n\nSe a elevação foi realizada por outro administrador durante uma mudança aprovada, a sequência pode ter duas explicações legítimas. Se ocorreu na mesma sessão e não existe autorização correspondente, a equipe tem motivo para aprofundar a investigação."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual é a diferença entre evento e alerta?",
+      "options": [
+        "Evento e alerta são sempre incidentes confirmados",
+        "Alerta é qualquer arquivo de log",
+        "Evento é ocorrência registrada; alerta destaca condição para análise"
+      ],
+      "correct": 2,
+      "explanation": "A regra transforma padrões observados em sinais para triagem."
+    }
   },
   "defensiva-quiz-m1-criterios": {
     "title": "Identifique sinais de atividade suspeita",
@@ -4007,18 +4771,28 @@ export const material = {
     "title": "Correlação de eventos e priorização de alertas",
     "sections": [
       {
-        "title": "SIEM e fontes",
-        "text": "Um SIEM reúne e organiza registros de diferentes fontes e pode aplicar regras de correlação. Ele depende de ingestão, qualidade dos campos e cobertura. Uma regra pode relacionar falhas, sucesso de autenticação e criação de privilégio, mas a decisão de resposta exige o contexto operacional."
+        "title": "Centralização de registros no SIEM",
+        "text": "Um sistema de gestão de eventos e informações de segurança (SIEM) reúne registros de diferentes fontes e ajuda a relacioná-los. Uma entrada registrada pelo serviço de identidade pode ser comparada a uma operação no sistema financeiro. O resultado depende dos campos e da qualidade dos dados recebidos.\n\nUma fonte pode registrar a conta pelo e-mail e outra por um código interno. Para relacionar os eventos com confiança, a organização precisa saber quando esses identificadores correspondem à mesma pessoa e se o vínculo estava vigente na data."
       },
       {
-        "title": "Prioridade e falsos positivos",
-        "text": "Classifique o alerta considerando criticidade do ativo, evidências, alcance e impacto potencial. Uma manutenção aprovada pode explicar parte dos eventos. Falso positivo é uma detecção que, após análise, não corresponde à condição de interesse. Ajuste regras com evidência e teste para evitar perda de cobertura."
+        "title": "Critérios de prioridade e falsos positivos",
+        "text": "Um falso positivo ocorre quando uma regra sinaliza como suspeita uma atividade que, após análise, se mostra legítima. Uma manutenção agendada pode explicar o alerta. Antes de encerrá-lo, confirme se a conta, os equipamentos e o horário correspondem ao que foi autorizado.\n\nNem toda atividade legítima indica erro da regra. Se a regra foi desenhada para informar qualquer mudança administrativa, ela pode ter funcionado exatamente como previsto. O ajuste pode ser necessário na classificação de prioridade."
       },
       {
-        "title": "Escalonamento",
-        "text": "Um registro útil inclui fatos, hipóteses, fontes, período, ativos, ações já realizadas e o motivo da prioridade. Uma equipe pode então continuar o caso sem repetir toda a investigação. Se dados ainda faltam, identifique a lacuna e peça complementos."
+        "title": "Encaminhamento de alertas para investigação",
+        "text": "Escalonar um alerta significa encaminhá-lo a quem tem os recursos ou a autoridade necessários para continuar a análise. Informe o impacto possível, as evidências disponíveis, as medidas já adotadas e a decisão pendente. Isso evita que a próxima equipe precise recomeçar a triagem.\n\nUma boa passagem de caso poderia dizer: “A conta recebeu nova função às 9h04. O gestor não reconhece a mudança. Precisamos confirmar a origem da autorização”. O texto identifica o fato, a divergência e a próxima decisão."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual função é típica de um SIEM?",
+      "options": [
+        "Centralizar e correlacionar registros conforme configuração",
+        "Autorizar cada acesso ao aplicativo",
+        "Criptografar todo disco automaticamente"
+      ],
+      "correct": 0,
+      "explanation": "SIEM apoia observabilidade e análise."
+    }
   },
   "defensiva-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de segurança defensiva",
@@ -4114,10 +4888,58 @@ export const material = {
     "title": "Investigando alertas em um SOC"
   },
   "defensiva-text-aprofundamento": {
-    "title": "Fontes de telemetria e ferramentas de defesa"
+    "title": "Fontes de telemetria e ferramentas de defesa",
+    "sections": [
+      {
+        "title": "Fontes de telemetria e ferramentas de defesa",
+        "text": "O serviço de identidade registra o login; o computador informa quais programas foram executados; a aplicação registra ações sobre os dados. Reunir essas fontes permite acompanhar diferentes partes da mesma ocorrência. Se uma delas faltar, explicite qual pergunta ficou sem resposta.\n\nO objetivo da investigação indica a fonte adequada. Para saber se uma pessoa abriu um documento, um registro de entrada no sistema pode ser insuficiente. Procure a fonte responsável por registrar a consulta ao documento."
+      },
+      {
+        "title": "Correlação por sessão, conta e dispositivo",
+        "text": "Para relacionar registros, compare primeiro os horários na mesma referência de tempo. Depois procure identificadores comuns de sessão, conta e equipamento. Dois eventos no mesmo minuto podem pertencer a pessoas diferentes, especialmente quando várias estações compartilham uma saída de internet.\n\nQuando o identificador de sessão não está disponível, a equipe pode trabalhar com associações menos conclusivas. Descreva quais campos coincidem e quais estão ausentes, para que o leitor entenda a força da ligação entre os eventos."
+      },
+      {
+        "title": "Limites da geolocalização de acessos",
+        "text": "A localização estimada a partir do endereço IP pode apontar para a saída de uma VPN ou para a infraestrutura do provedor. Ela não identifica com precisão a posição da pessoa. Use esse dado como pista e compare-o com outros sinais, como um dispositivo já conhecido.\n\nUma pessoa também pode alternar entre rede móvel e Wi-Fi durante a mesma viagem. Se o endereço mudar, compare os demais sinais antes de interpretar essa alteração como troca de usuário."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Falhas de login são seguidas por acesso e nova permissão administrativa. Qual investigação é adequada?",
+      "options": [
+        "Correlacionar ações, mudanças aprovadas e relato do titular",
+        "Descartar porque o último login teve sucesso",
+        "Confirmar invasão só pelo número de falhas"
+      ],
+      "correct": 0,
+      "explanation": "O caso exige analisar a sequência e distinguir eventos explicados de ações ainda suspeitas."
+    }
   },
   "defensiva-text-exemplos": {
-    "title": "Triagem e investigação de eventos"
+    "title": "Triagem e investigação de eventos",
+    "sections": [
+      {
+        "title": "Reconstrução de uma sequência de acessos",
+        "text": "Uma recusa às 9h, uma entrada às 9h02 e uma consulta às 9h05 formam uma sequência temporal. Para saber se fazem parte do mesmo episódio, verifique o identificador da sessão que realizou a consulta. Se ele for diferente, mantenha as duas linhas de investigação separadas.\n\nRegistre também o resultado de cada evento. Uma tentativa de consulta recusada às 9h05 e uma consulta concluída no mesmo horário representam impactos diferentes, ainda que os dois registros mencionem o mesmo documento."
+      },
+      {
+        "title": "Viagem confirmada e consulta financeira sem explicação",
+        "text": "Uma analista confirma que viajou, mas nega ter consultado o sistema financeiro. A viagem explica a localização incomum; a operação financeira continua sem explicação. A equipe preserva os registros da consulta e encaminha a divergência conforme o procedimento de resposta.\n\nA equipe precisa saber se a consulta foi efetivamente concluída e quais informações estavam envolvidas. Essa distinção orienta as medidas seguintes e evita comunicar uma exposição ainda não demonstrada."
+      },
+      {
+        "title": "Ajuste de alertas para rotinas programadas",
+        "text": "Uma rotina noturna gera alertas repetidos. A equipe documenta a conta autorizada, o destino e a janela prevista. Depois compara exemplos da rotina com eventos fora dessas condições. O objetivo é reduzir avisos desnecessários sem ocultar atividades diferentes da rotina conhecida.\n\nDepois do ajuste, confira uma atividade no horário esperado com uma conta diferente. Esse exemplo ajuda a perceber se o filtro ficou amplo demais e passou a ignorar qualquer operação realizada de madrugada."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma regra causa ruído recorrente. Como ajustar com responsabilidade?",
+      "options": [
+        "Excluir todos os eventos dessa categoria",
+        "Desativar permanentemente a fonte de logs",
+        "Testar exceção específica, justificada e revisável"
+      ],
+      "correct": 2,
+      "explanation": "Redução de ruído precisa preservar a cobertura e ter condições claras de revisão."
+    }
   },
   "defensiva-quiz-aplicacao": {
     "title": "Análise de cenários de segurança defensiva"
@@ -4129,22 +4951,32 @@ export const material = {
     "title": "Planejamento de detecção e resposta",
     "sections": [
       {
-        "title": "Caso de detecção",
-        "text": "Uma detecção começa com comportamento que se deseja observar: por exemplo, uma identidade cria papel privilegiado sem mudança autorizada. Especifique fontes, campos, condição, janela de tempo, exceções justificadas, prioridade e ação esperada. Sem telemetria suficiente, a regra não deve ser considerada validada."
+        "title": "Definição do comportamento a detectar",
+        "text": "Uma boa detecção começa por uma ação observável. Em vez de procurar “atividade estranha”, descreva uma mudança de privilégio administrativo sem aprovação correspondente. Agora é possível identificar quais registros são necessários e quais explicações legítimas precisam ser consideradas.\n\nExplicite também as exceções conhecidas. Se determinada equipe realiza mudanças programadas, a detecção precisa de uma forma confiável de reconhecer a autorização, em vez de presumir que todas as ações daquele setor são legítimas."
       },
       {
-        "title": "Planejamento de telemetria",
-        "text": "Registros de identidade, endpoint, rede e aplicação esperam campos diferentes. Defina fontes críticas, responsável pela coleta, retenção e teste de ingestão. A ausência de registros não deve ser tratada como ausência de comportamento suspeito. Controle acesso e preserve integridade."
+        "title": "Seleção de fontes e campos de telemetria",
+        "text": "Para analisar uma mudança de função, a equipe precisa saber quem realizou a alteração, qual conta foi afetada, qual função foi concedida e quando. Se o sistema registrar apenas o nome da conta afetada, será possível detectar a mudança, mas não identificar quem a realizou.\n\nVerifique a qualidade antes de depender de um campo. Se a identificação da conta estiver vazia em metade dos registros, uma regra baseada nela terá uma lacuna que precisa ser conhecida pela equipe."
       },
       {
-        "title": "Triagem e encaminhamento",
-        "text": "Uma equipe classifica sinais segundo evidências, alcance e criticidade. No SOC fictício, o alerta A envolve um ambiente de testes com mudança aprovada; B envolve conta administrativa e exportação não prevista. Priorize B, preserve as informações e consulte procedimento de escalonamento. A não precisa ser ignorado se houver divergências."
+        "title": "Responsáveis e critérios de escalonamento",
+        "text": "A central deve saber quando encaminhar uma ocorrência ao responsável pelo serviço, à equipe de identidade ou à resposta a incidentes. Uma alteração administrativa confirmada e sem justificativa, por exemplo, pode exigir alguém com autorização para restringir acessos e avaliar o impacto.\n\nUm encaminhamento urgente deve ter alguém responsável pelo recebimento. Se o primeiro contato não responder no prazo previsto, o procedimento precisa indicar uma alternativa e manter a equipe original informada."
       },
       {
-        "title": "Validação e ajuste",
-        "text": "Simule eventos autorizados em ambiente controlado: atividade que deve gerar alerta, rotina que não deve gerar alerta e ausência de uma fonte. Examine o resultado, registre limitações e defina responsável pela regra. Ajustes posteriores precisam de teste de regressão."
+        "title": "Validação de regras com eventos simulados",
+        "text": "Em uma simulação autorizada, compare um evento que deveria gerar alerta com uma rotina legítima que não deveria gerá-lo. Se nenhum deles aparecer, confira primeiro a chegada dos registros. Alterar a regra sem verificar a fonte pode esconder o verdadeiro problema.\n\nInclua um caso em que uma fonte deixa de transmitir. O objetivo é verificar se a equipe consegue diferenciar a ausência do comportamento monitorado da ausência de dados para avaliá-lo."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual é a base de um caso de detecção?",
+      "options": [
+        "Comportamento esperado, fontes e condições",
+        "Somente nome de ferramenta",
+        "Somente cor do painel"
+      ],
+      "correct": 0,
+      "explanation": "A detecção traduz comportamento em critérios observáveis."
+    }
   },
   "defensiva-quiz-m2-criterios": {
     "title": "Decisões de triagem e escalonamento",
@@ -4328,22 +5160,32 @@ export const material = {
     "title": "Ajuste de alertas e melhoria da visibilidade",
     "sections": [
       {
-        "title": "Qualidade da detecção",
-        "text": "Uma regra deve distinguir sinais relevantes de rotinas autorizadas. Revise alertas repetidos, precisão, fontes ausentes e ações tomadas. Uma diminuição do ruído só representa melhoria se os comportamentos relevantes continuarem cobertos. Teste antes e depois."
+        "title": "Indicadores de qualidade da detecção",
+        "text": "Para avaliar uma regra, observe quantos alertas levaram a investigações úteis, quantos foram descartados e quais incidentes conhecidos passaram despercebidos. Uma queda na quantidade de alertas só representa melhoria se a equipe continuar percebendo os eventos importantes.\n\nSe 20 de 100 alertas representam ocorrências relevantes, a proporção observada é de 20%. Esse valor não informa quantos incidentes deixaram de gerar alerta. Para avaliar essa outra dimensão, é preciso comparar com ocorrências conhecidas por fontes independentes."
       },
       {
-        "title": "Visibilidade e preservação",
-        "text": "Monitore lacunas de ingestão, horários inconsistentes, campos ausentes e falhas de armazenamento. Proteja registros contra alteração indevida e restrinja consulta a responsáveis. Retenção deve atender finalidade de investigação e políticas aplicáveis. Não registre tokens ou senhas desnecessariamente."
+        "title": "Cobertura e preservação dos registros",
+        "text": "Cobertura indica quais sistemas e eventos a equipe consegue observar. Preservação indica por quanto tempo os registros permanecem disponíveis e confiáveis. Uma fonte pode funcionar hoje e ainda assim não permitir investigar o mês anterior se o prazo de retenção for curto.\n\nMapeie o que cada fonte permite reconstruir. A central pode guardar noventa dias de autenticações e apenas sete dias de consultas a arquivos. Uma investigação do mês anterior terá limites diferentes para cada pergunta."
       },
       {
-        "title": "Caso de SOC",
-        "text": "Uma regra dispara para exportações volumosas. A rotina de backup usa identidade e destino conhecidos das 02h às 03h. Uma exportação às 02h30 parte de conta humana para destino novo. Ajustar o alerta somente pelo horário eliminaria um sinal importante. Use condições relacionadas à identidade, destino e mudança aprovada."
+        "title": "Central de operações: exportação volumosa ou backup?",
+        "text": "Uma exportação volumosa às 2h coincide com o horário de backup. A central compara a identidade usada, o destino e o volume com a rotina aprovada. Um destino diferente exige investigação, ainda que o horário esteja correto. O calendário explica apenas uma parte do evento.\n\nCompare também o término da operação com o histórico. Um backup que começa no horário habitual e se prolonga por várias horas pode indicar crescimento do volume, mudança de configuração ou falha de processamento."
       },
       {
-        "title": "Aprender com resposta",
-        "text": "Registre cada caso, a pertinência da regra, tempo de triagem, ações e lições. Uma melhoria pode envolver outra fonte, regra diferente ou procedimento mais claro. Avalie métricas de cobertura, alertas úteis e casos investigados; quantidade de alertas isoladamente não demonstra proteção."
+        "title": "Revisão de detecções após a resposta",
+        "text": "Depois de uma ocorrência, identifique o primeiro sinal disponível e quando a equipe o percebeu. Se faltou informação, reveja a coleta. Se a informação chegou e ninguém soube como agir, ajuste o procedimento de triagem. A melhoria precisa corresponder à causa do atraso.\n\nA melhoria deve ser acompanhada por uma nova verificação. Se o problema era um encaminhamento sem responsável, repita o cenário em um exercício de mesa e observe se a mensagem chega à pessoa certa no tempo esperado."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual resultado mostra redução de ruído responsável?",
+      "options": [
+        "Menos alertas da rotina e manutenção dos alertas relevantes",
+        "Nenhum alerta em qualquer situação",
+        "Maior quantidade de alertas sem análise"
+      ],
+      "correct": 0,
+      "explanation": "A qualidade exige preservar detecção."
+    }
   },
   "defensiva-quiz-m2-revisao": {
     "title": "Avaliação prática de segurança defensiva",
@@ -4524,7 +5366,39 @@ export const material = {
     "title": "Introdução à resposta a incidentes"
   },
   "incidentes-text": {
-    "title": "Fundamentos da investigação digital"
+    "title": "Fundamentos da investigação digital",
+    "sections": [
+      {
+        "title": "Introdução à resposta a incidentes",
+        "text": "A resposta a incidentes organiza as decisões necessárias para limitar danos, compreender uma ocorrência e recuperar os serviços afetados. Ela começa antes da emergência, com responsáveis, contatos e alternativas de atendimento definidos.\n\nSe o portal de matrículas sair do ar no último dia de inscrição, a secretaria precisa orientar os estudantes enquanto a equipe técnica investiga a falha. Um plano prévio indica quem pode ativar o atendimento alternativo e quando divulgar a próxima atualização.\n\nO primeiro comunicado pode ser útil antes de se conhecer a causa. Informe o que está indisponível, qual alternativa foi autorizada e quando haverá uma nova atualização. Evite divulgar uma causa ainda não confirmada."
+      },
+      {
+        "title": "Objetivos de contenção, investigação e recuperação",
+        "text": "Conter significa limitar o dano em andamento. Investigar é descobrir o que ocorreu e qual foi o alcance. Recuperar é devolver o serviço em condições aceitáveis. Essas atividades podem ocorrer em paralelo, desde que cada equipe registre as mudanças que possam alterar o ambiente observado.\n\nA comunicação entre essas frentes evita interpretações erradas. Uma conta que aparece bloqueada nos registros pode ter sido restringida pela própria equipe durante a resposta. Anotar o horário da intervenção permite distingui-la dos eventos anteriores."
+      },
+      {
+        "title": "Distinção entre fatos e hipóteses",
+        "text": "“A secretaria não acessa o portal desde as 8h” é uma observação. “Alguém invadiu o portal” é uma hipótese. Uma atualização ou uma falha de conexão também poderia explicar o relato. Para distinguir essas possibilidades, compare registros do serviço, mudanças recentes e relatos de outros setores.\n\nUma forma de organizar hipóteses é indicar, ao lado de cada uma, qual informação poderia contrariá-la. Se outros setores usam o mesmo portal normalmente, uma falha geral do serviço se torna menos provável."
+      },
+      {
+        "title": "Preservação de evidências e continuidade do serviço",
+        "text": "Reiniciar um servidor pode ajudar a restabelecer o atendimento, mas também pode apagar informações temporárias úteis à investigação. A equipe autorizada avalia a urgência, o risco de prolongar a falha e o que consegue preservar com segurança. A decisão e sua justificativa entram no registro do incidente.\n\nA justificativa precisa registrar as opções disponíveis naquele momento. Se a equipe deu prioridade à continuidade por haver um serviço essencial em risco, indique quais evidências foram preservadas e quais limitações restaram."
+      },
+      {
+        "title": "Reconciliação de dados após a recuperação",
+        "text": "Quando o portal volta a abrir, a secretaria compara os pedidos recebidos durante a interrupção com as matrículas confirmadas. Esse processo de reconciliação identifica solicitações ausentes ou duplicadas. A recuperação só atende ao objetivo quando os estudantes conseguem consultar o resultado correto.\n\nSe a secretaria recebeu 40 formulários e o portal já confirma 37 identificadores distintos da mesma lista, faltam três para conferir. A equipe deve localizar os pedidos específicos, em vez de incluir novamente os quarenta."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Como tratar um arquivo coletado para investigação?",
+      "options": [
+        "Preservar o original e registrar coleta e acesso à cópia",
+        "Editar o original para facilitar a análise",
+        "Enviar a qualquer grupo de mensagens"
+      ],
+      "correct": 0,
+      "explanation": "Integridade e rastreabilidade permitem explicar como a evidência foi obtida e tratada."
+    }
   },
   "incidentes-quiz": {
     "title": "Teste seus conhecimentos sobre incidentes"
@@ -4536,18 +5410,28 @@ export const material = {
     "title": "Identificação, contenção e recuperação",
     "sections": [
       {
-        "title": "Preparação e análise",
-        "text": "Antes de incidentes, defina contatos, papéis, ativos críticos, procedimentos, recursos de coleta e recuperação. Um alerta pode ser sinal inicial. A análise reúne contexto, classifica alcance e impacto, verifica hipóteses e decide escalonamento. Registre fatos e ações enquanto trabalha."
+        "title": "Preparação da equipe e análise inicial",
+        "text": "A preparação define contatos, responsabilidades e fontes de informação. Na análise inicial, a equipe registra o primeiro relato, os serviços afetados e o horário conhecido. Se apenas uma unidade perdeu acesso, esse detalhe muda a investigação em relação a uma interrupção geral.\n\nDocumente a hora da primeira reclamação separadamente da hora em que o serviço começou a falhar. Um problema percebido às 8h pode ter começado antes da abertura da secretaria."
       },
       {
-        "title": "Conter e tratar",
-        "text": "Contenção limita o dano: por exemplo, isolar um endpoint ou revogar uma sessão suspeita conforme procedimento. Erradicação trata a causa ou os elementos que sustentam o comprometimento. A coleta e a preservação de evidências precisam ser coordenadas com essas ações. Nem toda situação seguirá uma ordem perfeitamente linear; decisões dependem de impacto e urgência."
+        "title": "Contenção do dano e tratamento da causa",
+        "text": "Restringir temporariamente uma conta indevida pode interromper o dano imediato. Tratar a causa exige entender como a conta recebeu permissão e corrigir a condição que permitiu o problema. Sem essa segunda decisão, a exposição pode voltar mesmo depois de a conta ser desativada.\n\nUma equipe pode bloquear hoje uma conta criada sem aprovação e descobrir que o formulário permite repetir a mesma concessão amanhã. O segundo problema pertence ao processo de autorização e requer uma medida própria."
       },
       {
-        "title": "Recuperar e aprender",
-        "text": "Restaure serviços a partir de condição confiável, verifique funcionamento e segurança e acompanhe recorrência. Após o incidente, revise a linha do tempo, controles, decisões e oportunidades de melhoria. O NIST CSF integra governança, identificação, proteção, detecção, resposta e recuperação; preparação e aprendizado atravessam o processo."
+        "title": "Retomada do serviço e lições aprendidas",
+        "text": "A retomada deve incluir testes técnicos e uma tarefa realista de uso. Depois de recuperar o portal, a secretaria confirma uma inscrição fictícia e verifica o comprovante. Na revisão posterior, a equipe registra onde perdeu tempo e define uma melhoria com responsável e prazo.\n\nUm acompanhamento bem definido inclui uma data para repetir a verificação. Se o atraso estava na comunicação entre setores, o próximo exercício deve medir quanto tempo a secretaria leva para receber a orientação inicial."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual atividade pertence à preparação?",
+      "options": [
+        "Apagar dados após um alerta",
+        "Definir responsáveis e procedimento de escalonamento",
+        "Declarar incidente sem evidência"
+      ],
+      "correct": 1,
+      "explanation": "Preparação organiza capacidade antes da ocorrência."
+    }
   },
   "incidentes-quiz-m1-criterios": {
     "title": "Reconheça as etapas de um incidente",
@@ -4646,18 +5530,28 @@ export const material = {
     "title": "Integridade, registros e cadeia de custódia",
     "sections": [
       {
-        "title": "Evidências e origem",
-        "text": "Uma evidência digital precisa de contexto: origem, horário, responsável, método utilizado e condições da coleta. Registre as ações feitas para não misturar alterações do investigador com eventos do incidente. Quando possível e apropriado, trabalhe em cópia autorizada e preserve o material original."
+        "title": "Origem e identificação de evidências digitais",
+        "text": "Uma evidência digital ganha significado quando se conhece sua origem. Ao receber um arquivo de registros, documente o sistema que o produziu, o período abrangido, o horário da coleta e a pessoa responsável. Sem isso, é fácil atribuir o arquivo ao ambiente ou ao momento errado.\n\nA origem também esclarece o significado dos campos. Um horário registrado pelo computador do usuário pode ser diferente do horário em que a central recebeu a mensagem. O relatório deve informar qual deles foi usado."
       },
       {
-        "title": "Integridade e custódia",
-        "text": "Um hash criptográfico ajuda a verificar se o conteúdo de um arquivo mudou ao comparar valores calculados de modo consistente. Um hash igual não prova sozinho a autoria nem a veracidade do conteúdo. Cadeia de custódia registra quem coletou, transferiu, armazenou e acessou a evidência."
+        "title": "Integridade e cadeia de custódia",
+        "text": "A integridade diz respeito à preservação do conteúdo. A cadeia de custódia documenta quem recebeu, armazenou ou transferiu o material, quando e com qual finalidade. Uma verificação de integridade ajuda a comparar cópias; ela não substitui o histórico de movimentação da evidência.\n\nImagine que uma cópia mude de responsável duas vezes. Para reconstruir o percurso, cada transferência precisa indicar quem entregou, quem recebeu e qual material foi transferido. Uma lacuna documental continua relevante mesmo que o conteúdo pareça intacto."
       },
       {
-        "title": "Proteção e interpretação",
-        "text": "Restrinja acesso, preserve registros originais e normalize horários durante a análise sem abandonar a referência original. Uma hipótese pode ser apoiada, contrariada ou ficar inconclusiva. Em um caso fictício, dois registros divergem devido a fuso; a normalização deve ser documentada para reconstruir a sequência."
+        "title": "Proteção dos registros e limites de interpretação",
+        "text": "Registros de investigação podem conter dados pessoais e informações internas. Limite o acesso a quem participa do trabalho e preserve os originais conforme o procedimento. Ao interpretar os dados, diferencie o que a fonte registra diretamente daquilo que depende de confirmação externa.\n\nUma equipe pode preparar uma cópia de trabalho com dados pessoais ocultos para discutir o caso. Registre que houve essa transformação, para que ninguém confunda a versão reduzida com o material original."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual conjunto documenta a coleta de evidência?",
+      "options": [
+        "Somente a conclusão do investigador",
+        "Somente o nome do arquivo",
+        "Origem, método, horário e responsável"
+      ],
+      "correct": 2,
+      "explanation": "Contexto permite rastrear a evidência."
+    }
   },
   "incidentes-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de investigação",
@@ -4753,10 +5647,58 @@ export const material = {
     "title": "Conduzindo uma resposta a incidentes"
   },
   "incidentes-text-aprofundamento": {
-    "title": "Métodos de investigação e preservação"
+    "title": "Métodos de investigação e preservação",
+    "sections": [
+      {
+        "title": "Coordenação entre atendimento e investigação",
+        "text": "Durante uma falha, o atendimento pode receber pedidos por um canal alternativo enquanto a equipe técnica restaura o serviço. As duas frentes precisam combinar como identificar cada solicitação e quem autoriza a volta ao fluxo normal. Sem esse acordo, há risco de perder ou duplicar pedidos.\n\nUm protocolo provisório pode acompanhar cada pedido desde o canal de emergência até a confirmação no portal. Quando o serviço retorna, esse vínculo permite informar ao estudante o resultado sem exigir que ele envie os dados outra vez."
+      },
+      {
+        "title": "Horário do evento e horário da coleta",
+        "text": "Um arquivo exportado às 11h pode conter uma tentativa de login das 8h. O primeiro horário indica a coleta; o segundo indica o evento. Registre ambos, com seus fusos, para evitar que a ordem em que os arquivos chegaram seja confundida com a sequência dos acontecimentos.\n\nHá ainda um terceiro momento possível: a chegada do registro à central de monitoramento. Em períodos de instabilidade, essa entrega pode atrasar. Ordenar as ocorrências apenas pela chegada pode inverter a sequência real."
+      },
+      {
+        "title": "Retenção de registros e limites da investigação",
+        "text": "Se o serviço conserva sete dias de histórico, uma consulta feita hoje não permite descartar um evento de duas semanas atrás. A conclusão correta é que a fonte não cobre o período investigado. O relatório deve indicar essa lacuna e identificar outras fontes disponíveis.\n\nUma boa revisão após o incidente pergunta quanto tempo a equipe levou para perceber o problema e se os registros disponíveis cobriram esse intervalo. O resultado ajuda a avaliar prazos de retenção e necessidades de privacidade."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um arquivo coletado será analisado. Qual prática preserva o material?",
+      "options": [
+        "Editar diretamente o original",
+        "Trabalhar em cópia controlada e preservar o original",
+        "Distribuir o arquivo em grupos públicos"
+      ],
+      "correct": 1,
+      "explanation": "Cópias de trabalho reduzem alterações acidentais e ajudam a preservar evidências."
+    }
   },
   "incidentes-text-exemplos": {
-    "title": "Reconstrução de eventos e linhas do tempo"
+    "title": "Reconstrução de eventos e linhas do tempo",
+    "sections": [
+      {
+        "title": "Normalização de fusos na linha do tempo",
+        "text": "A aplicação registra 12h05 em UTC. A equipe local anota 9h06 no fuso UTC−3. Ao converter o primeiro horário, encontramos 9h05 no horário local. Os fatos estão separados por um minuto. Preserve os valores originais e indique a referência usada na comparação.\n\nA data também pode mudar durante a conversão. Um evento registrado à 1h de terça-feira em UTC corresponde às 22h de segunda-feira no fuso UTC−3. Ignorar essa mudança pode deslocar uma ocorrência para o dia errado."
+      },
+      {
+        "title": "Recuperação de pedidos sem duplicidade",
+        "text": "Durante a interrupção, alguns pedidos ficaram em uma fila e outros já receberam confirmação. Reenviar todos poderia duplicar matrículas. A equipe compara os identificadores dos pedidos com os comprovantes registrados e encaminha para processamento apenas os que permanecem pendentes.\n\nSe dois pedidos tiverem nomes iguais, use o identificador de cada solicitação como referência. A mesma pessoa pode realizar duas inscrições legítimas, e pessoas diferentes podem ter o mesmo nome."
+      },
+      {
+        "title": "Monitoramento de erros após a retomada",
+        "text": "Nas primeiras horas após a retomada, acompanhe erros, tempo de resposta e quantidade de solicitações pendentes. Se a página abre normalmente, mas a fila continua crescendo, o serviço ainda não recuperou sua capacidade de processamento. Defina quem avaliará esse desvio.\n\nAcompanhe a entrada e a saída da fila. Se chegam 30 pedidos por minuto e o sistema processa 20, a fila cresce em dez por minuto. A página pode parecer disponível enquanto o atraso continua aumentando."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Dois logs usam fusos diferentes. O que fazer na linha do tempo?",
+      "options": [
+        "Ordenar os números sem considerar o fuso",
+        "Excluir o registro com horário diferente",
+        "Registrar os fusos e interpretar os horários no contexto"
+      ],
+      "correct": 2,
+      "explanation": "A linha do tempo depende da origem e do significado temporal de cada registro."
+    }
   },
   "incidentes-quiz-aplicacao": {
     "title": "Análise de cenários de resposta a incidentes"
@@ -4768,22 +5710,32 @@ export const material = {
     "title": "Planejamento de contenção e recuperação",
     "sections": [
       {
-        "title": "Alcance e criticidade",
-        "text": "Mapeie sistemas, identidades, dados e serviços relacionados ao incidente. Defina prioridades conforme dano observado, risco de expansão e dependências operacionais. Hipóteses não verificadas devem ser marcadas como tais. Comunique aos papéis previstos no plano."
+        "title": "Determinação do alcance e da criticidade",
+        "text": "Alcance descreve quantas contas, equipamentos ou serviços foram afetados. Criticidade indica a importância de cada um para a operação. Uma única conta com poderes administrativos pode exigir atenção mais urgente que várias estações com um problema de baixo impacto.\n\nSeparar casos confirmados de casos em análise evita inflar o alcance. Um relatório pode informar duas contas afetadas e cinco ainda sob verificação, deixando claro o que é conhecido e o que pode mudar."
       },
       {
-        "title": "Decisão de contenção",
-        "text": "Uma contenção pode restringir tráfego, suspender credencial, isolar um host ou desativar recurso específico conforme autorização. Considere risco de perder evidências e possibilidade de interromper serviços essenciais. Planeje alternativas e reúna responsáveis; em situação urgente, siga o procedimento de emergência."
+        "title": "Critérios para escolher uma medida de contenção",
+        "text": "A contenção deve reduzir o dano sem interromper mais serviços do que o necessário. Quando o problema está limitado a uma conta, restringi-la pode ser suficiente. Se houver sinais em outros sistemas, a equipe reavalia o alcance e ajusta a resposta.\n\nConsidere também o custo de reverter a medida. Uma restrição temporária com responsável e prazo definidos permite reavaliar a decisão conforme chegam novas evidências, sem abandonar a proteção do serviço."
       },
       {
-        "title": "Tratamento e recuperação",
-        "text": "Identifique a causa ou condições de persistência; aplique correções; revise credenciais e sessões; restaure dados e serviços a partir de fonte confiável. Valide controles, funções essenciais e ausência de sinais conhecidos. Reintroduza serviços de forma controlada quando apropriado."
+        "title": "Remoção da causa e recuperação segura",
+        "text": "Antes da recuperação, a equipe identifica a causa conhecida, corrige a condição que permitiu o incidente e verifica a origem dos dados que pretende restaurar. Depois testa as funções essenciais e acompanha sinais de recorrência. Restaurar uma versão antiga pode reintroduzir a condição que causou o problema.\n\nEscolha a referência de recuperação com base no período investigado. A cópia mais recente pode incluir alterações indesejadas. Já uma cópia muito antiga pode deixar uma quantidade maior de trabalho legítimo para reconciliar."
       },
       {
-        "title": "Caso orientado",
-        "text": "Um servidor fictício apresenta criação indevida de conta administrativa e exportação não prevista. A equipe preserva logs, restringe a sessão suspeita e analisa outros ativos relacionados antes de recuperar. Registre se a exportação foi confirmada ou apenas indicada. O retorno requer causa tratada e teste aprovado."
+        "title": "Conta administrativa indevida e exportação inesperada",
+        "text": "Em um servidor, aparecem uma conta administrativa não autorizada e uma exportação inesperada. A equipe restringe os acessos envolvidos, preserva os registros e compara horários e sessões. A proximidade entre as ocorrências justifica investigá-las em conjunto, mas ainda não prova que a conta executou a exportação.\n\nMesmo depois de confirmar que uma exportação foi iniciada, verifique se terminou e a qual destino foi entregue. Cada etapa representa uma afirmação diferente sobre o possível impacto nos dados."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual informação ajuda a delimitar alcance?",
+      "options": [
+        "Apenas nome do servidor inicial",
+        "Ativos, contas, sessões e dados relacionados",
+        "Somente cor do alerta"
+      ],
+      "correct": 1,
+      "explanation": "O incidente pode se espalhar por dependências e identidades."
+    }
   },
   "incidentes-quiz-m2-criterios": {
     "title": "Decisões durante um incidente",
@@ -4967,22 +5919,32 @@ export const material = {
     "title": "Documentação forense e lições aprendidas",
     "sections": [
       {
-        "title": "Linha do tempo",
-        "text": "A linha do tempo reúne eventos e ações da equipe. Documente horário normalizado, referência original, fonte, identidade e descrição. Separe fatos de hipóteses e explique lacunas. Relacione evidências por identificadores, mantendo o material original protegido."
+        "title": "Ordenação cronológica das evidências",
+        "text": "Uma linha do tempo reúne horário, fonte, evento e grau de confirmação. Quando dois registros parecem contraditórios, confira fusos e diferenças entre relógios antes de mudar a ordem. Se a dúvida continuar, mantenha o intervalo de incerteza visível no relatório.\n\nUma boa linha do tempo inclui também as decisões da equipe. A hora de uma restrição de conta pode explicar a série de acessos recusados observada logo depois, evitando atribuir todos os eventos à mesma causa."
       },
       {
-        "title": "Relatório de investigação",
-        "text": "O relatório informa escopo, métodos, fontes coletadas, condições, cronologia, achados, limitações e conclusões sustentadas. Material sensível deve ser compartilhado apenas com pessoas autorizadas e na medida necessária. Evite atribuir autoria por um único indicador sem sustentação."
+        "title": "Estrutura do relatório de investigação",
+        "text": "O relatório deve permitir que outra pessoa entenda o ocorrido e as decisões tomadas. Apresente o impacto confirmado, a sequência dos fatos e as ações executadas. Separe as hipóteses que ainda dependem de investigação e indique quais evidências sustentam cada conclusão.\n\nUse uma linguagem que diferencie graus de certeza. “O sistema registrou a operação” identifica a fonte. “A operação pode estar relacionada à mudança anterior” deixa clara uma interpretação que ainda depende de verificação."
       },
       {
-        "title": "Retrospectiva",
-        "text": "Após estabilizar o serviço, avalie o que funcionou, onde houve demora, quais controles falharam e o que precisa mudar. Transforme constatações em ações com proprietário, prazo e critério. Uma retrospectiva produtiva busca causas técnicas e de processo, sem depender de culpabilização."
+        "title": "Análise das decisões tomadas durante o incidente",
+        "text": "Uma retrospectiva examina o que a equipe sabia no momento de cada decisão. Se a contenção demorou porque ninguém sabia quem podia autorizá-la, atualizar os contatos e ensaiar a aprovação pode ser mais útil que adquirir outra ferramenta de monitoramento.\n\nTransforme a conclusão em uma mudança que possa ser testada. Se houve demora por falta de um contato substituto, estabeleça a escala e simule uma ausência no próximo exercício."
       },
       {
-        "title": "Caso final",
-        "text": "Em uma investigação fictícia, uma sessão foi usada para criar uma conta privilegiada. O hash confirma integridade dos logs coletados, mas não identifica a pessoa que operou a sessão. A análise registra fatos, confronta a ação com autorizações e confirma revogação, correção e monitoramento posterior."
+        "title": "Integridade do registro e atribuição de autoria",
+        "text": "Um resumo digital, chamado hash, permite comparar o arquivo preservado com uma cópia de referência. A correspondência sustenta a conclusão de que o conteúdo coincide com a referência. Ela não revela quem usou uma sessão para criar uma conta. A autoria exige outras evidências.\n\nTambém importa quando a referência foi produzida. Uma comparação feita depois da coleta pode apoiar a preservação daquele ponto em diante. Ela não explica, sozinha, todas as alterações que o documento sofreu antes de ser coletado."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual informação ajuda a rastrear um evento na linha do tempo?",
+      "options": [
+        "Somente a conclusão final",
+        "Apenas ordem em que o analista o leu",
+        "Fonte, horário e identificador da evidência"
+      ],
+      "correct": 2,
+      "explanation": "A linha do tempo precisa de referência verificável."
+    }
   },
   "incidentes-quiz-m2-revisao": {
     "title": "Avaliação prática de resposta e investigação",
@@ -5163,7 +6125,39 @@ export const material = {
     "title": "Introdução à governança de segurança"
   },
   "grc-text": {
-    "title": "Fundamentos de governança, risco e conformidade"
+    "title": "Fundamentos de governança, risco e conformidade",
+    "sections": [
+      {
+        "title": "Introdução à governança de segurança",
+        "text": "Governança de segurança define quem toma decisões sobre a proteção das informações e quais objetivos orientam essas escolhas. A gestão de riscos ajuda a comparar possíveis perdas. A conformidade verifica se a organização atende aos requisitos aplicáveis.\n\nUma escola precisa escolher entre trocar um computador e testar a recuperação das matrículas. Para decidir, a direção compara os serviços afetados, o tempo de interrupção possível e as alternativas disponíveis.\n\nUma decisão de governança deve revelar a troca envolvida. Priorizar a recuperação pode reduzir o risco de perder inscrições, mas deixar a troca do equipamento para depois. Registre quem acompanha o risco que permanece e quando o assunto volta à pauta."
+      },
+      {
+        "title": "Distribuição de responsabilidades e decisões",
+        "text": "A direção estabelece quanto tempo de interrupção considera aceitável. A equipe técnica avalia os recursos necessários e a secretaria confirma se consegue trabalhar com os dados recuperados. Distribuir essas responsabilidades evita que uma decisão sobre o atendimento seja tomada apenas com base no funcionamento do servidor.\n\nO responsável por executar uma medida pode ser diferente de quem aceita o risco restante. A equipe técnica apresenta os resultados, enquanto a pessoa com autoridade sobre o processo decide se eles atendem às necessidades do serviço."
+      },
+      {
+        "title": "Descrição de cenários de risco",
+        "text": "Um cenário de risco liga uma condição a um evento e a uma consequência. “Perder dados” é vago. “Se o único computador com a lista de matrículas falhar, a secretaria poderá perder as inscrições do dia” permite discutir frequência das cópias, recuperação e responsabilidades.\n\nPara melhorar a descrição, acrescente a condição que torna a perda possível: os registros só existem naquela máquina. Esse detalhe mostra por que trocar o equipamento, sem mudar a estratégia de cópias, não elimina a dependência."
+      },
+      {
+        "title": "Impacto do risco nos objetivos do negócio",
+        "text": "A mesma hora de indisponibilidade pode ter pouco efeito em um domingo e impedir centenas de inscrições no encerramento do prazo. Para estimar o impacto, considere o calendário, a quantidade de pessoas afetadas e as alternativas de atendimento. O valor do equipamento é apenas uma parte dessa avaliação.\n\nCompare uma escola que recebe inscrições apenas pelo portal com outra que dispõe de atendimento presencial autorizado. A falha técnica pode ser idêntica, mas a segunda tem uma alternativa que reduz o impacto imediato."
+      },
+      {
+        "title": "Verificação da eficácia dos controles",
+        "text": "Um controle é uma medida adotada para reduzir um risco. Para saber se funciona, compare o resultado com o objetivo. Se a escola precisa retomar o atendimento em duas horas, o teste termina quando a secretaria volta a trabalhar, e não quando a cópia dos arquivos acaba.\n\nUse o mesmo ponto de partida em exercícios diferentes. Uma medição iniciada na primeira reclamação não pode ser comparada diretamente com outra que começa apenas quando a equipe técnica recebe autorização para agir."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um serviço essencial depende de uma única cópia dos dados. O que registrar?",
+      "options": [
+        "Apenas comprar uma ferramenta",
+        "Impacto da perda, responsável e ação de recuperação a testar",
+        "Só pedir mais atenção à equipe"
+      ],
+      "correct": 1,
+      "explanation": "Um risco tratável relaciona consequência concreta, ação verificável e responsável."
+    }
   },
   "grc-quiz": {
     "title": "Teste seus conhecimentos sobre GRC"
@@ -5175,18 +6169,28 @@ export const material = {
     "title": "Ameaças, vulnerabilidades e impacto",
     "sections": [
       {
-        "title": "De onde nasce o risco",
-        "text": "Um ativo é algo que merece proteção: dados de estudantes, sistemas de matrícula, reputação ou serviços essenciais. Uma ameaça é uma possibilidade de causar dano; uma vulnerabilidade é uma condição que facilita esse dano. Um risco descreve a combinação de um evento possível e suas consequências para um ativo. Uma falha de configuração em um armazenamento pode permitir exposição de documentos, por exemplo."
+        "title": "Ativos, ameaças e vulnerabilidades",
+        "text": "O ativo é aquilo que precisa de proteção. A ameaça é uma possível causa de dano. A vulnerabilidade é uma condição que facilita esse dano. Em uma pasta de matrículas, os documentos são o ativo, a divulgação indevida é o evento temido e o link público sem necessidade é uma vulnerabilidade.\n\nA ameaça pode ser um engano de compartilhamento ou o uso indevido de um acesso. A consequência pode incluir exposição de documentos e perda de confiança das famílias. Nomear cada elemento facilita escolher a medida adequada."
       },
       {
-        "title": "Avaliar sem adivinhar",
-        "text": "Classifique a probabilidade considerando exposição, controles existentes e histórico relevante. Classifique o impacto considerando interrupções, perdas, privacidade e demais consequências. Uma matriz de risco pode combinar categorias baixa, média e alta, mas sua escala precisa ter critérios previamente definidos. Não confunda pontuação aproximada com certeza matemática."
+        "title": "Estimativa de probabilidade e impacto",
+        "text": "Probabilidade expressa a chance de o evento ocorrer; impacto descreve suas consequências. Uma pasta acessível a muitas pessoas tem exposição diferente de outra restrita à secretaria. Para comparar riscos, defina o que significa baixo, médio ou alto em cada dimensão e registre as razões da classificação.\n\nUma matriz qualitativa ajuda a ordenar os cenários, mas não transforma opiniões em probabilidades exatas. Registre quais informações embasaram a avaliação e o que poderia mudar a classificação."
       },
       {
-        "title": "Registre para decidir",
-        "text": "Um registro de riscos contém ativo, cenário, causas, consequências, controles atuais, classificação, responsável e ação prevista. Em uma escola fictícia, arquivos de matrícula acessíveis por link público geram risco de exposição. Revogar o compartilhamento, revisar permissões e verificar acessos são medidas coerentes; o responsável deve acompanhar se funcionaram."
+        "title": "Registro de riscos e responsáveis",
+        "text": "Um registro de risco deve deixar claro o cenário, a classificação, os controles atuais e quem acompanha a decisão. Se uma pasta está pública, a equipe pode restringir o compartilhamento e revisar os acessos anteriores. O responsável documenta o resultado e informa quais dúvidas permanecem.\n\nUma entrada útil também inclui a próxima data de revisão. Se o projeto passar a tratar informações mais sensíveis antes dessa data, a mudança de contexto pode justificar uma revisão antecipada."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual é a vulnerabilidade no caso dos arquivos de matrícula?",
+      "options": [
+        "Compartilhamento público indevido",
+        "O prejuízo à privacidade",
+        "A possibilidade de exposição"
+      ],
+      "correct": 0,
+      "explanation": "A vulnerabilidade é a configuração que torna possível o acesso indevido."
+    }
   },
   "grc-quiz-m1-criterios": {
     "title": "Identifique e classifique riscos",
@@ -5285,22 +6289,32 @@ export const material = {
     "title": "LGPD, ISO 27001 e responsabilidades",
     "sections": [
       {
-        "title": "Privacidade na prática",
-        "text": "A LGPD disciplina o tratamento de dados pessoais no Brasil nos contextos a que se aplica. Dados pessoais identificam ou permitem identificar uma pessoa. Em uma matrícula escolar, nome e e-mail são exemplos. Identifique por que cada dado é necessário, quem pode acessá-lo e por quanto tempo ele precisa permanecer disponível, de acordo com as regras aplicáveis."
+        "title": "Dados pessoais e finalidade do tratamento na LGPD",
+        "text": "A Lei Geral de Proteção de Dados Pessoais (LGPD) trata do uso de informações relacionadas a pessoas identificadas ou identificáveis. No cadastro escolar, nome e e-mail são exemplos. Para cada campo, identifique a finalidade da coleta, sua necessidade e a hipótese legal aplicável ao tratamento.\n\nPergunte o que aconteceria se um campo fosse retirado. Se o curso puder funcionar sem ele, a equipe deve examinar se existe outra finalidade legítima e específica para mantê-lo. A conveniência de guardar informações para um uso indefinido não explica a necessidade atual."
       },
       {
-        "title": "Responsabilidades e princípios",
-        "text": "O controlador decide sobre o tratamento; o operador realiza o tratamento conforme instruções do controlador. Essa distinção depende das atividades reais de cada parte. Limitar a coleta ao necessário, informar a finalidade e proteger os dados são exemplos de medidas relacionadas aos princípios da LGPD. A organização deve avaliar a base legal e os requisitos aplicáveis ao contexto."
+        "title": "Controlador, operador e princípios de proteção de dados",
+        "text": "O controlador toma as decisões sobre o tratamento dos dados. O operador realiza o tratamento em nome do controlador. Para identificar esses papéis, observe quem decide a finalidade e quem executa as instruções. A organização também precisa comunicar os objetivos da coleta e limitar os dados ao necessário.\n\nAo contratar uma plataforma, descreva as decisões reais de cada parte. Uma empresa pode seguir instruções da escola em determinada operação e tomar decisões próprias em outra. Avalie o papel em relação à operação considerada."
       },
       {
-        "title": "Sistema de gestão",
-        "text": "A ISO/IEC 27001 estabelece requisitos de um sistema de gestão de segurança da informação (SGSI). O SGSI organiza responsabilidades, avaliação de riscos, objetivos, controles, monitoramento e melhoria contínua. A certificação é uma decisão distinta da adoção de práticas. Políticas escritas precisam ser acompanhadas por evidências de execução, como revisões, registros de treinamento e testes."
+        "title": "Sistema de gestão de segurança da informação e ISO/IEC 27001",
+        "text": "Um sistema de gestão de segurança da informação (SGSI) organiza objetivos, responsabilidades, análise de riscos e revisão de resultados. A ISO/IEC 27001 estabelece requisitos para esse sistema. Na prática, a equipe precisa mostrar como escolhe medidas de proteção, acompanha seu uso e corrige falhas.\n\nPense no processo de revisão de acessos. O sistema de gestão relaciona o risco que motivou a revisão, a pessoa responsável, a frequência, as evidências e a decisão tomada quando aparece uma permissão indevida."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma plataforma de cursos fictícia pede endereço residencial para liberar uma leitura. A equipe questiona a necessidade desse dado, documenta os objetivos do cadastro e revisa as permissões dos administradores. A melhoria reduz exposição e facilita demonstrar as decisões tomadas."
+        "title": "Cadastro em cursos: necessidade do endereço residencial",
+        "text": "Uma plataforma pede o endereço residencial para liberar uma leitura on-line. Se o acesso só exige identificar a conta, qual tarefa depende do endereço? Sem uma finalidade que justifique essa coleta, retirar o campo reduz a quantidade de dados expostos e simplifica o cadastro.\n\nSe a mesma plataforma oferecer a entrega opcional de um livro, o endereço pode ser necessário para aquele envio. O contexto muda: pedir o dado no momento da entrega evita condicionar a leitura digital a uma informação que ela não exige."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Que princípio é especialmente relevante ao remover campos desnecessários?",
+      "options": [
+        "Certificação de software",
+        "Necessidade",
+        "Disponibilidade de rede"
+      ],
+      "correct": 1,
+      "explanation": "A necessidade limita a coleta ao que se justifica para o propósito."
+    }
   },
   "grc-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de GRC",
@@ -5396,10 +6410,58 @@ export const material = {
     "title": "Aplicando a gestão de riscos em uma organização"
   },
   "grc-text-aprofundamento": {
-    "title": "Tratamento de riscos e evidências de controles"
+    "title": "Tratamento de riscos e evidências de controles",
+    "sections": [
+      {
+        "title": "Estratégias de tratamento de riscos",
+        "text": "A escolha do tratamento depende da causa e do efeito do risco. A escola pode deixar de coletar um documento desnecessário, restringir o acesso a uma pasta ou repartir parte das perdas financeiras por contrato. Cada alternativa modifica uma parte diferente do cenário.\n\nTambém é possível combinar estratégias. A escola pode deixar de receber documentos sem finalidade, restringir os arquivos que ainda precisa manter e estabelecer um procedimento de recuperação para perdas acidentais."
+      },
+      {
+        "title": "Evidências de execução e de eficácia",
+        "text": "Uma política de cópias diárias mostra a regra. O histórico de execuções mostra se a tarefa aconteceu. Um exercício de restauração demonstra se os arquivos podem ser usados novamente. A evidência adequada depende de a pergunta ser sobre a regra, sua execução ou seu resultado.\n\nSe a tarefa de cópia registrou sucesso, mas a equipe não consegue abrir os documentos recuperados, existem duas conclusões diferentes: a execução foi registrada e a recuperação falhou. A ação corretiva deve investigar essa diferença."
+      },
+      {
+        "title": "Risco residual entre cópias de segurança",
+        "text": "Risco residual é a exposição que permanece depois das medidas de proteção. Se a única cópia é feita à meia-noite e o sistema falha às 8h, até oito horas de alterações podem ficar de fora. A direção precisa decidir se essa perda é aceitável ou se as cópias devem ser mais frequentes.\n\nO intervalo máximo não significa que houve oito horas de trabalho perdido. Se não ocorreram mudanças durante a madrugada, a perda real pode ser pequena. Diferencie a exposição potencial dos registros efetivamente ausentes."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um risco diz apenas “problema no sistema”. Como torná-lo tratável?",
+      "options": [
+        "Descrever recurso, evento, condições e consequência",
+        "Adicionar nomes de ferramentas sem contexto",
+        "Substituir por uma promessa de segurança total"
+      ],
+      "correct": 0,
+      "explanation": "Um registro concreto permite avaliar impacto e escolher uma ação adequada."
+    }
   },
   "grc-text-exemplos": {
-    "title": "Continuidade de negócios e acompanhamento de riscos"
+    "title": "Continuidade de negócios e acompanhamento de riscos",
+    "sections": [
+      {
+        "title": "Metas de recuperação e perda aceitável de dados",
+        "text": "A secretaria aceita perder até uma hora de registros e precisa retomar o trabalho em até quatro horas. O primeiro limite orienta o ponto de recuperação dos dados (RPO). O segundo orienta o tempo de recuperação do serviço (RTO). Cumprir uma meta não garante a outra.\n\nEm uma falha às 15h, a meta de perda de uma hora exige recuperar um estado de pelo menos 14h. A meta de retomada de quatro horas indica retorno até as 19h. Uma cópia das 13h restaurada às 16h atenderia apenas à segunda meta."
+      },
+      {
+        "title": "Dependência de um único equipamento para as cópias",
+        "text": "Uma cópia no mesmo computador pode ajudar a desfazer uma edição acidental. Se o equipamento inteiro falhar, o original e a cópia podem desaparecer juntos. Um destino independente reduz essa dependência, desde que a equipe consiga acessá-lo durante a falha.\n\nA independência também envolve os meios de acesso. Uma cópia armazenada em outro lugar pode estar fora de alcance se a única forma de autorizá-la depender do computador que falhou."
+      },
+      {
+        "title": "Atrasos de autorização na recuperação do serviço",
+        "text": "O exercício levou seis horas para uma meta de quatro. A equipe passou quase três horas esperando autorização. O maior atraso ocorreu antes da restauração técnica. Definir substitutos para os responsáveis e repetir o exercício permite verificar se o novo processo resolve o problema.\n\nSe o exercício seguinte durar quatro horas e meia, houve melhora de uma hora e meia. Ainda assim, a meta ficou meia hora distante. Registrar o avanço e o desvio restante orienta a próxima decisão."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Há política de backup, mas nenhum teste de restauração. O que falta?",
+      "options": [
+        "Uma nova capa para a política",
+        "Evidência de que o processo funciona na recuperação",
+        "Somente a nota fiscal do armazenamento"
+      ],
+      "correct": 1,
+      "explanation": "Documento e execução são coisas diferentes. O teste permite verificar efetividade."
+    }
   },
   "grc-quiz-aplicacao": {
     "title": "Análise de cenários de governança"
@@ -5411,22 +6473,32 @@ export const material = {
     "title": "Planejamento de controles e mitigação de riscos",
     "sections": [
       {
-        "title": "Escolhas de tratamento",
-        "text": "Evitar um risco significa abandonar ou alterar a atividade que o origina. Mitigar significa reduzir probabilidade ou impacto. Compartilhar ou transferir parte das consequências pode envolver contratos ou seguros. Aceitar significa assumir conscientemente o risco conforme critérios da organização e autoridade responsável. Mesmo após o tratamento, pode existir risco residual."
+        "title": "Prevenção, redução, compartilhamento e aceitação de riscos",
+        "text": "Evitar um risco envolve retirar a atividade que o origina. Reduzir significa diminuir a probabilidade ou o impacto. Compartilhar distribui parte das consequências com outra parte. Aceitar é decidir, com a autoridade apropriada, conviver com a exposição restante e acompanhá-la.\n\nAceitar uma exposição não significa esquecê-la. Registre o motivo, quem tomou a decisão e quais mudanças exigem reavaliação. Um aumento no número de pessoas afetadas pode tornar inadequada uma aceitação anterior."
       },
       {
-        "title": "Controles proporcionais",
-        "text": "Controles preventivos dificultam o evento, detectivos ajudam a reconhecê-lo e corretivos ajudam a recuperar a operação. Revisão de permissões, alertas e testes de restauração podem atuar em conjunto. Determine responsável, prazo, recursos e método de verificação para cada medida. Considere dependências e efeitos sobre o trabalho."
+        "title": "Controles preventivos, detectivos e corretivos",
+        "text": "Um controle preventivo busca impedir o evento, como uma restrição de edição. Um controle detectivo chama atenção para o ocorrido, como um alerta de alteração. Um controle corretivo ajuda a reparar o efeito, como recuperar a versão anterior de um arquivo.\n\nAlgumas medidas cumprem mais de uma função. Uma revisão periódica identifica acessos indevidos e pode levar à retirada deles. Para avaliá-la, separe quantos desvios foram encontrados de quantos foram efetivamente corrigidos."
       },
       {
-        "title": "Continuidade e evidências",
-        "text": "Cópias de segurança não demonstram recuperação por si sós. Testes de restauração avaliam se os dados podem ser recuperados dentro dos limites de tempo e perda de dados aceitáveis. Registre a execução, o resultado e os desvios. Use indicadores ligados ao risco, como percentual de acessos revisados ou restaurações bem-sucedidas."
+        "title": "Testes de restauração e indicadores de continuidade",
+        "text": "Um teste de restauração deve medir o intervalo até a retomada, a idade dos dados recuperados e a capacidade de executar a tarefa principal. Se três de quatro testes atingiram a meta, a taxa de sucesso foi de 75%. O resultado que falhou merece análise própria.\n\nA média pode esconder um resultado crítico. Três recuperações rápidas não compensam automaticamente uma falha justamente no serviço de maior impacto. Apresente os resultados por serviço e destaque os desvios relevantes."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma empresa fictícia depende de uma aplicação de pedidos. A equipe classifica a indisponibilidade como relevante e propõe monitoramento, recuperação testada e revisão de acessos. Após testar os controles, registra o risco residual e apresenta os resultados ao gestor para decisão."
+        "title": "Tratamento da indisponibilidade do sistema de pedidos",
+        "text": "Uma empresa depende do sistema de pedidos para registrar vendas. A equipe combina monitoramento, recuperação testada e um fluxo temporário para receber solicitações. Depois mede quantos pedidos ficaram pendentes e quanto tempo levou para normalizar o atendimento. Esses dados orientam a decisão sobre o risco restante.\n\nUma alternativa manual resolve apenas parte da interrupção. Se os pedidos anotados em papel não forem associados ao registro eletrônico depois, a organização pode perder vendas ou realizar entregas duplicadas."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual opção corresponde a evitar um risco?",
+      "options": [
+        "Registrar o risco sem tomar decisão",
+        "Encerrar a atividade que origina o risco",
+        "Comprar um seguro mantendo a atividade"
+      ],
+      "correct": 1,
+      "explanation": "Evitar altera ou elimina a atividade causadora."
+    }
   },
   "grc-quiz-m2-criterios": {
     "title": "Decisões de tratamento de riscos",
@@ -5610,22 +6682,32 @@ export const material = {
     "title": "Auditoria e melhoria contínua",
     "sections": [
       {
-        "title": "Preparação da auditoria",
-        "text": "Uma auditoria compara práticas e evidências com critérios definidos. Estabeleça propósito, escopo, período e fontes de evidência. Uma auditoria de acessos pode verificar se desligamentos foram tratados conforme o procedimento interno. A amostra deve refletir o escopo e permitir explicar limites das conclusões."
+        "title": "Escopo, critérios e amostragem de auditoria",
+        "text": "O escopo delimita o que será auditado. O critério define o resultado esperado. A amostra seleciona os registros que serão examinados. Para revisar desligamentos de um trimestre, por exemplo, compare as datas de saída com as datas de revogação exigidas pela política.\n\nSe o processo variar conforme o vínculo, inclua funcionários e prestadores na seleção. Uma amostra composta somente por funcionários pode não revelar atrasos no encerramento de contratos externos."
       },
       {
-        "title": "Evidência e achados",
-        "text": "Entrevistas ajudam a entender o processo, mas registros podem confirmar a execução. Compare solicitações, aprovações, permissões efetivas e horários. Quando uma exigência não é atendida, descreva o critério, a evidência observada e a diferença. Não invente conclusões além do que foi analisado."
+        "title": "Documentação de achados e não conformidades",
+        "text": "Uma não conformidade é o descumprimento de um requisito. Se a política exige revogação no dia da saída e uma conta permaneceu ativa por mais dois dias, o achado deve citar a regra, o registro observado e a diferença. Evite atribuir culpa sem evidências.\n\nHá diferença entre ausência de evidência e evidência de descumprimento. Um documento ausente pode impedir a confirmação da data. Já um registro confiável de revogação tardia demonstra o atraso em relação à regra."
       },
       {
-        "title": "Ação corretiva",
-        "text": "Corrigir um caso resolve o efeito imediato; investigar a causa ajuda a evitar repetição. Se contas de ex-funcionários continuam ativas, revogue os acessos indevidos e avalie se a comunicação entre setores ou a automação falhou. Atribua responsável, prazo e teste de eficácia."
+        "title": "Correção imediata e tratamento da causa",
+        "text": "Desativar uma conta antiga corrige o problema imediato. Uma ação corretiva busca impedir a repetição. Se a equipe de TI não recebeu a informação de desligamento, revisar o fluxo de comunicação entre setores pode resolver a causa que manteve a conta ativa.\n\nUma investigação da causa deve examinar a sequência inteira: quando o desligamento foi decidido, quando foi comunicado e quando o acesso foi retirado. A diferença entre esses horários localiza o atraso."
       },
       {
-        "title": "Ciclo de melhoria",
-        "text": "Use os achados para revisar riscos, prioridades, procedimentos e controles. Acompanhe ações até comprovar que foram executadas e que o problema foi reduzido. Uma organização pode ampliar a amostra em ciclos seguintes e comparar indicadores com critérios equivalentes."
+        "title": "Verificação de eficácia no ciclo de auditoria",
+        "text": "Após alterar o processo, examine desligamentos posteriores usando o mesmo critério. Se as contas passaram a ser desativadas no prazo, há evidência de melhora na amostra. Se persistirem atrasos, identifique em qual etapa ocorrem e atribua uma nova ação ao responsável.\n\nA equipe pode acompanhar a proporção de contas encerradas no prazo e o maior atraso observado. Um indicador mostra o desempenho geral; o outro destaca a exposição mais longa, que pode exigir uma medida específica."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "O que deve ser definido antes de coletar evidências?",
+      "options": [
+        "Apenas o formato do relatório",
+        "Escopo e critérios",
+        "Conclusão obrigatória da auditoria"
+      ],
+      "correct": 1,
+      "explanation": "Escopo e critérios orientam uma avaliação verificável."
+    }
   },
   "grc-quiz-m2-revisao": {
     "title": "Avaliação prática de GRC",
@@ -5806,7 +6888,39 @@ export const material = {
     "title": "Introdução à gestão de identidades"
   },
   "iam-text": {
-    "title": "Fundamentos de autenticação e autorização"
+    "title": "Fundamentos de autenticação e autorização",
+    "sections": [
+      {
+        "title": "Introdução à gestão de identidades e acessos",
+        "text": "A gestão de identidades e acessos (IAM) organiza quem pode usar um sistema, quais recursos cada pessoa pode consultar e por quanto tempo essas permissões continuam válidas.\n\nEm um portal escolar, uma estudante e uma professora entram com contas válidas. A estudante consulta suas notas. A professora lança resultados apenas nas turmas que acompanha. A diferença está nas permissões vinculadas a cada identidade.\n\nA identidade acompanha a pessoa, mas os direitos podem mudar. Se a estudante passar a atuar como monitora, a escola pode conceder tarefas adicionais em uma turma específica sem transformá-la em professora de todas as disciplinas."
+      },
+      {
+        "title": "Autenticação e autorização de usuários",
+        "text": "Autenticar é verificar a identidade apresentada. Autorizar é decidir se essa identidade pode realizar determinada operação. Uma professora pode comprovar sua identidade corretamente e ainda receber uma recusa ao tentar lançar notas de uma turma que não lhe foi atribuída.\n\nUma recusa depois do login não indica necessariamente uma senha incorreta. Ao atender o chamado, a equipe deve perguntar se a pessoa conseguiu entrar e em qual operação apareceu a mensagem. Isso ajuda a distinguir um problema de identidade de um problema de permissão."
+      },
+      {
+        "title": "Menor privilégio por ação, recurso e prazo",
+        "text": "O menor privilégio limita o acesso à tarefa necessária. Para uma professora substituta, a escola pode autorizar o lançamento de notas da turma B até sexta-feira. A regra delimita a ação, o recurso e o prazo sem copiar todas as permissões de outra pessoa.\n\nObserve que limitar apenas o prazo não basta. Se a substituta receber todas as turmas da escola durante a semana, o excesso de acesso continuará existindo até sexta-feira. Ação, recurso e duração devem ser avaliados em conjunto."
+      },
+      {
+        "title": "Rastreabilidade das ações em contas individuais",
+        "text": "Se cinco pessoas usam uma única conta, o histórico pode mostrar qual login alterou uma nota, mas não qual pessoa o utilizou. Contas individuais e registros protegidos melhoram a rastreabilidade e permitem retirar o acesso de uma pessoa sem interromper o trabalho das outras.\n\nA conta individual melhora a investigação, mas o registro do nome da conta não garante sozinho quem estava diante da tela. Sessões abandonadas ou credenciais compartilhadas enfraquecem essa relação. Por isso, os hábitos de uso também importam."
+      },
+      {
+        "title": "Gestão de acessos na entrada, mudança e saída",
+        "text": "Na entrada, a organização confirma a função e concede os acessos aprovados. Na mudança de setor, compara as novas tarefas com as antigas. Na saída, confirma que os acessos terminaram. A mudança merece atenção especial porque a conta continua ativa e pode acumular permissões.\n\nUma forma de revisar a mudança é escrever duas listas: tarefas que começam no novo setor e tarefas que deixam de existir. A equipe usa a segunda lista para identificar permissões a retirar, inclusive as concedidas por exceção."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma analista mudou de setor. Como atualizar os acessos?",
+      "options": [
+        "Manter todos os antigos para sempre",
+        "Compartilhar a conta do gestor",
+        "Remover acessos antigos desnecessários e conceder os aprovados"
+      ],
+      "correct": 2,
+      "explanation": "A revisão evita o acúmulo de privilégios que já não correspondem à função."
+    }
   },
   "iam-quiz": {
     "title": "Teste seus conhecimentos sobre IAM"
@@ -5818,18 +6932,28 @@ export const material = {
     "title": "Credenciais, funções e autenticação multifator",
     "sections": [
       {
-        "title": "Identidade e fatores",
-        "text": "Uma identidade digital representa uma pessoa, aplicação ou dispositivo. Credenciais permitem provar identidade. Fatores podem ser algo que a pessoa sabe, possui ou é, como senha, chave física ou biometria. MFA combina fatores de categorias distintas, reduzindo a dependência de uma senha. Duas senhas não constituem fatores distintos."
+        "title": "Credenciais e fatores de autenticação",
+        "text": "A autenticação multifator combina categorias diferentes de prova: algo que a pessoa sabe, possui ou é. Uma senha e uma chave física combinam conhecimento e posse. Uma senha e um PIN continuam sendo duas informações que a pessoa conhece, portanto não constituem dois fatores distintos.\n\nUma confirmação inesperada no celular merece atenção. Se a pessoa não iniciou o acesso, deve recusar a solicitação e usar o canal conhecido para avisar o suporte. Aprovar por hábito enfraquece justamente a verificação adicional."
       },
       {
-        "title": "Funções e permissões",
-        "text": "Autenticar identifica; autorizar determina quais ações são permitidas. Grupos e funções associam conjuntos de permissões a necessidades de trabalho. Um atendente pode precisar consultar pedidos, mas não alterar permissões administrativas. A identidade do serviço que processa os pedidos também deve ter acesso limitado."
+        "title": "Permissões por função e identidade de serviço",
+        "text": "Uma função agrupa permissões necessárias para um trabalho. Uma identidade de serviço representa uma aplicação ou rotina automática. O atendente consulta pedidos; o serviço de faturamento registra cobranças. Cada identidade precisa apenas das operações necessárias à sua finalidade.\n\nA identidade de serviço também precisa de uma pessoa ou equipe responsável. Quando a rotina de faturamento for substituída, alguém deverá confirmar se a conta antiga ainda é usada e coordenar sua retirada."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Na empresa fictícia Atlas, uma pessoa do atendimento recebe acesso de administrador por conveniência. Corrigir a atribuição exige identificar as tarefas necessárias, remover permissões excedentes e testar se o atendimento continua funcionando. Credenciais individuais e registros de ações ajudam na responsabilização."
+        "title": "Atlas: privilégios administrativos no atendimento",
+        "text": "Na empresa Atlas, um atendente recebeu acesso administrativo para resolver uma tarefa de consulta. A equipe identifica quais relatórios ele realmente precisa abrir e ajusta a função. A correção funciona quando o atendente consegue consultar os pedidos sem poder administrar contas.\n\nPara avaliar a mudança, escolha duas tarefas de exemplo. O atendente deve localizar um pedido pelo número e consultar seu andamento. Já a alteração de privilégios de outra conta deve permanecer indisponível. Os dois resultados são necessários."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual combinação representa fatores distintos?",
+      "options": [
+        "Senha e chave física",
+        "Senha e PIN",
+        "Duas senhas diferentes"
+      ],
+      "correct": 0,
+      "explanation": "Senha é conhecimento e chave física é posse."
+    }
   },
   "iam-quiz-m1-criterios": {
     "title": "Identifique permissões inadequadas",
@@ -5928,18 +7052,28 @@ export const material = {
     "title": "Ciclo de vida das identidades e acessos",
     "sections": [
       {
-        "title": "Entrada, mudança e saída",
-        "text": "Na entrada de um colaborador, crie identidade individual e conceda acessos com aprovação. Na mudança de função, remova os privilégios antigos que já não são necessários e adicione os novos conforme a decisão autorizada. Na saída, revogue acessos no momento definido pelo processo, inclusive credenciais, sessões e permissões externas pertinentes."
+        "title": "Concessão, alteração e revogação de acessos",
+        "text": "A concessão cria um acesso aprovado, a alteração adapta uma permissão existente e a revogação a encerra. Uma mudança de cargo pode exigir as três ações. Registre o motivo e a aprovação de cada uma para que a revisão posterior possa reconstruir a decisão.\n\nA aprovação deve identificar o recurso e a ação, em vez de autorizar genericamente “acesso ao sistema”. Essa precisão ajuda a distinguir a permissão solicitada da permissão efetivamente entregue."
       },
       {
-        "title": "Acessos temporários e revisão",
-        "text": "A concessão temporária deve especificar finalidade, prazo e responsável. Uma revisão periódica compara acessos efetivos às atribuições vigentes e identifica contas inativas ou permissões excessivas. Uma conta desativada pode ter sessões ou tokens ainda válidos dependendo do sistema; confirme o comportamento e revogue conforme necessário."
+        "title": "Validade de permissões, sessões e tokens",
+        "text": "Uma sessão representa uma interação já autenticada. Um token pode permitir que um serviço reconheça uma autorização durante certo período. Dependendo do sistema, retirar uma permissão não encerra imediatamente todas as sessões. Confirme o comportamento e trate os acessos ativos conforme o procedimento.\n\nConsidere um prestador contratado por sete dias. O cadastro registra a data de término, mas uma sessão ainda pode estar aberta nesse momento. A equipe deve conhecer o comportamento do serviço e confirmar que a autorização terminou no prazo previsto."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma colaboradora muda de compras para financeiro. O gestor aprova novas permissões e a TI verifica se as antigas deixaram de valer. Após a alteração, a usuária consegue registrar lançamentos permitidos, mas não aprovar pedidos de compra. Os registros demonstram a aplicação do processo."
+        "title": "Transição de compras para o financeiro",
+        "text": "Uma funcionária sai de compras e entra no financeiro. Além de liberar os lançamentos necessários, a equipe remove a aprovação de pedidos de compra. Para conferir a mudança, verifica uma tarefa nova que deve funcionar e uma antiga que deve ser recusada.\n\nDurante uma transição, pode haver necessidade de concluir uma tarefa antiga. Nesse caso, defina qual operação continua necessária e por quanto tempo. Preservar todas as permissões anteriores seria uma solução mais ampla do que o trabalho exige."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Ao mudar de função, o que avaliar?",
+      "options": [
+        "Permissões novas e antigas",
+        "Apenas a nova senha",
+        "Somente a foto do perfil"
+      ],
+      "correct": 0,
+      "explanation": "O ciclo de mudança deve tratar privilégios acumulados."
+    }
   },
   "iam-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de IAM",
@@ -6035,10 +7169,58 @@ export const material = {
     "title": "Gerenciando acessos em uma organização"
   },
   "iam-text-aprofundamento": {
-    "title": "Modelos de controle de acesso e privilégios"
+    "title": "Modelos de controle de acesso e privilégios",
+    "sections": [
+      {
+        "title": "Controle de acesso por função e por atributo",
+        "text": "No controle por função, o papel de professor reúne permissões comuns. No controle por atributos, a decisão também pode considerar a turma atribuída à pessoa e a turma vinculada ao registro. A combinação permite lançar notas sem abrir acesso a todas as turmas da escola.\n\nUma regra por atributo depende da qualidade dos dados utilizados. Se a turma atribuída à professora estiver desatualizada, a decisão poderá ser incorreta mesmo que o sistema aplique a regra exatamente como foi escrita."
+      },
+      {
+        "title": "Autenticação multifator e separação de responsabilidades",
+        "text": "Uma pessoa pode entrar com dois fatores e ainda ter autorização indevida para aprovar o próprio pagamento. O primeiro controle reforça a identificação. A separação de responsabilidades exige que outra pessoa aprove a operação. São proteções diferentes para riscos diferentes.\n\nPense em um pagamento que exige dois aprovadores. Duas confirmações feitas pela mesma pessoa não criam uma revisão independente. A política precisa identificar as pessoas envolvidas e impedir que uma acumule as duas decisões."
+      },
+      {
+        "title": "Acúmulo de permissões diretas e herdadas",
+        "text": "Uma permissão direta é concedida à conta. Uma permissão herdada vem de um grupo ou função. Se a pessoa sair de um grupo e continuar consultando um relatório, procure outros vínculos e confira como o sistema combina permissões e restrições antes de concluir que a revogação falhou.\n\nO inverso também ocorre. Uma pessoa pode ter recebido uma permissão direta e continuar impedida por outra restrição vigente. O resultado final depende das regras de precedência do sistema e precisa ser conferido no recurso."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma conta usa MFA e tem privilégios excessivos. O que ainda precisa ser corrigido?",
+      "options": [
+        "Somente a senha do Wi-Fi",
+        "Nada porque MFA substitui autorização",
+        "As permissões autorizadas para sua função"
+      ],
+      "correct": 2,
+      "explanation": "Autenticação reforçada não define o conjunto de recursos e ações permitidos."
+    }
   },
   "iam-text-exemplos": {
-    "title": "Concessão, revisão e revogação de permissões"
+    "title": "Concessão, revisão e revogação de permissões",
+    "sections": [
+      {
+        "title": "Matriz de permissões por tarefa",
+        "text": "A matriz de permissões cruza funções com tarefas. Em uma biblioteca, o leitor consulta o catálogo, o bibliotecário registra empréstimos e o auditor consulta o histórico. Explicitar quem pode editar e quem pode apenas ler ajuda a localizar acessos que excedem as atribuições.\n\nUma tabela com três funções e quatro tarefas contém doze combinações para discutir. Comece pelas operações que alteram ou excluem dados. Para cada permissão, peça ao responsável um exemplo de tarefa que a justifique."
+      },
+      {
+        "title": "Conflito entre cadastro de fornecedores e aprovação de pagamentos",
+        "text": "Uma analista mantém a permissão de cadastrar fornecedores depois de receber a função de aprovar pagamentos. Cada permissão pode fazer sentido isoladamente, mas a combinação permite controlar duas partes incompatíveis do processo. A revisão deve analisar o conjunto de poderes da pessoa.\n\nO conflito é mais fácil de perceber quando se acompanha uma transação inteira. A mesma pessoa poderia registrar um novo favorecido e aprovar o envio de dinheiro para ele. Uma aprovação independente cria uma oportunidade de verificar o cadastro."
+      },
+      {
+        "title": "Validação de acessos em sessões novas e existentes",
+        "text": "Depois de retirar uma autorização, confira uma sessão que já estava aberta e um novo acesso. Se apenas a sessão antiga conservar a permissão, investigue a atualização das sessões. Se ambas a mantiverem, reveja também os grupos e as concessões diretas.\n\nO encerramento de uma sessão resolve apenas aquele vínculo. Se a permissão ainda vier de um grupo antigo, ela poderá reaparecer no próximo login. Verifique a origem do direito antes de considerar a situação encerrada."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma pessoa mudou de setor. Qual revisão é adequada?",
+      "options": [
+        "Somar os novos acessos e manter todos os anteriores",
+        "Comparar permissões atuais com a nova necessidade",
+        "Compartilhar a conta de um colega"
+      ],
+      "correct": 1,
+      "explanation": "A mudança de função não deve acumular permissões sem finalidade."
+    }
   },
   "iam-quiz-aplicacao": {
     "title": "Análise de cenários de identidade e acesso"
@@ -6050,22 +7232,32 @@ export const material = {
     "title": "Planejamento de funções e permissões",
     "sections": [
       {
-        "title": "Modelos de controle",
-        "text": "RBAC associa permissões a funções; ABAC usa atributos como departamento, classificação do recurso e contexto da solicitação. Em DAC, o proprietário autorizado pode administrar acesso conforme regras do sistema; em MAC, regras centrais obrigatórias determinam acesso, por exemplo com rótulos de classificação. Sistemas podem combinar modelos."
+        "title": "Modelos de autorização: RBAC, ABAC, DAC e MAC",
+        "text": "O RBAC associa permissões a funções. O ABAC avalia atributos da pessoa, do recurso e do contexto. No DAC, o proprietário autorizado pode decidir sobre o compartilhamento dentro das regras do sistema. No MAC, uma política obrigatória central impõe restrições, como as baseadas em classificações de informação.\n\nCompare uma pasta que o proprietário pode compartilhar com colegas a um arquivo cuja classificação institucional impede o compartilhamento externo. No primeiro caso, existe escolha dentro da política. No segundo, a restrição obrigatória prevalece sobre a vontade do proprietário."
       },
       {
-        "title": "Menor privilégio e separação de funções",
-        "text": "Conceda somente ações e recursos necessários. Separe tarefas que criariam conflitos de interesse: quem solicita um pagamento não deve, em um processo que exige independência, poder aprová-lo sozinho. Use uma matriz de papéis e operações para identificar combinações indevidas."
+        "title": "Menor privilégio e segregação de funções",
+        "text": "O menor privilégio limita as ações disponíveis a cada pessoa. A segregação de funções impede combinações que criam conflitos de interesse. Em um fluxo de despesas, o solicitante precisa criar o pedido, mas a aprovação final pode exigir uma segunda pessoa.\n\nA separação também precisa funcionar durante ausências. Um substituto autorizado pode manter a rotina de aprovação sem entregar ao solicitante o direito de validar a própria despesa. Planeje essa situação antes do período de férias."
       },
       {
-        "title": "Exceções e validação",
-        "text": "Uma exceção requer justificativa, aprovação, duração e acompanhamento. Em uma manutenção, um técnico pode receber elevação limitada ao servidor e ao período necessários. Ao terminar, confirme a revogação. Teste acesso permitido e negado no servidor ou serviço responsável por impor a política."
+        "title": "Elevação temporária de privilégios na manutenção",
+        "text": "Uma manutenção pode exigir privilégios acima dos usados na rotina. A autorização temporária deve indicar o técnico, o equipamento, o período e a tarefa. Ao terminar, confirme que a elevação expirou e que o técnico conserva apenas os direitos normais da função.\n\nSe a intervenção se prolongar, não transforme automaticamente a elevação em acesso permanente. Registre a nova necessidade e encaminhe a extensão pelo processo previsto. A duração efetiva deve permanecer visível no histórico."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma biblioteca fictícia tem funções de leitor, bibliotecário e auditor. O leitor consulta o catálogo; o bibliotecário registra empréstimos; o auditor consulta registros sem alterá-los. Uma regra ABAC poderia restringir operações a determinada unidade quando o atributo de lotação estiver validado."
+        "title": "Biblioteca: permissões de leitores, bibliotecários e auditores",
+        "text": "Na biblioteca, um auditor precisa conferir empréstimos sem alterar registros. A equipe concede consulta ao histórico, mas mantém a edição com os responsáveis pela operação. Se a consulta também depender da unidade de lotação, o sistema precisa verificar esse atributo antes de mostrar os dados.\n\nImagine um bibliotecário que trabalha em duas unidades. A função permite registrar empréstimos, mas o vínculo com as unidades define em quais acervos ele pode atuar. Uma terceira unidade permanece fora da autorização."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual modelo agrupa permissões por papel?",
+      "options": [
+        "MAC exclusivamente",
+        "RBAC",
+        "ABAC exclusivamente"
+      ],
+      "correct": 1,
+      "explanation": "RBAC representa permissões atribuídas a funções."
+    }
   },
   "iam-quiz-m2-criterios": {
     "title": "Decisões de autorização e revogação",
@@ -6249,22 +7441,32 @@ export const material = {
     "title": "Auditoria de identidades e sessões",
     "sections": [
       {
-        "title": "Rastreabilidade",
-        "text": "Registros de autenticação e autorização podem mostrar identidade, horário, resultado e recurso solicitado. Proteja os logs contra alterações e acesso desnecessário. Uma falha de login isolada não confirma invasão: padrões, contexto e informações adicionais ajudam a interpretar o evento."
+        "title": "Registros de autenticação e autorização",
+        "text": "O registro de autenticação informa como terminou uma tentativa de entrada. O de autorização mostra se determinada operação foi aceita ou recusada. Relacionar horário, conta, sessão e recurso ajuda a distinguir uma dificuldade de login de uma recusa legítima de acesso.\n\nEm uma investigação, compare o horário da entrada com a hora em que a permissão foi usada. Um login bem-sucedido de manhã não explica, sozinho, uma alteração realizada à noite por outra sessão."
       },
       {
-        "title": "Recertificação e contas órfãs",
-        "text": "Recertificar acessos é revisar e justificar permissões existentes. Compare contas ativas com registros de pessoas, serviços e responsáveis. Uma conta órfã não tem vínculo ou responsável válido identificado. Investigue antes de desativar uma identidade crítica, pois serviços legítimos podem depender dela."
+        "title": "Recertificação de acessos e identificação de contas órfãs",
+        "text": "A recertificação pede que os responsáveis justifiquem os acessos existentes. Uma conta órfã não tem vínculo ou responsável válido identificado. Antes de desativar uma identidade desconhecida, verifique se ela sustenta um serviço legítimo e encaminhe a decisão conforme a criticidade.\n\nUma conta de integração que gera um relatório anual pode passar meses sem uso. Para avaliar sua necessidade, consulte o calendário do processo e o responsável pelo relatório. A frequência esperada importa tanto quanto a data do último acesso."
       },
       {
-        "title": "Credenciais de serviço e sessões",
-        "text": "Contas de serviço necessitam de proprietário, escopo, proteção de segredos e procedimento de revogação. Quando há suspeita de comprometimento, coordene rotação e revogação de credenciais e sessões pertinentes, evitando interromper serviços sem avaliação. Registre dependências e verifique que os acessos antigos deixaram de funcionar."
+        "title": "Rotação de credenciais e revogação de sessões",
+        "text": "Rotacionar uma credencial significa substituí-la e retirar a validade da anterior. Para uma aplicação, é preciso coordenar a mudança com os serviços dependentes. Confirme que a nova credencial funciona, que a antiga foi rejeitada e que as sessões pertinentes foram tratadas.\n\nSe uma integração parar depois da troca, procure a dependência que ainda usa a referência antiga. Documentar os consumidores da credencial facilita coordenar a atualização sem distribuir o segredo em mensagens ou planilhas."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma equipe fictícia encontra uma conta administrativa de um ex-terceirizado; o log mostra uso recente. Confirma o vínculo, identifica recursos atingidos, restringe o acesso conforme o processo de resposta, investiga sessões e registra a correção. Depois, revisa todas as contas similares."
+        "title": "Uso de conta administrativa após o fim do contrato",
+        "text": "Uma conta administrativa de um prestador continua ativa após o fim do contrato e registra uso recente. A equipe confirma a data de saída, restringe o acesso conforme o plano de resposta e verifica as ações realizadas. O uso da conta, sozinho, não prova quem estava por trás da sessão.\n\nA análise deve incluir os recursos alcançados durante o intervalo entre o fim do contrato e a revogação. Depois, compare outros encerramentos semelhantes para descobrir se houve uma falha isolada ou uma lacuna no processo de desligamento."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual informação ajuda a atribuir uma ação?",
+      "options": [
+        "Identidade, horário e recurso",
+        "A marca do monitor",
+        "A cor do ícone do aplicativo"
+      ],
+      "correct": 0,
+      "explanation": "Esses campos estabelecem contexto e rastreabilidade."
+    }
   },
   "iam-quiz-m2-revisao": {
     "title": "Avaliação prática de IAM",
@@ -6445,7 +7647,39 @@ export const material = {
     "title": "Introdução ao fator humano na segurança"
   },
   "humano-text": {
-    "title": "Fundamentos da conscientização digital"
+    "title": "Fundamentos da conscientização digital",
+    "sections": [
+      {
+        "title": "Introdução à engenharia social no cotidiano",
+        "text": "Engenharia social é o uso de estratégias de persuasão para induzir uma pessoa a revelar informações ou realizar uma ação. O pedido pode parecer comum porque aproveita uma situação verdadeira.\n\nPouco antes de uma reunião, chega uma mensagem: “Manda a lista para meu e-mail pessoal agora”. O nome é conhecido e a reunião existe. A mudança de destino é o detalhe que exige confirmação antes do envio.\n\nO contexto verdadeiro torna a situação convincente. Uma reunião pode estar de fato marcada e a lista pode ser necessária. O cuidado está em separar o fato conhecido da instrução nova, que ainda precisa de confirmação."
+      },
+      {
+        "title": "Identidade do solicitante e legitimidade do pedido",
+        "text": "Confirmar quem enviou a mensagem resolve apenas parte da dúvida. Mesmo um colega conhecido pode solicitar um documento por um canal inadequado. Confira a finalidade, a permissão do destinatário e a forma prevista para compartilhar aquele tipo de informação.\n\nImagine que o colega confirme o pedido por telefone. A lista ainda pode conter informações de pessoas que ele não precisa consultar. Uma versão reduzida, entregue pelo canal aprovado, pode atender à necessidade sem expor a turma inteira."
+      },
+      {
+        "title": "Hábitos de verificação em situações de pressão",
+        "text": "Sob pressão, uma instrução concreta é mais útil que “tenha cuidado”. Quando o destino de um documento mudar, pause o envio e confirme com o responsável pelo contato habitual. Assim, a decisão depende de uma verificação conhecida, e não da velocidade exigida pela mensagem.\n\nVale praticar a resposta antes de enfrentar uma situação real. Se um pedido chegar perto do fim do expediente, a equipe já deve saber quem pode confirmar a exceção e o que fazer quando essa pessoa estiver indisponível."
+      },
+      {
+        "title": "Confiança e comunicação de erros",
+        "text": "Uma pessoa percebe que enviou um arquivo para a turma errada. Se puder avisar rapidamente, a equipe terá mais tempo para restringir o link e avaliar quem recebeu o documento. Acolher o relato e registrar os fatos facilita a resposta sem abandonar a responsabilidade pelo ocorrido.\n\nUma resposta inicial útil seria: “Obrigado por avisar. Qual arquivo saiu, para onde foi e em que horário?”. Essas perguntas ajudam a decidir se ainda é possível restringir um link e se outros responsáveis precisam ser envolvidos."
+      },
+      {
+        "title": "Pausa, confirmação e encaminhamento de dúvidas",
+        "text": "Uma frase simples pode criar tempo para decidir: “Vou confirmar pelo canal da equipe e já retorno”. Se o pedido não puder ser confirmado, encaminhe a dúvida ao responsável. A ausência de resposta não equivale a uma autorização para abrir uma exceção.\n\nHá uma diferença entre comunicar a dúvida e encaminhar o conteúdo inteiro. Ao buscar orientação, descreva o pedido pelo canal adequado e compartilhe apenas os dados necessários para que a equipe consiga avaliá-lo."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma pessoa relata que clicou em um link suspeito. Como responder?",
+      "options": [
+        "Agradecer, orientar o procedimento e acionar a equipe responsável",
+        "Expor a pessoa publicamente",
+        "Pedir que esconda o caso"
+      ],
+      "correct": 0,
+      "explanation": "O apoio ao relato rápido permite agir e fortalece a confiança no canal de ajuda."
+    }
   },
   "humano-quiz": {
     "title": "Teste seus conhecimentos sobre segurança humana"
@@ -6457,18 +7691,28 @@ export const material = {
     "title": "Manipulação, urgência e confiança",
     "sections": [
       {
-        "title": "Como a persuasão funciona",
-        "text": "Engenharia social explora confiança e emoções para induzir ações. Urgência reduz tempo de reflexão; autoridade explora respeito a uma função; escassez cria receio de perder uma oportunidade. Um pedido pode parecer plausível porque menciona um setor ou rotina real. A aparência profissional não confirma legitimidade."
+        "title": "Técnicas de persuasão: urgência, autoridade e escassez",
+        "text": "A urgência pressiona pelo tempo, a autoridade explora a confiança em um cargo e a escassez cria receio de perder uma oportunidade. Um único pedido pode reunir os três recursos. Reconhecer essa pressão ajuda a recuperar o tempo necessário para verificar a solicitação.\n\nUma promoção com prazo curto pode ser legítima. O sinal que merece atenção é a combinação entre a pressa e uma mudança no procedimento, como a exigência de compartilhar uma credencial para não perder a oferta."
       },
       {
-        "title": "Canais e sinais",
-        "text": "Phishing usa mensagens fraudulentas, smishing explora SMS e vishing ocorre por voz. Redes sociais e mensageiros também podem servir de canal. Observe pedidos de segredo, troca de dados bancários, exigência de códigos de acesso ou links fora do ambiente habitual. Nenhum sinal isolado garante fraude, mas a combinação merece verificação."
+        "title": "Sinais de fraude por e-mail, SMS e telefone",
+        "text": "Mensagens fraudulentas podem chegar por e-mail, por SMS (smishing) ou por ligação (vishing). Em qualquer canal, desconfie de mudanças inesperadas no procedimento, solicitações de segredo ou pedidos de códigos. Uma boa aparência não comprova quem está do outro lado.\n\nO nome exibido no remetente de um e-mail ou na tela do telefone é uma pista, não uma confirmação independente. Quando o pedido envolve dados sensíveis, procure o contato oficial fora da conversa recebida."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma mensagem fictícia diz: “Sou do suporte, sua conta será bloqueada em dez minutos. Envie o código recebido”. O pedido reúne autoridade alegada, urgência e solicitação de credencial. Interrompa a interação e confirme pelo canal oficial já conhecido. Informe a equipe de segurança conforme o procedimento."
+        "title": "Falso suporte: pedido de código de acesso",
+        "text": "“Sou do suporte. Sua conta será bloqueada em dez minutos. Envie o código recebido.” A mensagem combina autoridade alegada, prazo curto e pedido de uma informação de autenticação. Interrompa a conversa, não informe o código e procure o suporte pelo canal oficial que você já conhece.\n\nO código costuma confirmar uma ação iniciada em outro serviço. Antes de qualquer decisão, leia a finalidade indicada na mensagem. Se você não iniciou aquela operação, o recebimento do código já é uma razão para procurar orientação."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Que recurso persuasivo existe em “bloqueada em dez minutos”?",
+      "options": [
+        "Segmentação de rede",
+        "Criptografia",
+        "Urgência"
+      ],
+      "correct": 2,
+      "explanation": "O prazo curto tenta reduzir o tempo de reflexão."
+    }
   },
   "humano-quiz-m1-criterios": {
     "title": "Identifique tentativas de manipulação",
@@ -6567,18 +7811,28 @@ export const material = {
     "title": "Verificação de informações e hábitos seguros",
     "sections": [
       {
-        "title": "Verificar por outro caminho",
-        "text": "Quando uma solicitação incomum chega por e-mail ou mensagem, confirme com o solicitante usando telefone ou endereço obtido de fonte já confiável. Não use o número informado na própria mensagem suspeita como única confirmação. Abra serviços pelo endereço conhecido ou aplicativo oficial."
+        "title": "Confirmação por um canal independente",
+        "text": "Um canal independente é obtido fora da mensagem que despertou a dúvida. Se um e-mail informa um novo telefone para confirmar uma troca bancária, ligar para esse número pode levar à mesma pessoa que enviou o pedido. Use o contato registrado anteriormente ou o aplicativo oficial.\n\nUm contato salvo anteriormente também deve estar atualizado. A organização pode manter um diretório oficial de fornecedores e responsáveis. Isso reduz a dependência da memória de quem recebe o pedido urgente."
       },
       {
-        "title": "Proteção das contas e informações",
-        "text": "Utilize senhas únicas, gerenciador de senhas confiável e MFA quando disponível. Não compartilhe códigos de autenticação. Antes de enviar documentos, confirme a identidade do destinatário, o motivo e o canal adequado. Limite os dados compartilhados ao necessário."
+        "title": "Proteção de credenciais e compartilhamento de documentos",
+        "text": "Senhas únicas limitam o efeito do vazamento de uma credencial. Um gerenciador de senhas ajuda a mantê-las diferentes e a autenticação multifator adiciona outra verificação. Ao compartilhar documentos, confira também o destinatário e envie apenas os dados necessários à tarefa.\n\nAntes de enviar uma planilha, confira se há abas adicionais com informações desnecessárias. Ocultar uma coluna não equivale a retirar o dado do arquivo. Quando for adequado, compartilhe uma versão que contenha apenas os campos necessários."
       },
       {
-        "title": "Relatar sem aumentar o risco",
-        "text": "O relato deve incluir canal, horário, contexto e ação realizada. Preserve a mensagem de forma segura conforme orientação interna; evite reenviar anexos perigosos indiscriminadamente. Se já clicou ou forneceu dados, avise rapidamente para que a equipe possa agir. Relatar cedo é uma atitude de proteção."
+        "title": "Relato seguro de mensagens suspeitas",
+        "text": "Um relato útil descreve quando a mensagem chegou, o canal usado e o que a pessoa fez. Se abriu um arquivo ou informou uma credencial, diga isso sem repetir a senha. Para preservar a mensagem, siga a orientação da equipe em vez de distribuir anexos suspeitos a colegas.\n\nA equipe pode orientar a pessoa a usar o botão de denúncia ou o sistema de chamados. Conhecer esse caminho antes da ocorrência evita que a primeira reação seja repassar o conteúdo suspeito em um grupo inteiro."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual é a melhor forma de confirmar uma troca bancária solicitada por e-mail?",
+      "options": [
+        "Responder ao próprio e-mail suspeito como única verificação",
+        "Contato por número já conhecido e processo de validação",
+        "Aceitar se tiver assinatura visual"
+      ],
+      "correct": 1,
+      "explanation": "Um canal independente reduz a chance de confirmar com o atacante."
+    }
   },
   "humano-quiz-m1-revisao": {
     "title": "Avaliação dos fundamentos de conscientização",
@@ -6674,10 +7928,58 @@ export const material = {
     "title": "Aplicando a conscientização no trabalho"
   },
   "humano-text-aprofundamento": {
-    "title": "Métodos de treinamento e prevenção"
+    "title": "Métodos de treinamento e prevenção",
+    "sections": [
+      {
+        "title": "Avisos, conversas orientadas e simulações",
+        "text": "Um aviso curto ajuda a lembrar uma regra durante a tarefa. Uma conversa orientada permite discutir situações ambíguas. Uma simulação oferece espaço para decidir e receber uma explicação. Escolha o formato de acordo com a habilidade que a pessoa precisa demonstrar.\n\nUma campanha pode combinar os formatos. Primeiro, uma conversa discute o motivo da regra. Depois, uma situação simulada permite praticá-la. Um lembrete curto no ponto de decisão ajuda a recuperar o aprendizado no trabalho cotidiano."
+      },
+      {
+        "title": "Comunicação de segurança por função",
+        "text": "Para o financeiro, a ação pode ser confirmar o favorecido pelo telefone cadastrado. Para a secretaria, pode ser conferir a turma antes de enviar uma lista. O princípio é o mesmo: verificar o destinatário. O exemplo muda para que cada equipe reconheça o momento de agir.\n\nPara testar a clareza da orientação, peça a uma pessoa do setor que explique o que faria na próxima solicitação. Se ela repetir o slogan sem conseguir indicar o contato ou a ação, falta uma instrução prática."
+      },
+      {
+        "title": "Barreiras ao relato de incidentes pelo celular",
+        "text": "Uma equipe sabe reconhecer mensagens suspeitas, mas o canal de relato só funciona nos computadores do escritório. Quem usa o celular acaba adiando o aviso. A organização precisa disponibilizar um caminho aprovado e acessível nesse dispositivo e testar se a equipe consegue utilizá-lo.\n\nAvalie também se o canal funciona em diferentes condições de uso. Uma orientação que depende apenas da cor de um ícone pode ser difícil de seguir. Nomear o botão e descrever sua localização torna o procedimento mais acessível."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Um treinamento usa termos que o público não entende. O que adaptar?",
+      "options": [
+        "Apenas aumentar a quantidade de siglas",
+        "Exigir que todos memorizem nomes de ferramentas",
+        "Linguagem, exemplos e ações às tarefas das pessoas"
+      ],
+      "correct": 2,
+      "explanation": "A aprendizagem precisa ser acessível e aplicável à rotina do público."
+    }
   },
   "humano-text-exemplos": {
-    "title": "Comunicação segura e relato de incidentes"
+    "title": "Comunicação segura e relato de incidentes",
+    "sections": [
+      {
+        "title": "Validação de mudanças em dados bancários",
+        "text": "Um pedido urgente para alterar a conta de pagamento muda o destino do dinheiro. A equipe interrompe a alteração, consulta o cadastro anterior e confirma o pedido com o responsável conhecido. Mesmo que a solicitação seja legítima, a aprovação segue o procedimento habitual.\n\nUm contato com o fornecedor pode confirmar que ele realmente pediu a alteração. Mesmo assim, a organização ainda precisa validar quem está autorizado a aprovar o novo cadastro. Confirmar a origem e aprovar o pagamento são etapas distintas."
+      },
+      {
+        "title": "Informações essenciais após um clique suspeito",
+        "text": "“Cliquei às 10h e digitei minha senha” dá à equipe informações diferentes de “recebi uma mensagem suspeita”. No primeiro caso, pode ser necessário proteger a conta e revisar sessões. Informe o serviço envolvido e a ação realizada, sem incluir a própria senha no relato.\n\nSe a pessoa não tiver certeza de qual ação concluiu, pode relatar essa dúvida. “Abri a página, mas não lembro se confirmei o envio” comunica um limite real da informação e permite que a equipe escolha como verificar o ocorrido."
+      },
+      {
+        "title": "Interpretação do aumento de relatos",
+        "text": "Mais relatos podem indicar aumento das abordagens ou maior disposição para avisar. Compare períodos semelhantes e considere quantas mensagens foram recebidas, quanto tempo levou o aviso e quais informações vieram nele. Um único número não permite escolher entre as duas explicações.\n\nConsidere dois exercícios. No primeiro, houve dez relatos em cem mensagens. No segundo, quinze em trezentas. A quantidade aumentou, mas a proporção caiu de 10% para 5%. O número total de oportunidades muda a interpretação."
+      }
+    ],
+    "reviewQuestion": {
+      "prompt": "Uma funcionária enviou um documento ao destinatário errado. Qual resposta ajuda?",
+      "options": [
+        "Expor a pessoa publicamente",
+        "Acolher o relato, avaliar os dados e seguir o procedimento",
+        "Esperar que o destinatário resolva sozinho"
+      ],
+      "correct": 1,
+      "explanation": "O relato rápido permite avaliar impacto e orientar medidas sem desencorajar a comunicação."
+    }
   },
   "humano-quiz-aplicacao": {
     "title": "Análise de cenários de engenharia social"
@@ -6689,22 +7991,32 @@ export const material = {
     "title": "Planejamento de campanhas educativas",
     "sections": [
       {
-        "title": "Ensino orientado ao risco",
-        "text": "Campanhas devem partir das tarefas do público e dos riscos relevantes. Financeiro pode praticar confirmação de pagamentos, equipe de atendimento pode treinar proteção de dados e suporte pode revisar pedidos de redefinição de senha. Cada atividade deve ter objetivo observável, exemplos e orientação de resposta."
+        "title": "Objetivos de aprendizagem por perfil de risco",
+        "text": "Um objetivo de aprendizagem descreve uma ação observável. Para o financeiro, o objetivo pode ser confirmar uma mudança bancária por canal independente antes de alterar o cadastro. Para avaliar a aprendizagem, observe a decisão em um exemplo de trabalho, além da presença no treinamento.\n\nUm bom critério explicita o que conta como sucesso. Na situação de pagamento, a pessoa precisa reconhecer a mudança, buscar uma fonte independente e seguir a aprovação prevista. Cada passo pode receber uma orientação diferente."
       },
       {
-        "title": "Prática com responsabilidade",
-        "text": "Uma simulação autorizada de phishing pode desenvolver reconhecimento e relato. Defina escopo, público, informações coletadas, responsáveis e tratamento dos resultados. Evite coletar senhas reais e expor participantes. Ofereça explicações imediatas ou posteriores conforme o desenho pedagógico."
+        "title": "Simulações educativas com proteção dos participantes",
+        "text": "Uma simulação educativa deve ter autorização, público definido e regras de proteção dos participantes. Use dados fictícios e evite coletar senhas reais. Ao final, explique quais sinais mereciam atenção e como a pessoa poderia ter confirmado o pedido.\n\nDefina antecipadamente quais informações serão usadas para avaliar o exercício e quem poderá consultá-las. Uma equipe pode melhorar o treinamento a partir de resultados agrupados, sem divulgar listas de participantes que erraram."
       },
       {
-        "title": "Avaliar além dos cliques",
-        "text": "Taxa de relatos, tempo de relato e qualidade da identificação são indicadores úteis. Uma taxa de cliques isolada não mede toda a aprendizagem. Compare atividades equivalentes e considere diferenças de contexto e dificuldade. Use resultados para ajustar materiais, não humilhar pessoas."
+        "title": "Indicadores de aprendizagem além da taxa de cliques",
+        "text": "A taxa de cliques mostra apenas uma ação. Para saber se a equipe aprendeu a responder, acompanhe também quantas pessoas relataram a mensagem, a rapidez do aviso e a qualidade das informações. Compare exercícios de dificuldade equivalente para interpretar a evolução.\n\nEntre cinquenta participantes, vinte relataram a mensagem e dez desses relatos incluíram todas as informações necessárias. A taxa de relato foi de 40%. Entre os relatos recebidos, metade estava completa. Os dois números indicam habilidades diferentes."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma empresa fictícia recebe pedidos falsos de alteração de conta bancária. A campanha ensina a reconhecer mudança fora da rotina, confirmar por contato conhecido e registrar a aprovação. Uma simulação autorizada utiliza dados fictícios, e o retorno explica a decisão correta."
+        "title": "Campanha contra pedidos falsos de alteração bancária",
+        "text": "Uma campanha sobre alteração bancária pode apresentar um pedido fictício e pedir à equipe que escolha como confirmá-lo. A resposta esperada envolve consultar o contato já cadastrado e registrar a aprovação. O retorno explica por que responder à própria mensagem não oferece confirmação independente.\n\nO exercício pode terminar com uma decisão menos óbvia: o fornecedor confirma a solicitação, mas ainda falta aprovação interna. A resposta adequada é continuar o fluxo de autorização, em vez de tratar a confirmação telefônica como aprovação final."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual objetivo é mais observável para o financeiro?",
+      "options": [
+        "Confirmar alterações bancárias por canal independente",
+        "Assistir a um vídeo sem aplicar o procedimento",
+        "Decorar todas as siglas de segurança"
+      ],
+      "correct": 0,
+      "explanation": "O objetivo descreve uma ação verificável."
+    }
   },
   "humano-quiz-m2-criterios": {
     "title": "Decisões diante de abordagens suspeitas",
@@ -6888,22 +8200,32 @@ export const material = {
     "title": "Cultura de segurança e melhoria contínua",
     "sections": [
       {
-        "title": "Cultura e canais",
-        "text": "Uma cultura de segurança torna a proteção parte das tarefas do dia a dia. Canais de comunicação conhecidos, liderança que demonstra bons hábitos e respostas respeitosas facilitam a participação. Um ambiente que pune relatos de boa-fé pode desencorajar avisos importantes."
+        "title": "Cultura de segurança e canais de confiança",
+        "text": "Uma cultura de segurança aparece nas pequenas decisões da rotina. Quando a liderança respeita a pausa para confirmação e responde aos relatos sem constranger ninguém, a equipe entende que verificar faz parte do trabalho, mesmo diante de um prazo curto.\n\nA liderança pode demonstrar o comportamento esperado quando alguém questiona uma solicitação urgente feita por ela mesma. Aceitar a verificação mostra que o procedimento também se aplica a quem ocupa posições de autoridade."
       },
       {
-        "title": "Da suspeita à resposta",
-        "text": "Quem recebe uma abordagem suspeita deve saber onde relatar e quais informações enviar. A equipe responsável avalia o relato, orienta a pessoa e decide medidas de investigação e contenção. Se houve compartilhamento de credenciais, a resposta pode envolver revisão de sessões e proteção da conta conforme o processo."
+        "title": "Fluxo de atendimento após um relato",
+        "text": "O relato inicia um processo. A equipe confirma o recebimento, avalia o que aconteceu e orienta a pessoa sobre a próxima ação. Se houve envio de credenciais, o caso pode exigir proteção da conta. Se a mensagem não foi aberta, o foco pode ser identificar outros destinatários.\n\nUma confirmação curta de recebimento reduz a dúvida sobre se alguém viu o aviso. Depois, quando possível, devolva uma orientação que ajude a pessoa a reconhecer situações semelhantes sem revelar detalhes privados da investigação."
       },
       {
-        "title": "Medir e aprender",
-        "text": "Acompanhe qualidade dos relatos, tempo até o aviso, reincidência de erros e compreensão dos procedimentos. Analise resultados com contexto, preserve privacidade e evite rankings constrangedores. Revise o conteúdo quando novos golpes, ferramentas ou dificuldades surgirem."
+        "title": "Indicadores de comportamento e revisão do treinamento",
+        "text": "Acompanhe o tempo de relato, a presença das informações necessárias e os erros que se repetem. Se as pessoas reconhecem o golpe, mas não sabem onde avisar, revisar o canal pode trazer mais resultado que repetir a explicação sobre sinais de fraude.\n\nUse uma pergunta específica para avaliar cada melhoria. Se o canal mudou de lugar, acompanhe quantas pessoas conseguem encontrá-lo sem ajuda. Se a orientação passou a explicar quais dados enviar, compare a quantidade de relatos completos."
       },
       {
-        "title": "Caso de estudo",
-        "text": "Uma escola fictícia percebe que estudantes reconhecem mensagens suspeitas, mas não sabem onde denunciar. A equipe adiciona um canal visível, treina o envio de informações úteis e verifica se o tempo de relato diminuiu em exercícios comparáveis. O problema era de processo e comunicação, além de conhecimento."
+        "title": "Escola: reconhecimento de golpes e acesso à denúncia",
+        "text": "Em uma escola, estudantes identificam mensagens falsas, mas poucos sabem denunciá-las. A coordenação torna o canal de relato visível e orienta a turma a informar horário, canal e ação realizada. Em um exercício semelhante, compara a rapidez e a qualidade dos avisos para avaliar se a mudança ajudou.\n\nA escola pode pedir que os estudantes localizem o canal e descrevam uma mensagem fictícia sem encaminhar dados reais. Se encontrarem o botão rapidamente, mas omitirem a ação realizada, a próxima orientação deve se concentrar nesse detalhe."
       }
-    ]
+    ],
+    "reviewQuestion": {
+      "prompt": "Qual característica ajuda uma cultura de segurança?",
+      "options": [
+        "Canal conhecido e resposta respeitosa",
+        "Punição automática de quem relata",
+        "Obrigação de resolver tudo sozinho"
+      ],
+      "correct": 0,
+      "explanation": "Relatar deve ser simples e acolhido."
+    }
   },
   "humano-quiz-m2-revisao": {
     "title": "Avaliação prática de conscientização",

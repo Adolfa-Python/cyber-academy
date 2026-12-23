@@ -16,7 +16,17 @@ test('all eleven subjects have 19 stable steps with two extra items of each type
    for(const type of ['text','video','quiz'])assert.equal(group.filter(u=>u.extension&&u.type===type).length,2);
    for(const u of group.filter(u=>u.extension)){assert.equal(isAvailable(u),u.type!=='video');if(u.type==='quiz'){assert.equal(u.questionCount,module===1?5:10);assert.equal(questionsFor(u).length,u.questionCount);}if(u.type==='text')assert.ok(readingSections(u).every(s=>s.title&&s.text));}
   }
-  for(const section of t.sections)assert.ok(readingSections(old[1]).some(s=>s.text.includes(section.text)));
+  const readings=units.filter(u=>u.type==='text');
+  const bank=units.filter(u=>u.type==='quiz').flatMap(questionsFor);
+  assert.equal(readings.length,7);
+  for(const lesson of readings){
+   const review=lesson.reviewQuestion;
+   assert.ok(readingSections(lesson).every(s=>s.text.includes('\n\n')&&s.title));
+   const source=bank.find(q=>q.prompt===review.prompt);
+   assert.ok(source,lesson.id);
+   assert.equal(review.options[review.correct],source.options[source.correct]);
+   assert.equal(review.explanation,source.explanation);
+  }
  }
 });
 test('editor preserves step metadata and publishes ten-question final activity without answer leakage',()=>{

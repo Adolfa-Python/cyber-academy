@@ -1,9 +1,7 @@
 import {material} from './course-material.js';
 import {presentReading} from './reading-methodology.js';
 import {applicationActivities} from './aligned-activities.js';
-import {deepenReadings} from './reading-depth.js';
-import {expandedFoundation,expandedReading} from './expanded-readings.js';
-import {networkReadings,networkApplicationQuestions} from './network-learning.js';
+import {networkApplicationQuestions} from './network-learning.js';
 import {extraQuestions} from './course-questions.js';
 import {practicalUnits} from './practical-content.js';
 import {securityAreas} from './security-areas.js';
@@ -67,35 +65,15 @@ export const learningSteps=learningModules.flatMap(module=>[
  ...originalSteps.filter(step=>step.module===module.id).map(step=>({...step,contentStep:step.step})),
  ...additionalSteps(module.id)
 ]).map((step,index)=>({...step,step:index+1}));
-const definitions={
- rede:'Segurança de rede reúne medidas para proteger conexões, dispositivos e os dados que circulam entre eles.',
- nuvem:'Segurança de nuvem reúne medidas para proteger dados, aplicações e recursos em serviços de computação em nuvem.',
- appsec:'Segurança de aplicações integra controles ao desenvolvimento e à manutenção de software para reduzir falhas exploráveis.',
- endpoint:'Segurança de endpoint protege dispositivos finais, como computadores, notebooks e servidores.',
- iot:'Segurança de IoT trata da proteção dos dispositivos conectados, de suas comunicações e dos dados que utilizam.',
- ofensiva:'Segurança ofensiva utiliza testes autorizados e delimitados para identificar e demonstrar falhas de segurança.',
- defensiva:'Segurança defensiva reúne monitoramento, análise e ações de proteção para detectar e tratar ameaças.',
- incidentes:'Resposta a incidentes organiza a contenção, a investigação e a recuperação diante de eventos de segurança. A análise forense trabalha com evidências digitais preservadas.',
- grc:'Governança, risco e conformidade conectam responsabilidades, análise de riscos e acompanhamento de requisitos aplicáveis à organização.',
- iam:'Gestão de identidade e acesso administra identidades e permissões ao longo do vínculo de uma pessoa com a organização.',
- humano:'Conscientização em segurança desenvolve conhecimentos e hábitos para reconhecer riscos, agir com cuidado e pedir ajuda.'
-};
-export function foundationSections(topic){return expandedFoundation(topic, [
- {title:'Introdução ao conteúdo',text:topic.summary},
- {title:'O que é?',text:definitions[topic.id]},
- {title:'Qual é a sua função?',text:'Orientar decisões e controles de proteção no contexto de '+topic.title.toLocaleLowerCase('pt-BR')+'. Os procedimentos precisam considerar as tarefas e os recursos envolvidos.'},
- {title:'Qual é a sua importância?',text:'Ajuda a reduzir riscos e a proteger a confidencialidade, a integridade e a disponibilidade das informações. Os controles devem ser avaliados conforme o contexto.'},
- {title:'Como funciona?',text:topic.sections.map(s=>s.title+'\n'+s.text).join('\n\n')}
-]);}
 export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learningSteps.map(step=>{
  const id=topic.id+'-'+step.suffix;
  const lesson=material[id];
- const ready=step.type==='text' ? !step.extension || !!lesson?.sections?.length :
+ const ready=step.type==='text' ? !!lesson?.sections?.length :
    step.type==='quiz' && (!step.extension || lesson?.questions?.length===step.questionCount);
  return {
  ...step,id,title:lesson?.title||step.title,area,topic,level:'junior',
  status:ready?'published':'draft',videoUrl:null,contentVersion:3,
- ...(step.type==='text'?{sections:step.extension?(lesson?.sections||[]):deepenReadings(topic,step.contentStep,step.contentStep===2?foundationSections(topic):topic.id==='rede'?networkReadings[step.contentStep]:expandedReading(topic,step.contentStep))}:{}),
+ ...(step.type==='text'?{sections:lesson?.sections||[],reviewQuestion:lesson?.reviewQuestion}:{}),
  ...(step.type==='quiz'?{questions:(step.extension?(lesson?.questions||[]):step.contentStep===3?topic.questions:topic.id==='rede'?networkApplicationQuestions:applicationActivities[topic.id]).map(q=>({...q,format:q.format||'choice',difficulty:q.difficulty||(step.module===1?'Fácil':'Média'),competency:q.competency||topic.title+' · '+(step.module===1?'Reconhecer os conceitos essenciais':'Analisar situações e justificar decisões'),studyReference:q.studyReference||{unit:topic.id+(step.contentStep===3?'-text':'-text-aprofundamento'),label:material[topic.id+(step.contentStep===3?'-text':'-text-aprofundamento')].title}}))}:{})
 };})).concat(labs.filter(l=>l.area===area).map(l=>({...l,type:'lab'}))).concat(practicalUnits.filter(u=>u.area===area));
 export const readingSections=u=>presentReading(u,u.sections||u.topic?.sections||[]);

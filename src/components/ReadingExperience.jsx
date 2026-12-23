@@ -11,7 +11,7 @@ function ReadingIllustration({topic}){const Symbol=icons[topic]||IconShieldCheck
 function Paragraphs({text}){return String(text||'Conteúdo em preparação.').split(/\n\n/).map((p,i)=><p key={i} style={{whiteSpace:'pre-line'}}>{p}</p>);}
 export default function ReadingExperience({unit}){
  const appsec=unit.topic?.id==='appsec'&&unit.step===2&&!unit.managed;
- const topic=unit.topic,enhanced=!unit.managed&&isAvailable(unit),foundation=false,question=topic?.questions?.[0];
+ const topic=unit.topic,enhanced=!unit.managed&&isAvailable(unit),foundation=false,question=unit.reviewQuestion;
  return <article className={'study-paper reading-paper editorial-reading natural-reading'+(!isAvailable(unit)?' reading-draft':'')}>
  {!isAvailable(unit)&&<p className="preparation-notice" role="status">Leitura em preparação. A estrutura está pronta; o conteúdo será publicado depois.</p>}
  {readingSections(unit).map((s,i)=><section id={'reading-section-'+i} tabIndex={-1} key={i}>
@@ -24,7 +24,12 @@ export default function ReadingExperience({unit}){
  {enhanced&&topic?.id==='rede'&&<NetworkReadingVisual step={unit.contentStep} index={i}/>}
  <DidacticBlocks blocks={s.blocks}/></section>)}
  {enhanced&&<ReadingGlossary topic={topic?.id}/>}
- {enhanced&&foundation&&question?.explanation&&<aside className="reading-reflection"><IconBulb size={26}/><div><strong>Pense na prática</strong><p>{question.prompt}</p><details><summary>Ver explicação</summary><p>{question.explanation}</p></details></div></aside>}
+ {enhanced&&question?.explanation&&<aside className="reading-reflection"><IconBulb size={26}/><div><strong>Pratique com uma questão do curso</strong>
+ <p>{question.prompt}</p>
+ <ol type="A">{question.options.map((option,index)=><li key={index}>{option}</li>)}</ol>
+ <details key={unit.id}><summary>Ver resposta comentada</summary>
+ <strong>{String.fromCharCode(65+question.correct)} · {question.options[question.correct]}</strong>
+ <p>{question.explanation}</p></details></div></aside>}
  {enhanced&&topic?.id==='rede'&&[5,6].includes(unit.contentStep)&&<NetworkReferences/>}
  </article>;
 }
