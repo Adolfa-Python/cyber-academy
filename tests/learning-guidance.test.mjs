@@ -47,3 +47,20 @@ test('ten-question submission, drafts, completion and old learner data survive r
  assert.equal(progress.notes['rede-text'],'Anotação anterior');assert.equal(progress.attempts['rede-quiz'].score,5);
  assert.equal(progress.attempts[unit.id].total,10);
 });
+
+test('each optional lab belongs to exactly one course in its area, outside the required steps',()=>{
+ const seen=new Set();
+ for(const topic of topics){
+  const units=courseUnits(topic.id);
+  const labs=units.filter(u=>['lab','practical'].includes(u.type));
+  assert.deepEqual(learningProgress(units,labs.map(u=>u.id)),learningProgress(units.filter(u=>u.step),[]));
+  for(const lab of labs){
+   assert.equal(lab.area,topic.area);
+   assert.ok(!seen.has(lab.id));
+   seen.add(lab.id);
+  }
+ }
+ assert.equal(seen.size,13);
+ assert.deepEqual(relatedLabs.incidentes.sort(),['lab-decisao','lab-incidente','oficina-forense']);
+ assert.deepEqual(relatedLabs.rede,['oficina-rede']);
+});

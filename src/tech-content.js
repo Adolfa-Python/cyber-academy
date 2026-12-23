@@ -1,3 +1,4 @@
+import {makeFinalExam} from './final-exams.js';
 import {material} from './course-material.js';
 import {presentReading} from './reading-methodology.js';
 import {applicationActivities} from './aligned-activities.js';
@@ -28,20 +29,20 @@ const content=[
 ];
 export const topics=content.map(([id,area,index,sections,q])=>({...securityAreas.find(a=>a.id===area).topics[index],id,area,sections:sections.map(([title,text])=>({title,text})),questions:[{prompt:q[0],options:q[1],correct:q[2],explanation:q[3]},...extraQuestions[id]]}));
 export const labs=[
- {id:'lab-rede',area:'infraestrutura',title:'Oficina de regras de rede',scenario:'Na Clínica Aurora, visitantes só precisam de internet. A recepção consulta prontuários pelo aplicativo. O portal público usa HTTPS. Configure os três fluxos.',questions:[
+ {id:'lab-rede',topicId:'rede',area:'infraestrutura',title:'Oficina de regras de rede',scenario:'Na Clínica Aurora, visitantes só precisam de internet. A recepção consulta prontuários pelo aplicativo. O portal público usa HTTPS. Configure os três fluxos.',questions:[
  {prompt:'Visitantes → servidores internos',options:['Permitir todos os serviços','Bloquear; manter internet em rede separada','Liberar administração'],correct:1,explanation:'Visitantes não precisam acessar os servidores internos.'},
  {prompt:'Internet → portal público',options:['Permitir apenas HTTPS no portal','Liberar todas as portas','Expor também a administração'],correct:0,explanation:'O serviço público precisa de HTTPS; portas administrativas não fazem parte dessa necessidade.'},
  {prompt:'Recepção → prontuários',options:['Conta administrativa compartilhada','Bloquear todos os usuários','Aplicativo autorizado com contas individuais e registro de acesso'],correct:2,explanation:'A configuração atende ao trabalho da recepção com identidade individual e rastreabilidade.'}]},
- {id:'lab-soc',area:'operacoes',title:'Sala de triagem do SOC',scenario:'09:14 — login administrativo incomum. 09:16 — nova conta privilegiada. 09:18 — exportação volumosa. O titular nega essas ações. Você integra a equipe autorizada de resposta.',questions:[
+ {id:'lab-soc',topicId:'defensiva',area:'operacoes',title:'Sala de triagem do SOC',scenario:'09:14 — login administrativo incomum. 09:16 — nova conta privilegiada. 09:18 — exportação volumosa. O titular nega essas ações. Você integra a equipe autorizada de resposta.',questions:[
  {prompt:'Prioridade do caso',options:['Baixa: o login deu certo','Alta: ações privilegiadas não reconhecidas e possível saída de dados','Ignorar até amanhã'],correct:1,explanation:'Os sinais correlacionados indicam possível comprometimento com impacto relevante.'},
  {prompt:'Contenção prevista no procedimento',options:['Bloquear sessões suspeitas e a conta criada, preservando registros','Publicar os dados exportados','Apagar os logs'],correct:0,explanation:'Interromper acessos suspeitos limita o dano; preservar registros permite investigar.'},
  {prompt:'Registro do incidente',options:['Só uma conclusão sem evidências','Senhas de usuários em texto aberto','Linha do tempo, fontes, ações e responsáveis'],correct:2,explanation:'A documentação deve explicar a sequência e a origem das evidências sem adicionar segredos desnecessários.'}]},
- {id:'lab-iam',area:'gestao',title:'Oficina de permissões IAM',scenario:'Na empresa Horizonte, uma estagiária consulta relatórios, um prestador faz suporte por sete dias e uma pessoa acabou de sair. Defina o acesso de cada perfil.',questions:[
+ {id:'lab-iam',topicId:'iam',area:'gestao',title:'Oficina de permissões IAM',scenario:'Na empresa Horizonte, uma estagiária consulta relatórios, um prestador faz suporte por sete dias e uma pessoa acabou de sair. Defina o acesso de cada perfil.',questions:[
  {prompt:'Estagiária: consulta de relatórios',options:['Administradora global','Leitura somente dos relatórios necessários','Edição irrestrita dos dados financeiros'],correct:1,explanation:'Leitura no escopo necessário atende à função sem autorizar alterações.'},
  {prompt:'Prestador: suporte por sete dias',options:['Conta compartilhada sem prazo','Conta permanente de outra pessoa','Conta individual, escopo aprovado e expiração'],correct:2,explanation:'Identidade individual, prazo e escopo permitem acompanhar e encerrar o acesso temporário.'},
  {prompt:'Pessoa desligada',options:['Revogar acesso e sessões conforme o procedimento','Manter tudo ativo','Entregar a senha a um colega'],correct:0,explanation:'A revogação coordenada encerra o acesso enquanto preserva os dados e registros necessários.'}]}
 ];
-for(const lab of labs){lab.questions.push(...extraQuestions[{'lab-rede':'rede','lab-soc':'defensiva','lab-iam':'iam'}[lab.id]].slice(0,2));lab.contentVersion=3;}
+for(const lab of labs){lab.questions.push(...extraQuestions[lab.topicId].slice(0,2));lab.contentVersion=3;}
 export const learningModules=[{id:1,title:'Fundamentos'},{id:2,title:'Aplicação e Aprofundamento'}];
 const originalSteps=[
  {step:1,module:1,suffix:'video',type:'video',title:'Introdução ao tema'},
@@ -79,7 +80,11 @@ export const unitsFor=area=>topics.filter(t=>t.area===area).flatMap(topic=>learn
 export const readingSections=u=>presentReading(u,u.sections||u.topic?.sections||[]);
 // A published editorial version keeps its identity and step while replacing its body.
 export function mergeLearningUnit(base,published){return {...base,...published,...(base.step?{step:base.step,contentStep:base.contentStep,extension:base.extension,module:base.module,questionCount:base.questionCount}:{}),...(published.type==='text'?{sections:published.sections||published.topic?.sections||[]}:{}),...(published.type==='quiz'?{questions:published.questions||published.topic?.questions||[]}:{})};}
-export const findUnit=id=>securityAreas.flatMap(a=>unitsFor(a.id)).find(u=>u.id===id);
+export function finalExamFor(id){
+ const area=securityAreas.find(a=>'final-'+a.id===id);
+ return area?makeFinalExam(area,topics.filter(t=>t.area===area.id),unitsFor(area.id)):undefined;
+}
+export const findUnit=id=>finalExamFor(id)??securityAreas.flatMap(a=>unitsFor(a.id)).find(u=>u.id===id);
 export const questionsFor=u=>u.type==='lab'?u.questions:u.type==='quiz'?(u.questions||u.topic.questions):[];
 
 export const isAvailable=u=>!!u && (u.status||'published')==='published' && (u.type!=='video'||!!u.videoUrl);

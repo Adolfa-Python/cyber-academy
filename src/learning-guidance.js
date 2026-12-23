@@ -1,3 +1,4 @@
+import {practicalUnits} from './practical-content.js';
 export const isRequiredLesson=unit=>['text','quiz'].includes(unit.type);
 export function learningProgress(units,completed=[]){
  const required=units.filter(isRequiredLesson);
@@ -31,4 +32,7 @@ export function lessonObjective(unit){
 }
 
 // Existing workshops only. Their plan checks still run on the destination page.
-export const relatedLabs={rede:['oficina-rede'],nuvem:['oficina-nuvem'],appsec:['oficina-appsec'],defensiva:['oficina-soc'],iam:['oficina-iam'],humano:['oficina-email']};
+export const relatedLabs=practicalUnits.reduce((index,lab)=>{
+ (index[lab.topicId]??=[]).push(lab.id);
+ return index;
+},{});

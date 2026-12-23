@@ -151,3 +151,12 @@
 .natural-reading > section p {max-width:90ch}
 .question-interactions label {display:flex;flex-direction:column;gap:8px;margin-block:12px}
 .question-interactions select {padding:10px;max-width:100%;font:inherit}
+
+.course-finals{display:grid;gap:10px;margin:16px 0;padding:16px 0 6px;border-top:1px solid #dce9f5}
+.course-final-card{display:flex;align-items:center;gap:10px;padding:13px 10px;border:1px solid #bddcf9;border-radius:12px;background:#f1f8ff;color:#123454;font-size:13px;line-height:1.45}
+.course-final-card>span:first-child{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#d8edff;color:#0863ac}
+.course-final-card small{display:block;margin-top:2px;font-size:11px;color:#49637d}
+.course-finals .exam-card{width:100%;text-align:left;cursor:pointer;border-color:#d9cffb;background:#f7f5ff}
+.exam-card>span:first-child{background:#e6e0ff;color:#5b40b5}
+.exam-card>svg{margin-left:auto;flex:none}
+.course-finals .exam-card:hover,.course-finals .exam-card:focus-visible{border-color:#8463d5;background:#efeaff}

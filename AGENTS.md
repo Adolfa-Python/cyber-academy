@@ -207,3 +207,6 @@ User authorized free Render only, browser-local progress, no real accounts or da
 - Remover os atalhos Meus cursos e Laboratórios do cabeçalho das áreas e manter somente o tema claro na leitura, conforme solicitado.
 
 - 22/12/2026: apresentação de cursos aprovada: seção Três áreas para explorar, três cards ilustrados com os 11 assuntos reais e detalhes acessíveis antes do login. GRC é um assunto único.
+
+- Laboratórios opcionais dentro de Aplicação e Aprofundamento do assunto correspondente, fora da contagem de etapas.
+- Cada área tem uma única Prova Final (20 questões de quatro alternativas sobre todos os assuntos) e um único Laboratório Final em preparação. Os dois cards ficam após os assuntos.
