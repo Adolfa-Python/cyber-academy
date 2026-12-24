@@ -21,3 +21,17 @@
 .cert-card button:enabled:hover{background:#085497}
 .cert-card p[role=alert]{color:#952518}
 @media(max-width:1100px){.cert-card{grid-template-columns:minmax(0,1fr);padding:18px}.cert-card figure{max-width:430px}.final-review .activity-result{padding:16px;gap:14px;flex-wrap:wrap}}
+.area-award{border:1px solid #ccd4de;background:#f2f4f7;border-radius:12px;color:#49586b;padding:14px 12px;margin-top:4px;font-size:14px;text-align:left}
+.award-row,.area-award>button,.award-row i{display:flex;align-items:center;gap:9px}
+.award-row i{width:36px;height:36px;justify-content:center;background:#e1e6ed;border-radius:10px}
+.award-row small{display:block;margin-top:4px;font-size:11px}
+.area-award>p{font-size:12px;line-height:1.6;margin:12px 0 0;color:inherit}
+.area-award.earned{position:relative;color:#664004;background:linear-gradient(115deg,#fff9dc,#ffeb9c 64%,#ffdc71);border-color:#e4ad26;box-shadow:0 3px 14px #da920225}
+.area-award.earned:after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none}
+.area-award.earned i{background:#ffdb65;color:#724301}
+.area-award>button{width:100%;justify-content:center;font-size:12px;font-weight:700;background:#603d08;color:white;padding:11px 0;border-radius:8px;margin-top:12px;border:none;cursor:pointer}
+.area-award dialog{margin:auto;width:min(94vw,860px);max-height:90dvh;overflow:auto;border:0;border-radius:18px;padding:14px;color:#102e4c}
+.area-award dialog::backdrop{background:#102e4c88}
+.area-award dialog>button{display:block;margin:0 0 10px auto;color:#075da7;padding:8px 14px;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.area-award.earned:after{animation:awardGlow 2.2s ease-in-out infinite}}
+@keyframes awardGlow{0%,100%{box-shadow:0 0 0 1px #ffbf2133}50%{box-shadow:0 0 0 5px #ffc42b52,0 0 22px #ffbe2c88}}

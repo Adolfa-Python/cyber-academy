@@ -210,4 +210,4 @@ User authorized free Render only, browser-local progress, no real accounts or da
 
 - Laboratórios opcionais dentro de Aplicação e Aprofundamento do assunto correspondente, fora da contagem de etapas.
 - Cada área tem uma única Prova Final (20 questões de quatro alternativas sobre todos os assuntos) e um único Laboratório Final em preparação. Os dois cards ficam após os assuntos.
-- O certificado demonstrativo exige pelo menos 80% na Prova Final da área (16 de 20). Manter a primeira data de aprovação e o nome digitado apenas na memória da tela. A conclusão das demais atividades continua independente.
+- O certificado demonstrativo exige concluir o Laboratório Final e atingir pelo menos 80% na Prova Final da mesma área (16 de 20). Oferecer o PDF apenas no cartão abaixo das finais. Manter a data de conclusão do último requisito e o nome digitado apenas na memória da tela. A conclusão das demais atividades continua independente.

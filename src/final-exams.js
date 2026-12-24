@@ -1,3 +1,4 @@
+import {validAnswer as validExamAnswer} from './question-formats.js';
 // Each group follows one reading. The position of a case within its group
 // identifies its answer before the stable permutations used for the exam.
 const cases = {
@@ -524,4 +525,15 @@ export const passedFinal = ({score,total}) => total === 20 && Number.isInteger(s
 export function firstApproval(history,unit,questions,validAnswer){
  return history.find(a=>a.submitted && passedFinal(a) && a.contentVersion===unit.contentVersion &&
   a.answers?.length===questions.length && a.answers.every((v,i)=>validAnswer(questions[i],v)))?.submitted;
+}
+
+export function certificateStatus(data,exam){
+ const approvedAt=firstApproval(data.attemptHistory?.[exam.id]||[],exam,exam.questions,validExamAnswer);
+ const labId='final-lab-'+exam.area;
+ const labAt=data.attemptHistory?.[labId]?.find(a=>a.passed&&a.submitted)?.submitted
+  ?? (data.attempts?.[labId]?.passed && data.attempts[labId].submitted);
+ const labDone=!!labAt && !!data.completed?.includes(labId);
+ const approved=!!approvedAt;
+ return {approved,labDone,count:Number(approved)+Number(labDone),
+  date:approved&&labDone?Math.max(approvedAt,labAt):null};
 }

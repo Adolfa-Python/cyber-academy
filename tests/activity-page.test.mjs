@@ -83,3 +83,25 @@ test('final certificates require 16/20 and retain the first passing date across 
  const ordinary=await call('/tech/answer',{unit:quiz.id,contentVersion:quiz.contentVersion,answers:questionsFor(quiz).map(q=>(q.correct+1)%3)});
  assert.equal(ordinary.data.passed,false);
 });
+
+import {certificateStatus} from '../src/final-exams.js';
+test('certificate requires both finals in the same area, in either order',()=>{
+ for(const area of ['infraestrutura','operacoes','gestao']){
+  const exam=findUnit('final-'+area),lab='final-lab-'+area;
+  const data={completed:['lab-rede','final-lab-other'],attemptHistory:{'final-lab-other':[{passed:true,submitted:100}]}};
+  const status=()=>certificateStatus(data,exam);
+  assert.equal(status().count,0);
+  const attempt={submitted:200,contentVersion:exam.contentVersion,answers:questionsFor(exam).map(q=>q.correct),score:20,total:20};
+  data.attemptHistory[exam.id]=[attempt];
+  assert.equal(status().count,1);
+  assert.equal(status().date,null);
+  data.completed.push(lab);
+  data.attemptHistory[lab]=[{passed:true,submitted:300}];
+  assert.equal(status().date,300);
+  attempt.submitted=400;
+  assert.equal(status().date,400);
+  attempt.score=15;
+  assert.equal(status().date,null);
+  assert.equal(status().count,1);
+ }
+});
