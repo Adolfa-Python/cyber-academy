@@ -88,7 +88,7 @@ function FinalCards({area,data,navigate}){
   </div>
   <button className="course-final-card exam-card" onClick={()=>navigate(id+'/atividade')}>
    <span aria-hidden="true"><IconClipboardCheck size={20}/></span>
-   <span><strong>Prova Final</strong><small>{area.topics.length} assuntos da área</small>
+   <span><strong>Prova Final</strong><small>{area.topics.length} assuntos da área</small><small>Certificado com 80% de acertos</small>
     <small>{draft?'Continuar prova':attempt?'Revisar ou refazer · '+attempt.score+'/20':'20 questões · 4 alternativas'}</small>
    </span>
    <Icon name="chevron" size={16}/>

@@ -519,3 +519,9 @@ export function makeFinalExam(area, subjects, readings){
    return {...q,displayOrder};
   })};
 }
+
+export const passedFinal = ({score,total}) => total === 20 && Number.isInteger(score) && score >= 16 && score <= total;
+export function firstApproval(history,unit,questions,validAnswer){
+ return history.find(a=>a.submitted && passedFinal(a) && a.contentVersion===unit.contentVersion &&
+  a.answers?.length===questions.length && a.answers.every((v,i)=>validAnswer(questions[i],v)))?.submitted;
+}

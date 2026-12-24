@@ -47,7 +47,7 @@ async function draw(canvas,name,area,date){
  text(area[0],92,475,28,800);
  c.font='400 19px Inter';
  let line='',y=527;
- for(const word of ('com a entrega da Prova Final sobre '+area[1]).split(' ')){
+ for(const word of ('com aprovação na Prova Final sobre '+area[1]).split(' ')){
   if(c.measureText(line+word).width>650){text(line,92,y,19,400,gray);y+=30;line='';}
   line+=word+' ';
  }

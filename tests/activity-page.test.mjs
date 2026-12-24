@@ -1,3 +1,5 @@
+import {firstApproval} from '../src/final-exams.js';
+import {validAnswer} from '../src/question-formats.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {topics,labs,findUnit,questionsFor} from '../src/tech-content.js';import {createPractice} from '../src/practice-api.js';import {validateDocument,documentFromUnit} from '../src/editor-model.js';
 function setup(){const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};const api=createPractice(storage);const call=async(path,body)=>{const r=await api(path,body,body!==undefined);return {status:r.status,data:await r.json()};};return {call,storage};}
@@ -50,23 +52,31 @@ test('area exam drafts and grades are shared within the area only',async()=>{
  assert.equal((await call('/tech/answer',body('infraestrutura'))).data.score,20);
 });
 
-test('only a complete final submission grants completion, independent of score, preserving the first date', async()=>{
+test('final certificates require 16/20 and retain the first passing date across retries', async()=>{
  const {call}=setup();
  await call('/login',{role:'technologist'});
  await call('/tech/enrollment',{plan:'senior'});
  for(const area of ['infraestrutura','operacoes','gestao']){
   const unit='final-'+area,qs=questionsFor(findUnit(unit));
-  const body={unit,contentVersion:1,answers:qs.map(q=>(q.correct+1)%4)};
+  const body={unit,contentVersion:1,answers:qs.map((q,i)=>i<15?q.correct:(q.correct+1)%4)};
   await call('/tech/activity/draft',body);
   assert.ok(!(await call('/tech/progress')).data.attemptHistory?.[unit]);
   const first=await call('/tech/answer',body);
-  assert.equal(first.data.score,0);
-  assert.equal(first.data.passed,true);
-  const date=(await call('/tech/progress')).data.attemptHistory[unit][0].submitted;
-  assert.ok(date);
-  await call('/tech/answer',{...body,answers:qs.map(q=>q.correct)});
+  assert.equal(first.data.score,15);
+  assert.equal(first.data.passed,false);
+  const before=(await call('/tech/progress')).data;
+  assert.ok(!before.completed.includes(unit));
+  const legacy={...before.attemptHistory[unit][0],passed:true,submitted:1};
+  const issue=history=>firstApproval(history,findUnit(unit),qs,validAnswer);
+  assert.equal(issue([legacy]),undefined);
+  const second=await call('/tech/answer',{...body,answers:qs.map((q,i)=>i<16?q.correct:(q.correct+1)%4)});
+  assert.equal(second.data.score,16);
+  assert.equal(second.data.passed,true);
+  await call('/tech/answer',body);
   const data=(await call('/tech/progress')).data;
-  assert.equal(data.attemptHistory[unit][0].submitted,date);
+  const history=data.attemptHistory[unit];
+  assert.ok(history[1].submitted);
+  assert.equal(issue([legacy,...history]),history[1].submitted);
   assert.ok(data.completed.includes(unit));
  }
  const quiz=findUnit('rede-quiz');
